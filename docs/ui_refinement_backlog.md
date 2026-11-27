@@ -8,7 +8,7 @@ atau perilaku data produk. Semua string tampil lewat `lib/l10n/app_id.arb`.
 Tidak menambah package tanpa persetujuan. Jangan commit — deskripsi commit
 disiapkan untuk pemilik repo.
 
-**Status:** 26 Oktober 2026 · Batch 3 dan 4A selesai; 4B, 4C, dan U6 menunggu.
+**Status:** 27 November 2026 · Batch 3, 4A, dan 5A selesai; 4B, 4C, U6, dan 5B–5E menunggu.
 
 ## Ringkasan
 
@@ -18,6 +18,7 @@ disiapkan untuk pemilik repo.
 | 2 | Unifikasi header seksi + hierarki Pengaturan / Detail perangkat / Kontrol | ✅ Selesai |
 | 3 | Layar masuk, QR provisioning, sheet aman-scroll, detail gestur | ✅ Selesai |
 | 4 | Navigasi layar anak, tablet/landscape, kode mati, konsistensi sisa | ⏳ Sebagian (4A selesai) |
+| 5 | v3.1 "Lensa hidup": tekstur ringan, KPI beranimasi, tren, kartu aktivitas | ⏳ Sebagian (5A selesai) |
 | U6 | Audit aksesibilitas & semantik lintas layar | ⏳ Belum |
 
 ---
@@ -188,6 +189,65 @@ sukses. Tanpa perubahan schema/rules/indexes/kode device/perilaku data.
       zoom foto tetap bisa dipakai.
 - [ ] Text scale 1,3× dan 2,0× pada layar kritis; perbaiki overflow, bukan
       menyembunyikan teks.
+
+---
+
+## Batch 5 — v3.1 "Lensa hidup" (fondasi + Beranda selesai 27 Nov 2026)
+
+Tujuan: memberi tekstur dan hierarki visual yang lebih kaya tanpa mengubah
+fungsi, data, skema, atau jumlah tab. Mockup eksternal hanya dipakai sebagai
+acuan komposisi; keputusan produk tetap milik SIGAP-NETRA.
+
+### 5A — Fondasi visual + Beranda (selesai)
+
+- [x] Token baru: `softShadow` (Netra Indigo 6%, blur 24, offset 8),
+      `apertureOpacity`, `trendHeight`, `staggerStep`.
+- [x] Widget bersama baru: `ApertureBackdrop` (motif lensa dekoratif),
+      `StatusAura` (denyut status, hormati kurangi animasi), `AnimatedNumber`,
+      `StaggeredIn`, `TrendSparkline`. `SectionCard` mendapat varian
+      `elevated`; `BentoTile` memakai `surfaceContainerLowest` + soft shadow.
+- [x] Beranda: hero dengan motif lensa + aura + strip stat berlabel
+      **Status / Baterai / Terakhir aktif**; KPI menunggu beranimasi; kartu
+      **Aktivitas 7 hari** dari maksimal 100 pembacaan terbaru (caption ukuran
+      sampel, bukan klaim total server); aktivitas 5 baris dalam satu
+      `SectionCard` dengan chip status berikon.
+- [x] Tablet/landscape: konten Beranda dibatasi `maxContentWidth` 640 dan
+      dipusatkan; golden tablet baru.
+- [x] Istilah heartbeat: "Sinkron terakhir" → **"Terakhir aktif"** di Beranda
+      (hero + bento). Tidak ada klaim sinkronisasi cloud yang tidak terbukti.
+- [x] l10n baru (`homeStatusLabel`, `homeTrend*`), `docs/ui_spec.md` v3.1,
+      test widget + golden ponsel/tablet.
+
+**Bukti:** lihat entri `progress.md` 27 Nov 2026 dan jalankan
+`flutter test test/features/home/presentation/`.
+
+### 5B — Validasi dek horizontal (belum)
+
+- [ ] Ganti tumpukan kartu vertikal dengan dek horizontal: swipe = Cocok /
+      Tidak cocok, tap kartu samping = pindah fokus, kartu selesai tetap
+      terlihat dengan status dan bisa diurungkan. Tombol setara tetap ada.
+- [ ] Jangan ubah aturan validasi: hanya `validationStatus/validatedBy/
+      validatedAt`; hitungan tetap validasi manusia.
+
+### 5C — Riwayat & Statistik (belum)
+
+- [ ] Pil filter dan ringkasan harian yang lebih kaya; grafik tetap
+      `CustomPaint` tanpa paket baru.
+- [ ] Jangan menambah klaim angka yang tidak berasal dari `count()`/halaman
+      yang sudah dimuat.
+
+### 5D — Navigasi & tablet lanjutan (belum)
+
+- [ ] Terapkan max-width/padding adaptif ke tab lain, detail, dan Pengaturan;
+      uji 800×1280 dan landscape.
+
+### 5E — Aksesibilitas v3.1 (belum)
+
+- [ ] Audit semantik widget baru (`AnimatedNumber` tidak boleh dibacakan
+      berulang, `TrendSparkline` satu label ringkasan, `ApertureBackdrop`
+      di-exclude).
+- [ ] Uji reduced motion: `StaggeredIn`, `StatusAura`, dan `AnimatedNumber`
+      langsung menampilkan keadaan akhir.
 
 ---
 

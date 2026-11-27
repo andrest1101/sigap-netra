@@ -1,5 +1,52 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-11-27 Batch UI v3.1 (5A) — fondasi visual + Beranda
+
+Penyegaran tampilan agar tidak terasa polos, tetap setia pada identitas v3
+"Lensa". **Tidak ada perubahan** schema Firestore, rules, indexes, protokol/
+kode perangkat, perilaku data, daftar tab, atau paket baru. Mockup hanya
+dipakai sebagai acuan komposisi; tidak ada fitur palsu (uptime/IP/processing
+time/"Tarik Rekaman"/pemilih tema bahasa).
+
+- **Token & widget bersama baru.** `DesignTokens`: `softShadow` (Netra Indigo
+  6%, blur 24, offset 8 — hanya untuk ringkasan), `apertureOpacity`,
+  `trendHeight`, `staggerStep`. Widget baru: `ApertureBackdrop` (motif bukaan
+  lensa dekoratif), `StatusAura` (denyut status; statis pada reduced motion),
+  `AnimatedNumber`, `StaggeredIn`, `TrendSparkline`. `BentoTile` memakai
+  `surfaceContainerLowest` + soft shadow; `SectionCard` mendapat opsi
+  `elevated` untuk kartu tren. Kartu seksi/daftar tetap hairline tanpa shadow.
+- **Beranda.** Hero dengan motif lensa + aura avatar + strip tiga stat
+  berlabel **Status / Baterai / Terakhir aktif**; KPI menunggu beranimasi;
+  kartu **Aktivitas 7 hari** (total + sparkline); aktivitas terbaru kini satu
+  `SectionCard` berisi lima baris dengan thumbnail kategori bernada dan chip
+  status berikon. Masuk bertahap (`StaggeredIn`) tanpa mengubah data.
+- **Bahasa & kejujuran.** "Sinkron terakhir" diganti **"Terakhir aktif"** karena
+  nilai berasal dari heartbeat `lastSeen`, bukan bukti sinkronisasi cloud.
+  Tren 7 hari dihitung dari maksimal 100 pembacaan yang sudah dimuat Beranda
+  dan caption menyebut ukuran sampel ("Dari N pembacaan terbaru") — tidak
+  mengklaim total server.
+- **Tablet/landscape.** Konten Beranda dibatasi `maxContentWidth` (640) dan
+  dipusatkan; golden tablet 800×1280 ditambahkan.
+- **Aksesibilitas/regresi.** `ApertureBackdrop` di-`ExcludeSemantics`;
+  `TrendSparkline` satu label semantik; reduced motion mematikan tween.
+  Chip status ikonnya dilewat saat text scale > 1,15× agar label "Tidak cocok"
+  tetap utuh di 360 dp (mencegah overflow 13 px). Semua state loading/empty/
+  error tetap memakai jalur lama.
+- **Dokumentasi & test.** `docs/ui_spec.md` naik ke v3.1 (elevasi, gerak,
+  komposisi Beranda, inventaris widget); `docs/ui_refinement_backlog.md`
+  mencatat Batch 5A selesai dan 5B–5E terbuka; semua string baru lewat
+  `app_id.arb` + `flutter gen-l10n`. Test widget tren/sampel dan golden tablet
+  ditambahkan.
+- **Verifikasi.** `dart format .` bersih (229 file, 0 berubah);
+  `flutter analyze` **No issues found!**; `flutter test` **351 lulus** (dari
+  349; +2); `flutter build apk --debug` sukses
+  (`build/app/outputs/flutter-apk/app-debug.apk`). Golden
+  `home_tab_light.png` dan `home_tablet_light.png` diinspeksi manual. Rules
+  200 KB tetap belum dideploy (aksi owner). Belum ada commit/push.
+- **Berikutnya.** Batch 5B: dek validasi horizontal (swipe Cocok/Tidak cocok,
+  tap kartu samping untuk fokus, kartu selesai tetap terlihat + Urungkan),
+  lalu 5C Riwayat/Statistik, 5D tablet tab lain, dan 5E aksesibilitas.
+
 ## 2026-10-26 Notifikasi pembacaan — Fase 1 lokal, tanpa Blaze
 
 Notifikasi OS untuk pembacaan uang/teks baru. Architektur yang disetujui owner adalah **Fase 1**: `flutter_local_notifications` + stream Firestore yang sudah ada, tanpa FCM, Cloud Functions, atau layanan berbayar. Notifikasi berjalan selama proses aplikasi masih aktif; menjamin notifikasi saat aplikasi ditutup tetap butuh foreground service Android atau FCM + Blaze/relay (belum dipilih).
