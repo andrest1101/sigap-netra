@@ -8,6 +8,8 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
+import '../../../../core/widgets/animated_number.dart';
+import '../../../../core/widgets/aperture_backdrop.dart';
 import '../../../../core/widgets/bento_tile.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -15,9 +17,13 @@ import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
+import '../../../../core/widgets/status_aura.dart';
 import '../../../../core/widgets/status_chip.dart';
+import '../../../../core/widgets/trend_sparkline.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../devices/domain/entities/device.dart';
 import '../../devices/presentation/providers/devices_providers.dart';
@@ -63,22 +69,34 @@ class HomeScreen extends ConsumerWidget {
           }
           final device = list.first;
           final now = ref.watch(nowProvider)();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceSm,
-                  DesignTokens.spacePage,
-                  0,
-                ),
-                child: DeviceHeroCard(device: device, now: now),
+          // Tablet/landscape: konten tetap satu kolom yang terbaca, bukan
+          // melebar sampai 1000 dp. Di ponsel batas ini tidak berpengaruh.
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: DesignTokens.maxContentWidth,
               ),
-              _HomeBento(devices: list, now: now),
-              const _RecentActivitySection(),
-              const SizedBox(height: DesignTokens.spaceSection),
-            ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceSm,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: StaggeredIn(
+                      child: DeviceHeroCard(device: device, now: now),
+                    ),
+                  ),
+                  _HomeBento(devices: list, now: now),
+                  const _RecentActivitySection(),
+                  const SizedBox(height: DesignTokens.spaceSection),
+                ],
+              ),
+            ),
           );
         },
       ),
@@ -99,10 +117,14 @@ String _failureText(BuildContext context, Object error) {
 /// Kartu Hero perangkat: identitas + stats strip + aksi bertingkat.
 ///
 /// Berlapis agar tidak datar: baris identitas (avatar + nama + chevron),
-/// strip 3 stat (status, baterai, sinkron terakhir), lalu tombol primer
+/// strip 3 stat (status, baterai, terakhir aktif), lalu tombol primer
 /// full-width + tombol sekunder. Ring baterai besar dihapus dari Hero —
 /// baterai tampil sebagai stat ringkas; satu-satunya ring besar tetap di
 /// tab Perangkat agar tidak ada dua signature yang bersaing.
+///
+/// v3.1: soft shadow + motif bukaan lensa di dalam kartu. Motif digambar
+/// dengan warna `onPrimaryContainer` beropasitas rendah agar tetap terbaca
+/// sebagai tekstur, bukan konten.
 class DeviceHeroCard extends ConsumerWidget {
   const DeviceHeroCard({required this.device, required this.now, super.key});
 
@@ -114,124 +136,167 @@ class DeviceHeroCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final palette = StatusColors.of(context);
     final pill = device.connectivity.toPillData(l10n);
     final isOnline = device.connectivity == DeviceConnectivity.online;
+    final statusColor = switch (pill.tone) {
+      AppStatusTone.ok => palette.ok.solid,
+      AppStatusTone.bad => palette.bad.solid,
+      AppStatusTone.warn => palette.warn.solid,
+      AppStatusTone.neutral => palette.neutral.solid,
+      AppStatusTone.info => colorScheme.tertiary,
+    };
 
     // Hero ber-background `primaryContainer`: seluruh teks langsung di sini
     // wajib `onPrimaryContainer`. Hairline `outlineVariant` menegaskan batas
-    // kartu di atas scaffold terang (bukan shadow).
-    return Container(
-      padding: const EdgeInsets.all(DesignTokens.spaceLg),
+    // kartu; soft shadow hanya untuk permukaan ringkasan (v3.1).
+    final heroRadius = BorderRadius.circular(DesignTokens.radiusHero);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusHero),
-        border: Border.all(color: colorScheme.outlineVariant),
+        borderRadius: heroRadius,
+        boxShadow: DesignTokens.softShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Area info bisa di-tap → detail perangkat (konsisten dengan
-          // kepala tab Perangkat). Tombol aksi di bawah tetap terpisah.
-          InkWell(
-            borderRadius: BorderRadius.circular(DesignTokens.radiusHero),
-            onTap: () => DeviceDetailPath(device.deviceId).push(context),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Stack(
+      child: ClipRRect(
+        borderRadius: heroRadius,
+        child: Container(
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer,
+            borderRadius: heroRadius,
+            border: Border.all(color: colorScheme.outlineVariant),
+          ),
+          child: Stack(
+            children: [
+              // Motif dekoratif: cincin lensa di sudut kanan atas. Tidak
+              // menangkap sentuhan dan tidak dibacakan screen reader.
+              Positioned.fill(
+                child: ApertureBackdrop(
+                  color: colorScheme.onPrimaryContainer,
+                  opacity: 0.10,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(DesignTokens.spaceLg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Avatar kacamata cerdas memakai mark merek — satu
-                    // identitas dengan detail perangkat & layar masuk.
-                    const LogoMark(size: DesignTokens.deviceAvatarSize),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      // Aksesori visual: status berlabel sudah diumumkan
-                      // StatusChip di strip — dot tidak diumumkan ganda.
-                      child: ExcludeSemantics(
-                        child: StatusDot(
-                          tone: isOnline ? AppStatusTone.ok : AppStatusTone.bad,
-                          size: 12,
-                        ),
+                    // Area info bisa di-tap → detail perangkat (konsisten dengan
+                    // kepala tab Perangkat). Tombol aksi di bawah tetap terpisah.
+                    InkWell(
+                      borderRadius: BorderRadius.circular(
+                        DesignTokens.radiusHero,
+                      ),
+                      onTap: () =>
+                          DeviceDetailPath(device.deviceId).push(context),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Stack(
+                            children: [
+                              // Avatar kacamata cerdas memakai mark merek — satu
+                              // identitas dengan detail perangkat & layar masuk.
+                              // Aura hanya dekoratif: berdenyut pelan saat perangkat
+                              // hidup, statis saat kurangi animasi aktif.
+                              StatusAura(
+                                color: statusColor,
+                                enabled: isOnline,
+                                child: const LogoMark(
+                                  size: DesignTokens.deviceAvatarSize,
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                // Aksesori visual: status berlabel sudah diumumkan
+                                // StatusChip di strip — dot tidak diumumkan ganda.
+                                child: ExcludeSemantics(
+                                  child: StatusDot(tone: pill.tone, size: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: DesignTokens.spaceMd),
+                          Expanded(
+                            child: Text(
+                              device.name,
+                              style: textTheme.titleLarge?.copyWith(
+                                color: colorScheme.onPrimaryContainer,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: DesignTokens.spaceXs),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: colorScheme.onPrimaryContainer,
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: DesignTokens.spaceMd),
+                    _HeroStatsStrip(device: device, now: now, pill: pill),
+                    const SizedBox(height: DesignTokens.spaceMd),
+                    // Aksi bertingkat: primer full-width + sekunder full-width.
+                    // Dua tombol berdampingan selalu sempit (138dp @360px) dan
+                    // rawan wrap/ellipsis; susunan vertikal memberi ruang label
+                    // penuh + target sentuh 48. Saat offline QR menjadi primer.
+                    SizedBox(
+                      width: double.infinity,
+                      child: isOnline
+                          ? FilledButton.icon(
+                              onPressed: () => DeviceCommandsPath(
+                                device.deviceId,
+                              ).push(context),
+                              icon: const Icon(Icons.sync_rounded),
+                              label: Text(l10n.homeSyncNow),
+                            )
+                          : FilledButton.icon(
+                              onPressed: () =>
+                                  DeviceWifiPath(device.deviceId).push(context),
+                              icon: const Icon(Icons.qr_code_rounded),
+                              label: Text(l10n.homeWifiQrAction),
+                            ),
+                    ),
+                    const SizedBox(height: DesignTokens.spaceSm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: isOnline
+                          ? FilledButton.tonalIcon(
+                              onPressed: () =>
+                                  DeviceWifiPath(device.deviceId).push(context),
+                              icon: const Icon(Icons.qr_code_rounded),
+                              label: Text(l10n.homeWifiQrAction),
+                            )
+                          : FilledButton.tonalIcon(
+                              onPressed: () => DeviceCommandsPath(
+                                device.deviceId,
+                              ).push(context),
+                              icon: const Icon(Icons.sync_rounded),
+                              label: Text(l10n.homeSyncShort, maxLines: 1),
+                            ),
+                    ),
+                    if (!isOnline) ...[
+                      const SizedBox(height: DesignTokens.spaceMd),
+                      _OfflineSteps(l10n: l10n),
+                    ],
                   ],
                 ),
-                const SizedBox(width: DesignTokens.spaceMd),
-                Expanded(
-                  child: Text(
-                    device.name,
-                    style: textTheme.titleLarge?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spaceXs),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: colorScheme.onPrimaryContainer,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: DesignTokens.spaceMd),
-          _HeroStatsStrip(device: device, now: now, pill: pill),
-          const SizedBox(height: DesignTokens.spaceMd),
-          // Aksi bertingkat: primer full-width + sekunder full-width.
-          // Dua tombol berdampingan selalu sempit (138dp @360px) dan
-          // rawan wrap/ellipsis; susunan vertikal memberi ruang label
-          // penuh + target sentuh 48. Saat offline QR menjadi primer.
-          SizedBox(
-            width: double.infinity,
-            child: isOnline
-                ? FilledButton.icon(
-                    onPressed: () =>
-                        DeviceCommandsPath(device.deviceId).push(context),
-                    icon: const Icon(Icons.sync_rounded),
-                    label: Text(l10n.homeSyncNow),
-                  )
-                : FilledButton.icon(
-                    onPressed: () =>
-                        DeviceWifiPath(device.deviceId).push(context),
-                    icon: const Icon(Icons.qr_code_rounded),
-                    label: Text(l10n.homeWifiQrAction),
-                  ),
-          ),
-          const SizedBox(height: DesignTokens.spaceSm),
-          SizedBox(
-            width: double.infinity,
-            child: isOnline
-                ? FilledButton.tonalIcon(
-                    onPressed: () =>
-                        DeviceWifiPath(device.deviceId).push(context),
-                    icon: const Icon(Icons.qr_code_rounded),
-                    label: Text(l10n.homeWifiQrAction),
-                  )
-                : FilledButton.tonalIcon(
-                    onPressed: () =>
-                        DeviceCommandsPath(device.deviceId).push(context),
-                    icon: const Icon(Icons.sync_rounded),
-                    label: Text(l10n.homeSyncShort, maxLines: 1),
-                  ),
-          ),
-          if (!isOnline) ...[
-            const SizedBox(height: DesignTokens.spaceMd),
-            _OfflineSteps(l10n: l10n),
-          ],
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Strip 3 stat Hero: status + baterai + sinkron terakhir.
+/// Strip 3 stat Hero: status + baterai + terakhir aktif.
 ///
 /// Baterai tampil sebagai nilai ringkas (ikon + persen, bukan ring besar):
 /// satu-satunya ring baterai besar tetap di tab Perangkat agar tidak ada
-/// dua signature yang bersaing. Sel di-tap menuju layar terkait.
+/// dua signature yang bersaing. Label kecil di atas nilai membuat tiap sel
+/// terbaca sebagai statistik, bukan sekadar ikon + teks.
 class _HeroStatsStrip extends StatelessWidget {
   const _HeroStatsStrip({
     required this.device,
@@ -264,6 +329,7 @@ class _HeroStatsStrip extends StatelessWidget {
             child: _HeroStatCell(
               icon: pill.icon ?? Icons.circle_rounded,
               iconTone: pill.tone,
+              caption: l10n.homeStatusLabel,
               label: pill.label,
               semanticLabel: pill.label,
               onHero: onHero,
@@ -281,6 +347,7 @@ class _HeroStatsStrip extends StatelessWidget {
                   : battery >= 30
                   ? Icons.battery_full_rounded
                   : Icons.battery_alert_rounded,
+              caption: l10n.homeBatteryLabel,
               label: battery == null ? '–' : '$battery%',
               semanticLabel: battery == null
                   ? l10n.homeBatteryUnavailable
@@ -295,9 +362,10 @@ class _HeroStatsStrip extends StatelessWidget {
           ),
           Expanded(
             child: _HeroStatCell(
-              icon: Icons.sync_rounded,
+              icon: Icons.schedule_rounded,
               // Strip hanya memuat jam (tanggal lengkap ada di bento) agar
               // tidak terpotong di lebar 390 dp.
+              caption: l10n.homeSyncedLabel,
               label: RelativeTime.timeOnly(device.lastSeen, l10n: l10n),
               semanticLabel:
                   '${l10n.homeSyncedLabel} ${RelativeTime.timeOnly(device.lastSeen, l10n: l10n)}',
@@ -313,6 +381,7 @@ class _HeroStatsStrip extends StatelessWidget {
 class _HeroStatCell extends StatelessWidget {
   const _HeroStatCell({
     required this.icon,
+    required this.caption,
     required this.label,
     required this.onHero,
     required this.semanticLabel,
@@ -320,6 +389,9 @@ class _HeroStatCell extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Label kecil di atas nilai ("Status", "Baterai", "Terakhir aktif").
+  final String caption;
   final String label;
   final String semanticLabel;
   final Color onHero;
@@ -347,14 +419,29 @@ class _HeroStatCell extends StatelessWidget {
           Icon(icon, size: 18, color: iconColor),
           const SizedBox(width: DesignTokens.spaceXs),
           Flexible(
-            child: Text(
-              label,
-              style: textTheme.labelLarge?.copyWith(
-                color: onHero,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  caption,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: onHero.withValues(alpha: 0.72),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  label,
+                  style: textTheme.labelLarge?.copyWith(
+                    color: onHero,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ],
@@ -424,7 +511,8 @@ class _OfflineSteps extends StatelessWidget {
   }
 }
 
-/// Bento grid 2 kolom: Menunggu, Kecocokan, Sinkron terakhir, Hari ini.
+/// Bento grid 2 kolom: Menunggu, Kecocokan, Terakhir aktif, Hari ini,
+/// lalu satu kartu tren 7 hari selebar konten.
 class _HomeBento extends ConsumerWidget {
   const _HomeBento({required this.devices, required this.now});
 
@@ -434,6 +522,8 @@ class _HomeBento extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final palette = StatusColors.of(context);
     final deviceId = devices.first.deviceId;
     final summary = ref.watch(validationSummaryProvider(deviceId)).value;
     final latest =
@@ -458,6 +548,23 @@ class _HomeBento extends ConsumerWidget {
     final todayMoney = today.where((d) => d.type == DetectionType.money).length;
     final todayText = today.length - todayMoney;
 
+    // Tren 7 hari dari sampel yang memang sudah dimuat Beranda (maks. 100
+    // pembacaan terbaru). Bukan agregasi server: caption menyebut ukuran
+    // sampel agar angka tidak diklaim sebagai total populasi.
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final trendCounts = List<int>.generate(7, (index) {
+      final day = dayStart.subtract(Duration(days: 6 - index));
+      return latest
+          .where(
+            (d) =>
+                d.createdAt.year == day.year &&
+                d.createdAt.month == day.month &&
+                d.createdAt.day == day.day,
+          )
+          .length;
+    });
+    final trendTotal = trendCounts.fold<int>(0, (sum, value) => sum + value);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DesignTokens.spacePage,
@@ -466,7 +573,7 @@ class _HomeBento extends ConsumerWidget {
         0,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Tinggi disamakan: tile kanan tidak lagi melayang walau isinya
           // lebih pendek dari tile kiri (angka + tombol).
@@ -475,41 +582,57 @@ class _HomeBento extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: BentoTile(
-                    label: l10n.homePendingLabel,
-                    icon: Icons.fact_check_rounded,
-                    iconColor: StatusColors.of(context).warn.solid,
-                    action: FilledButton.tonal(
-                      onPressed: () => const ValidationPath().go(context),
-                      child: Text(l10n.homePendingReview),
+                  child: StaggeredIn(
+                    index: 0,
+                    child: BentoTile(
+                      label: l10n.homePendingLabel,
+                      icon: Icons.fact_check_rounded,
+                      iconColor: palette.warn.solid,
+                      action: FilledButton.tonal(
+                        onPressed: () => const ValidationPath().go(context),
+                        child: Text(l10n.homePendingReview),
+                      ),
+                      child: AnimatedNumber(
+                        value: pending?.toDouble() ?? 0,
+                        formatter: pending == null
+                            ? (_) => '–'
+                            : (value) => '${value.round()}',
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                    child: BentoNumber(pending == null ? '–' : '$pending'),
                   ),
                 ),
                 const SizedBox(width: DesignTokens.spaceMd),
                 Expanded(
-                  child: BentoTile(
-                    label: l10n.homeAccuracyLabel,
-                    icon: Icons.verified_rounded,
-                    iconColor: StatusColors.of(context).ok.solid,
-                    footer: accuracy == null
-                        ? l10n.homeNoValidation
-                        : l10n.homeAccuracyFromCount(decidedCount),
-                    child: LensRing(
-                      // Satu-satunya ring besar di Beranda (ring baterai
-                      // kini berupa stat di strip Hero): 78 agar sisa track
-                      // terbaca sebagai jalur yang belum terisi, bukan
-                      // lekukan kecil di tengah kartu.
-                      diameter: 78,
-                      value: accuracy,
-                      progressColor: StatusColors.of(context).ok.solid,
-                      semanticsLabel: accuracy == null
-                          ? l10n.homeAccuracyLabel
-                          : l10n.homeAccuracySemantic(accuracyText),
-                      center: Text(
-                        accuracyText,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                  child: StaggeredIn(
+                    index: 1,
+                    child: BentoTile(
+                      label: l10n.homeAccuracyLabel,
+                      icon: Icons.verified_rounded,
+                      iconColor: palette.ok.solid,
+                      footer: accuracy == null
+                          ? l10n.homeNoValidation
+                          : l10n.homeAccuracyFromCount(decidedCount),
+                      child: LensRing(
+                        // Satu-satunya ring besar di Beranda (ring baterai
+                        // kini berupa stat di strip Hero): 78 agar sisa track
+                        // terbaca sebagai jalur yang belum terisi, bukan
+                        // lekukan kecil di tengah kartu.
+                        diameter: 78,
+                        value: accuracy,
+                        progressColor: palette.ok.solid,
+                        semanticsLabel: accuracy == null
+                            ? l10n.homeAccuracyLabel
+                            : l10n.homeAccuracySemantic(accuracyText),
+                        center: Text(
+                          accuracyText,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ),
@@ -520,38 +643,138 @@ class _HomeBento extends ConsumerWidget {
           ),
           const SizedBox(height: DesignTokens.spaceMd),
           // Baris kedua ikut memakai IntrinsicHeight + stretch: "Hari ini"
-          // punya footer sedangkan "Sinkron terakhir" tidak — tanpa ini
+          // punya footer sedangkan "Terakhir aktif" tidak — tanpa ini
           // kedua kotak tampil beda tinggi (regresi visual Beranda).
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: BentoTile.small(
-                    label: l10n.homeSyncedLabel,
-                    icon: Icons.sync_rounded,
-                    // Jam absolut ("14.32 · 10 Okt"), bukan relatif: chip Hero
-                    // sudah menampilkan hitungan relatif presisi.
-                    value: RelativeTime.timeAndDate(
-                      devices.first.lastSeen,
-                      l10n: l10n,
+                  child: StaggeredIn(
+                    index: 2,
+                    child: BentoTile.small(
+                      label: l10n.homeSyncedLabel,
+                      icon: Icons.schedule_rounded,
+                      // Jam absolut ("14.32 · 10 Okt"), bukan relatif: chip
+                      // Hero sudah menampilkan hitungan relatif presisi.
+                      value: RelativeTime.timeAndDate(
+                        devices.first.lastSeen,
+                        l10n: l10n,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: DesignTokens.spaceMd),
                 Expanded(
-                  child: BentoTile.small(
-                    label: l10n.homeTodayLabel,
-                    icon: Icons.today_rounded,
-                    value: l10n.homeReadingsToday(today.length),
-                    footer: l10n.homeTodayBreakdown(todayMoney, todayText),
+                  child: StaggeredIn(
+                    index: 3,
+                    child: BentoTile.small(
+                      label: l10n.homeTodayLabel,
+                      icon: Icons.today_rounded,
+                      value: l10n.homeReadingsToday(today.length),
+                      footer: l10n.homeTodayBreakdown(todayMoney, todayText),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: DesignTokens.spaceMd),
+          StaggeredIn(
+            index: 4,
+            child: _WeeklyTrendCard(
+              counts: trendCounts,
+              total: trendTotal,
+              sampleSize: latest.length,
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Kartu tren 7 hari: total + mini-grafik batang dari sampel terbaru.
+///
+/// Angka besar dan grafik hanya memakai pembacaan yang sudah dimuat Beranda;
+/// caption menyebut jumlah sampel supaya tidak terbaca sebagai total server.
+class _WeeklyTrendCard extends StatelessWidget {
+  const _WeeklyTrendCard({
+    required this.counts,
+    required this.total,
+    required this.sampleSize,
+  });
+
+  final List<int> counts;
+  final int total;
+  final int sampleSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return SectionCard(
+      elevated: true,
+      padding: const EdgeInsets.all(DesignTokens.spaceLg),
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(DesignTokens.spaceXs),
+              decoration: ShapeDecoration(
+                color: colorScheme.tertiaryContainer,
+                shape: const CircleBorder(),
+              ),
+              child: Icon(
+                Icons.bar_chart_rounded,
+                size: 16,
+                color: colorScheme.onTertiaryContainer,
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceSm),
+            Expanded(
+              child: Text(
+                l10n.homeTrendTitle,
+                style: textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            AnimatedNumber(
+              value: total.toDouble(),
+              formatter: (value) => '${value.round()}',
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceXs),
+            Text(
+              l10n.homeTrendUnit,
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: DesignTokens.spaceMd),
+        TrendSparkline(
+          values: counts,
+          semanticsLabel: l10n.homeTrendSemantic(total),
+        ),
+        const SizedBox(height: DesignTokens.spaceSm),
+        Text(
+          sampleSize == 0
+              ? l10n.homeTrendEmpty
+              : l10n.homeTrendCaption(sampleSize),
+          style: textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+          maxLines: 2,
+        ),
+      ],
     );
   }
 }
@@ -600,18 +823,29 @@ class _RecentActivitySection extends ConsumerWidget {
         else if (items.isEmpty)
           _EmptyActivity(l10n: l10n)
         else
-          for (var i = 0; i < items.length; i++) ...[
-            _ActivityRow(
-              detection: items[i],
-              time: RelativeTime.format(items[i].createdAt, now, l10n: l10n),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spacePage,
             ),
-            if (i < items.length - 1)
-              const Divider(
-                height: 1,
-                indent: DesignTokens.spacePage,
-                endIndent: DesignTokens.spacePage,
-              ),
-          ],
+            child: SectionCard(
+              divide: true,
+              dividerIndent: DesignTokens.spaceLg,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  StaggeredIn(
+                    index: i,
+                    child: _ActivityRow(
+                      detection: items[i],
+                      time: RelativeTime.format(
+                        items[i].createdAt,
+                        now,
+                        l10n: l10n,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -758,26 +992,33 @@ class _ActivityRow extends StatelessWidget {
       ValidationStatus.match => AppStatusTone.ok,
       ValidationStatus.mismatch => AppStatusTone.bad,
     };
+    // Pada teks 1,3× label "Tidak cocok" memakan ±209 dp. Ikon chip
+    // dilewat agar label penuh tetap terbaca di 360 dp tanpa ellipsis;
+    // warna chip tidak pernah jadi satu-satunya pembawa makna.
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.15;
     return InkWell(
       borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
       onTap: () => HistoryDetailPath(detection.id).push(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spacePage,
+          horizontal: DesignTokens.spaceLg,
           vertical: DesignTokens.spaceMd,
         ),
         child: Row(
           children: [
             // Thumbnail 48: ikon kategori dalam kotak rounded (bukan
             // lingkaran generik) + titik status menempel — baris terbaca
-            // sebagai kartu mini, bukan daftar pengaturan.
+            // sebagai kartu mini, bukan daftar pengaturan. Warna kotak
+            // membedakan uang (amber) dari teks (lavender), bukan status.
             Stack(
               children: [
                 Container(
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHigh,
+                    color: detection.type == DetectionType.money
+                        ? colorScheme.tertiaryContainer
+                        : colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(
                       DesignTokens.radiusThumbnail,
                     ),
@@ -787,7 +1028,9 @@ class _ActivityRow extends StatelessWidget {
                         ? Icons.payments_rounded
                         : Icons.document_scanner_rounded,
                     size: 24,
-                    color: colorScheme.onSurfaceVariant,
+                    color: detection.type == DetectionType.money
+                        ? colorScheme.onTertiaryContainer
+                        : colorScheme.onSecondaryContainer,
                   ),
                 ),
                 Positioned(
@@ -832,6 +1075,14 @@ class _ActivityRow extends StatelessWidget {
                 ValidationStatus.match => l10n.statusMatch,
                 ValidationStatus.mismatch => l10n.statusMismatch,
               },
+              icon: largeText
+                  ? null
+                  : switch (detection.validationStatus) {
+                      ValidationStatus.pending => Icons.schedule_rounded,
+                      ValidationStatus.match =>
+                        Icons.check_circle_outline_rounded,
+                      ValidationStatus.mismatch => Icons.cancel_outlined,
+                    },
               tone: tone,
               isDense: true,
             ),

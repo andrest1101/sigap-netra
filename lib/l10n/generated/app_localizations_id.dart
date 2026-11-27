@@ -725,7 +725,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get homeSyncedLabel => 'Sinkron terakhir';
+  String get homeSyncedLabel => 'Terakhir aktif';
+
+  @override
+  String get homeStatusLabel => 'Status';
 
   @override
   String get homeTodayLabel => 'Hari ini';
@@ -733,6 +736,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String homeReadingsToday(int count) {
     return '$count pembacaan';
+  }
+
+  @override
+  String get homeTrendTitle => 'Aktivitas 7 hari';
+
+  @override
+  String get homeTrendUnit => 'pembacaan';
+
+  @override
+  String homeTrendCaption(int count) {
+    return 'Dari $count pembacaan terbaru';
+  }
+
+  @override
+  String get homeTrendEmpty => 'Belum ada pembacaan dalam 7 hari terakhir';
+
+  @override
+  String homeTrendSemantic(int count) {
+    return 'Aktivitas 7 hari: $count pembacaan';
   }
 
   @override

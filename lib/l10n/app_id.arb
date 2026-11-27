@@ -299,9 +299,15 @@
   "homeBatteryUnavailable": "Baterai tidak tersedia",
   "homePendingReview": "Periksa",
   "homeAccuracySemantic": "Kecocokan {value} persen",
-  "homeSyncedLabel": "Sinkron terakhir",
+  "homeSyncedLabel": "Terakhir aktif",
+  "homeStatusLabel": "Status",
   "homeTodayLabel": "Hari ini",
   "homeReadingsToday": "{count} pembacaan",
+  "homeTrendTitle": "Aktivitas 7 hari",
+  "homeTrendUnit": "pembacaan",
+  "homeTrendCaption": "Dari {count} pembacaan terbaru",
+  "homeTrendEmpty": "Belum ada pembacaan dalam 7 hari terakhir",
+  "homeTrendSemantic": "Aktivitas 7 hari: {count} pembacaan",
   "homeOfflineSetupTitle": "Perangkat belum tersambung",
   "homeOfflineStepOne": "Nyalakan hotspot atau Wi-Fi",
   "homeOfflineStepTwo": "Tampilkan QR Wi-Fi",
@@ -317,6 +323,16 @@
   "@homeAccuracySemantic": {
     "placeholders": {
       "value": { "type": "String" }
+    }
+  },
+  "@homeTrendCaption": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "@homeTrendSemantic": {
+    "placeholders": {
+      "count": { "type": "int" }
     }
   },
 

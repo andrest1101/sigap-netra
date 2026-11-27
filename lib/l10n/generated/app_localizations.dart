@@ -1411,8 +1411,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeSyncedLabel.
   ///
   /// In id, this message translates to:
-  /// **'Sinkron terakhir'**
+  /// **'Terakhir aktif'**
   String get homeSyncedLabel;
+
+  /// No description provided for @homeStatusLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get homeStatusLabel;
 
   /// No description provided for @homeTodayLabel.
   ///
@@ -1425,6 +1431,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} pembacaan'**
   String homeReadingsToday(int count);
+
+  /// No description provided for @homeTrendTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas 7 hari'**
+  String get homeTrendTitle;
+
+  /// No description provided for @homeTrendUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'pembacaan'**
+  String get homeTrendUnit;
+
+  /// No description provided for @homeTrendCaption.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari {count} pembacaan terbaru'**
+  String homeTrendCaption(int count);
+
+  /// No description provided for @homeTrendEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pembacaan dalam 7 hari terakhir'**
+  String get homeTrendEmpty;
+
+  /// No description provided for @homeTrendSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas 7 hari: {count} pembacaan'**
+  String homeTrendSemantic(int count);
 
   /// No description provided for @homeOfflineSetupTitle.
   ///
