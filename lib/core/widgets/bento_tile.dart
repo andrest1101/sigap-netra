@@ -8,10 +8,10 @@ import '../theme/design_tokens.dart';
 /// berubah. Varian [BentoTile.tall] untuk tile tinggi (mis. Menunggu +
 /// tombol Periksa), [BentoTile.small] untuk tile ringkas sebaris.
 ///
-/// Tone `surfaceContainer` (satu langkah di atas kartu biasa
-/// `surfaceContainerLow`): di atas scaffold terang `#F6F6FB`, tone Low nyaris
-/// menyatu dengan halaman sehingga Beranda terbaca "putih rata". Hairline
-/// `outlineVariant` tetap dipakai — identitas v3 kartu tonal tanpa shadow.
+/// v3.1: ubin ringkasan memakai `surfaceContainerLowest` + soft shadow tipis
+/// agar terangkat dari scaffold lavender, sementara hairline `outlineVariant`
+/// tetap menjaga batas kartu. Shadow sengaja hanya di kartu ringkasan; kartu
+/// seksi dan baris daftar tetap tonal tanpa shadow.
 class BentoTile extends StatelessWidget {
   const BentoTile({
     required this.label,
@@ -59,9 +59,10 @@ class BentoTile extends StatelessWidget {
     final tile = Container(
       padding: const EdgeInsets.all(DesignTokens.spaceLg),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
+        color: colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
         border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: DesignTokens.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

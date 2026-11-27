@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Token desain numerik, warna brand, dan durasi.
 ///
-/// Nilai diambil dari `ui_spec.md` v3 (identitas visual baru SIGAP-NETRA).
+/// Nilai diambil dari `ui_spec.md` v3.1 (identitas visual SIGAP-NETRA).
 /// Ubah token di satu tempat; jangan menulis angka spasi, radius, atau warna
 /// brand secara harfiah di widget.
 abstract final class DesignTokens {
@@ -56,6 +56,29 @@ abstract final class DesignTokens {
 
   /// Kurva gerak standar v3.
   static const Curve motionCurve = Curves.easeOutCubic;
+
+  // v3.1 — tekstur ringan agar kartu ringkasan tidak terasa datar.
+  //
+  // Soft shadow hanya untuk kartu ringkasan (hero, KPI/bento, tren). Kartu
+  // seksi dan baris daftar tetap memakai tonal + hairline supaya hierarki
+  // "ringkasan vs daftar" tetap terbaca dan tidak semua elemen melayang.
+  static const List<BoxShadow> softShadow = [
+    BoxShadow(
+      color: Color(0x0F4A47D6), // Netra Indigo 6%.
+      blurRadius: 24,
+      offset: Offset(0, 8),
+      spreadRadius: -4,
+    ),
+  ];
+
+  /// Opasitas garis motif lensa di latar Beranda.
+  static const double apertureOpacity = 0.12;
+
+  /// Tinggi mini-grafik tren di kartu ringkasan.
+  static const double trendHeight = 52;
+
+  /// Jeda relatif antar-item saat masuk (staggered entrance).
+  static const double staggerStep = 0.08;
 }
 
 /// Warna brand SIGAP-NETRA (identitas visual v3).

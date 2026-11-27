@@ -6,8 +6,9 @@ import 'status_colors.dart';
 /// Tema Material 3 SIGAP-NETRA (identitas visual v3).
 ///
 /// Seed Netra Indigo `#4A47D6`, aksen Lensa Amber sebagai `tertiary`, font
-/// Plus Jakarta Sans (di-bundle), kartu tonal tanpa shadow, tombol & chip
-/// bentuk pil, NavigationBar standar M3.
+/// Plus Jakarta Sans (di-bundle), kartu tonal dengan hairline, soft shadow
+/// hanya untuk permukaan ringkasan (v3.1), tombol & chip bentuk pil,
+/// NavigationBar standar M3.
 ///
 /// Terang-saja: mode gelap dihapus berdasarkan keputusan produk 2026-10-18
 /// (satu identitas visual; tanpa pemilih tema di Pengaturan).
@@ -59,9 +60,9 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w600,
         ),
       ),
-      // Kartu tonal v3: tanpa shadow, dengan hairline `outlineVariant` agar
-      // batas kartu tetap terbaca di atas scaffold terang (bukan kartu putih
-      // bershadow yang dilarang identitas v3).
+      // Kartu tonal v3: hairline `outlineVariant`, tanpa shadow di tema.
+      // Soft shadow v3.1 hanya dipasang eksplisit pada hero/KPI/tren lewat
+      // `DesignTokens.softShadow`, bukan di semua Card.
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
