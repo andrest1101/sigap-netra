@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/theme/design_tokens.dart';
 import 'package:sigap_netra_app/core/time/now_provider.dart';
 import 'package:sigap_netra_app/core/widgets/lens_ring.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
@@ -56,10 +57,13 @@ void main() {
   setUp(() => repository = _FakeDeviceRepository());
   tearDown(() => repository.close());
 
-  Future<void> pumpHome(WidgetTester tester) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
     // Golden ponsel: 390x844 adalah ukuran acuan Android, bukan kanvas
     // 800x600 yang menyembunyikan masalah kepadatan.
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     // Hero memuat mark merek (aset) — precache agar golden menampilkan logo.
     await precacheLogoMark(tester);
@@ -128,6 +132,24 @@ void main() {
       await expectLater(
         find.byType(HomeScreen),
         matchesGoldenFile('../goldens/home_tab_light.png'),
+      );
+    });
+
+    testWidgets('tablet: konten dibatasi maxContentWidth', (tester) async {
+      await pumpHome(tester, size: const Size(800, 1280));
+      repository.emit([device()]);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      // Satu kolom terbaca, bukan melebar mengikuti lebar tablet.
+      expect(
+        tester.getSize(find.byType(DeviceHeroCard)).width,
+        lessThanOrEqualTo(DesignTokens.maxContentWidth),
+      );
+
+      await expectLater(
+        find.byType(HomeScreen),
+        matchesGoldenFile('../goldens/home_tablet_light.png'),
       );
     });
   });

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
 import 'package:sigap_netra_app/core/errors/app_failure.dart';
 import 'package:sigap_netra_app/core/widgets/bento_tile.dart';
+import 'package:sigap_netra_app/core/widgets/trend_sparkline.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/devices/domain/entities/device.dart';
@@ -330,7 +331,7 @@ void main() {
       expect(find.text('dari 121 validasi'), findsOneWidget);
     });
 
-    testWidgets('tile Sinkron terakhir dan Hari ini sama tinggi', (
+    testWidgets('kartu tren 7 hari menampilkan sampel dan grafik', (
       tester,
     ) async {
       final now = DateTime(2026, 10, 8, 12);
@@ -345,11 +346,35 @@ void main() {
       ]);
       await pumpFrames(tester);
 
-      // "Hari ini" punya footer, "Sinkron terakhir" tidak — baris kedua
+      expect(find.text('Aktivitas 7 hari'), findsOneWidget);
+      expect(find.byType(TrendSparkline), findsOneWidget);
+      // Caption menyebut ukuran sampel, bukan klaim total populasi server.
+      expect(find.textContaining('Dari '), findsOneWidget);
+      // Label stat Hero kini eksplisit, bukan hanya ikon + nilai.
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Baterai'), findsOneWidget);
+      // Muncul di strip Hero dan label tile bento.
+      expect(find.text('Terakhir aktif'), findsWidgets);
+    });
+
+    testWidgets('tile Terakhir aktif dan Hari ini sama tinggi', (tester) async {
+      final now = DateTime(2026, 10, 8, 12);
+      await pumpHome(tester);
+      repository.emit([
+        Device(
+          deviceId: kDemoDeviceId,
+          name: 'Kacamata Cerdas',
+          connectivity: DeviceConnectivity.online,
+          lastSeen: now,
+        ),
+      ]);
+      await pumpFrames(tester);
+
+      // "Hari ini" punya footer, "Terakhir aktif" tidak — baris kedua
       // wajib memakai IntrinsicHeight + stretch agar kedua kotak sama
       // tinggi (regresi visual: dua kotak tampil berbeda ukuran).
       final syncedTile = find.ancestor(
-        of: find.text('Sinkron terakhir'),
+        of: find.text('Terakhir aktif'),
         matching: find.byType(BentoTile),
       );
       final todayTile = find.ancestor(
@@ -381,7 +406,7 @@ void main() {
       // tile bento + ring akurasi 78 wajib tetap utuh pada text scale 1,3x.
       expect(tester.takeException(), isNull);
       expect(find.text('Akurasi'), findsOneWidget);
-      expect(find.text('Sinkron terakhir'), findsOneWidget);
+      expect(find.text('Terakhir aktif'), findsWidgets);
     });
 
     testWidgets('subjudul menampilkan nama perangkat primer', (tester) async {
