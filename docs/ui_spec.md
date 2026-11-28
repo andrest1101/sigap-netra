@@ -1,8 +1,12 @@
-# Spesifikasi UI — SIGAP-NETRA App (v3.1: identitas visual "Lensa")
+# Spesifikasi UI — SIGAP-NETRA App (v4.0: identitas visual "Lensa", tema mockup)
 
 Dokumen ini adalah **sumber kebenaran sisi antarmuka (UI)**. Versi lama (tema teal) sudah dihapus; riwayat git tetap menyimpannya bila perlu dirujuk.
 
 **v3.1 (27 Nov 2026):** penyegaran visual tanpa mengubah fungsi, data, atau skema. Perubahan inti: motif bukaan lensa dekoratif, soft shadow tipis **hanya** pada kartu ringkasan, angka KPI beranimasi, tren 7 hari, dan baris aktivitas yang dikelompokkan dalam kartu. Identitas warna, tipografi, radius, dan 4 tab tetap v3.
+
+**v3.2 (27 Nov 2026):** penyempurnaan lanjutan atas persetujuan owner desain. Latar lavender sedikit lebih berwarna, gradient lembut dipakai pada banner salam & hero Beranda, dekorasi lensa divariasikan (tiga busur + blade diafragma + sapuan radial + busur tandingan), badge ikon KPI diperbesar, dan batang tren dirampingkan. **Fitur, data, skema, jumlah tab, dan Bahasa Indonesia tidak berubah.** Mockup menjadi acuan tema/komposisi, bukan spesifikasi literal — dekorasi sengaja dibedakan agar tetap identik dengan SIGAP-NETRA.
+
+**v4.0 (28 Nov 2026):** owner meminta **~90% mirror mockup** dan secara eksplisit melonggarkan `ui_spec.md`/`PRD.md` untuk refactor ini. Prioritas: layout, style, tema, dan dekorasi mengikuti mockup; fitur & isi data tetap sama. Beranda memakai header gradient, status perangkat, hero kacamata, tiga KPI dan aktivitas. Validasi memakai header gradient, foto 16:9, kartu hasil bacaan, confidence/jarak/waktu hanya dari data yang tersedia, tombol keputusan Cocok/Tidak cocok, dan catatan info. Riwayat/Perangkat memakai header gradient yang sama. Yang **tidak** diambil dari mockup: bell, klaim `Live Preview`, `Waktu Proses`, delta `+12%/-1%`, tombol `Simpan Hasil`, dan ikon scan — semuanya tidak punya sumber data/fitur nyata. Keputusan ini menggantikan bagian dari v3 yang bertentangan; bagian lain tetap berlaku.
 
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
@@ -17,7 +21,7 @@ SIGAP-NETRA = mata/lensa untuk pengguna. Identitas visual berangkat dari **lensa
 Elemen khas (signature):
 
 - **Lens Ring** — cincin lensa dengan dua bahasa bentuk: **nilai** (kecocokan, baterai) = track penuh + busur progres **kontinu** di atasnya dengan ujung membulat — terbaca "timbul keluar" (pola donut); **menunggu alat** = 24 segmen diafragma + cincin "fokus" berdenyut. Widget: `core/widgets/lens_ring.dart` (`CustomPainter`).
-- **Motif bukaan lensa** — tiga cincin tipis + titik fokus di latar/hero dengan opasitas rendah. Dekoratif, tidak menangkap sentuhan, tidak dibacakan screen reader. Widget: `ApertureBackdrop`.
+- **Motif bukaan lensa** — tiga **busur** dengan sudut/ketebalan berbeda, tujuh titik blade diafragma, titik fokus, sapuan radial lembut, dan satu busur tandingan di sudut kiri bawah. Opasitas rendah di latar/hero. Dekoratif, tidak menangkap sentuhan, tidak dibacakan screen reader. Widget: `ApertureBackdrop` (`CustomPaint`). Bukan lingkaran polos mockup — sengaja divariasikan.
 - **App bar rapat yang menempel saat scroll** (tanpa gradien, tanpa foto header), dengan judul sebaris aksi, subjudul kontekstual di bawahnya, dan avatar Pengaturan.
 - **Bento grid** untuk ringkasan angka (bukan baris 3 statistik), dengan angka yang berhitung halus saat nilai berubah (`AnimatedNumber`).
 - **Kartu tonal** (warna permukaan M3 bertingkat) untuk semua permukaan. **Soft shadow tipis hanya untuk kartu ringkasan** (hero, KPI/bento, tren) agar terangkat dari scaffold lavender; kartu seksi dan baris daftar tetap hairline tanpa shadow. Ini pengecualian sadar v3.1, bukan kembalinya "kartu putih bershadow".
@@ -30,7 +34,9 @@ Elemen khas (signature):
 | -------------------------------------------------- | ------------------------------------------------------ |
 | `brandSeed` (Netra Indigo)                         | `#4A47D6` (`ColorScheme.fromSeed`, varian _tonalSpot_) |
 | `accent` (Lensa Amber, dipakai sebagai `tertiary`) | `#F5A524`                                              |
-| `background`                                       | `#F6F6FB`                                              |
+| `background`                                       | `#F3F1FC` (lavender terang, v3.2)                       |
+| `welcomeGradient*`                                 | `#EDE9FF` → `#FAF8FF` (gradient lembut, v3.2)          |
+| `headerViolet*`                                    | `#4534D8` → `#6C5DF0` (header gradient v4)             |
 | `surfaceContainer*`                                | dari skema M3                                          |
 | `ok` (Terhubung / Cocok)                           | `#1E9E63`                                              |
 | `bad` (Terputus / Tidak cocok / Error)             | `#D64550`                                              |
@@ -136,18 +142,13 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 
 ### 5.1 Beranda
 
-1. **App bar rapat:** judul "Beranda", subjudul nama perangkat (mis. `SGP-NETRA-0007`) di bawahnya, avatar → Pengaturan. Di tablet/landscape konten dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan.
-2. **Hero perangkat** (kartu `primaryContainer`, radius 28, soft shadow tipis + motif bukaan lensa dekoratif):
-   - Baris identitas: lingkaran mark kacamata dengan **aura status** (berdenyut pelan saat online; statis saat kurangi animasi), **titik status** (ok/bad/neutral), nama perangkat, chevron → detail.
-   - **Strip 3 stat** (satu baris, pemisah hairline): **Status** ("Terhubung"/"Terputus"/"Belum diketahui"), **Baterai** (ikon + persen; "–" bila tidak tersedia), **Terakhir aktif** (**hanya jam absolut** `HH.mm`). Istilah "Terakhir aktif" dipakai, bukan "Sinkron terakhir", karena `lastSeen` adalah heartbeat perangkat — bukan bukti sinkronisasi cloud berhasil. Tanggal lengkap tetap di Bento agar strip tidak terpotong di 390 dp. Ring baterai besar **bukan** di Hero — satu-satunya ring besar di Beranda adalah ring kecocokan di bento.
-   - Baris aksi (pil): **Sinkronkan** (filled; menampilkan pending → selesai/gagal) dan **QR Wi-Fi** (tonal). Saat offline, **QR Wi-Fi** menjadi aksi utama dan muncul panel 3 langkah: ① nyalakan hotspot/Wi-Fi ② tampilkan QR ③ arahkan ke kamera SIGAP-NETRA.
-3. **Bento grid 2 kolom** (ubin `surfaceContainerLowest` + hairline `outlineVariant` + soft shadow; dua ubin dalam satu baris **wajib sama tinggi** — `IntrinsicHeight` + `CrossAxisAlignment.stretch`). Angka KPI memakai `AnimatedNumber`; masuk bertahap dengan `StaggeredIn`:
-   - **Menunggu validasi**: angka besar + tombol "Periksa" → tab Validasi.
-   - **Kecocokan bacaan**: Lens Ring persen (hanya validasi manusia), diameter ±78, angka tengah `titleLarge`; track `outlineVariant` + busur progres kontinu berujung membulat di atas track (terbaca timbul keluar — bukan segmen ber-celah yang tampak seperti lekukan masuk ke dalam).
-   - **Terakhir aktif**: jam + tanggal heartbeat terakhir (`lastSeen` perangkat, format `HH.mm · d MMM`).
-   - **Hari ini**: jumlah pembacaan + rincian kategori (mis. "3 uang · 3 teks").
-   - **Aktivitas 7 hari** (kartu selebar konten): total pembacaan 7 hari + `TrendSparkline` 7 batang. Sumbernya **maksimal 100 pembacaan terbaru yang sudah dimuat Beranda**, bukan agregasi server; caption wajib menyebut ukuran sampel ("Dari N pembacaan terbaru"). Jangan mengklaim total populasi.
-4. **Aktivitas terbaru:** satu `SectionCard` berisi 5 baris ringkas realtime (thumbnail kategori bernada uang/teks, nilai, waktu relatif, chip status berikon, chevron) dengan divider inset 16. "Lihat semua" → Riwayat. Tap baris → detail pembacaan.
+1. **Header gradient v4** (`GradientHeader` sebagai `flexibleSpace` SliverAppBar, tinggi 148): ungu `#4534D8 → #6C5DF0` + dua pita gelombang putih translusen + busur lensa. Brand `SIGAP-NETRA` (LogoMark + teks) dan tagline "Pendamping Cerdas, untuk Akses yang Lebih Inklusif"; aksi **avatar Pengaturan saja** (tidak ada bell). Nama tab NavigationBar tetap "Beranda". Judul dibungkus `FittedBox(scaleDown)` agar muat di 360 dp @1,3×. Di tablet/landscape konten dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan.
+2. **Kartu status ringkas** (v4): mark + titik status + aura, nama perangkat, waktu relatif `lastSeen`, ikon Wi-Fi; strip tiga sel **Status / Baterai / Terakhir aktif** (jam absolut `HH.mm`). Istilah "Terakhir aktif" dipakai, bukan "Sinkron terakhir" — `lastSeen` adalah heartbeat, bukan bukti sinkronisasi cloud. Tap kartu → detail perangkat. Ring baterai besar tidak dipakai.
+3. **Aksi cepat:** dua pill sejajar **Sinkronkan sekarang** (filled) dan **QR Wi-Fi** (tonal) dengan teks 12/SemiBold. Saat offline, QR menjadi primer dan muncul panel 3 langkah: ① nyalakan hotspot/Wi-Fi ② tampilkan QR ③ arahkan ke kamera SIGAP-NETRA.
+4. **Hero salam v4:** kartu gradient indigo-ke-lavender radius 28 dengan ilustrasi kacamata rancangan SIGAP-NETRA (`assets/images/design_kacamata_beranda_trim.png`, hasil pangkas transparan dari aset desain resmi); `ExcludeSemantics`, bukan indikator kamera aktif. Judul "Selamat datang" dan subjudul pemantauan. Tidak ada angka/status rekaan. Header root memakai gradient indigo biru, bidang glow lembut, dan gelombang lavender/putih seperti mockup.
+5. **Baris 3 KPI** (`_KpiCard`, `IntrinsicHeight` + `CrossAxisAlignment.stretch`): **Total** (dari sampel 100 pembacaan terbaru, caption "dari sampel terbaru" — bukan total server), **Kecocokan** (persen validasi manusia + footer "dari N validasi"), **Menunggu**. Badge ikon 40 dp bernada, angka 26/Bold tabular, `AnimatedNumber`, masuk bertahap via `StaggeredIn`.
+6. **Aktivitas terbaru:** satu `SectionCard` berisi 5 baris realtime (thumbnail kategori bernada uang/teks, nilai, waktu relatif, chip status berikon, chevron) dengan divider inset 16. "Lihat semua" → Riwayat. Tap baris → detail pembacaan.
+7. **Detail pendukung (di bawah aktivitas):** dua `BentoTile.small` (**Terakhir aktif** `HH.mm · d MMM`, **Hari ini** + breakdown) dan kartu **Aktivitas 7 hari** dengan `TrendSparkline` 7 batang ramping + garis dasar. Sumbernya maksimal 100 pembacaan terbaru yang sudah dimuat; caption menyebut ukuran sampel ("Dari N pembacaan terbaru") — bukan agregasi server.
 
 ### 5.2 Validasi
 

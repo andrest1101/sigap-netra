@@ -1,5 +1,113 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-11-28 Perbaikan UI v4 lanjutan — Beranda / Validasi / header tab
+
+- **Aset hero resmi:** `assets/images/design_kacamata_beranda.png` menjadi sumber;
+  varian crop/transparan `assets/images/design_kacamata_beranda_trim.png`
+  dipakai di kartu “Selamat Datang” supaya bidang latar studio menyatu dengan
+  gradient. Aset sumber tidak diubah. Proporsi ilustrasi diperbesar dan warna
+  kartu/header digeser ke indigo-biru seperti mockup.
+- **Header dekoratif:** gelombang putih/lavender, glow radial dan sapuan lengkung
+  disesuaikan agar lebih dekat dengan header mockup, sementara identitas dan aksi
+  tiap tab tetap benar.
+- **Verifikasi aset:** golden Beranda dan tes header lulus setelah regenerasi;
+  golden phone/tablet Beranda berhasil diperbarui; analyze dan suite penuh
+  dijalankan lagi setelah penyesuaian akhir ini.
+- **Perbaikan layout header:** padding vertikal yang sebelumnya diperbesar
+  menyebabkan overflow pada panel Riwayat. Dikembalikan ke padding responsif
+  semula; tes navigasi/Riwayat serta golden tab Beranda, Validasi, Riwayat,
+  Statistik, dan Perangkat lulus. `dart format .` dan `flutter analyze` bersih.
+  Suite penuh dan build APK akhir sedang diverifikasi ulang.
+
+- **Bug kartu hero Beranda diperbaiki:** gambar tidak lagi memakai lebar minimum
+  yang dapat menyisakan ruang teks hampir nol. Row hero menggunakan rasio lebar
+  teks/gambar yang responsif; screenshot/golden tidak lagi membungkus teks per
+  karakter. Gambar kacamata tetap dekoratif dan tanpa klaim kamera aktif.
+- **Beranda:** gradient hero horizontal dan KPI pastel (lavender/mint/peach)
+  lebih dekat ke mockup; aktivitas terbaru menjadi baris bersih tanpa kartu
+  pembungkus bertumpuk. Data sampel/validasi tetap berasal dari provider nyata.
+- **Validasi:** header gradient dan subjudul; antrean tetap dapat difilter/di-swipe.
+  Foto 16:9 terpisah dari kartu hasil bacaan; kartu menampilkan label pembacaan,
+  confidence (jika tidak ada ditandai "–"), jarak ("–" bila null), dan waktu
+  baca—tanpa Live Preview, waktu proses, atau aksi Simpan Hasil. Tombol Cocok /
+  Tidak cocok menjadi dua kartu status besar dengan keterangan; catatan info
+  menjelaskan validasi. Alur simpan/undo tetap sama.
+- **Header root tab:** Riwayat dan Perangkat kini memakai gradient panel tetap
+  yang sama; subtitle Riwayat tetap menunjukkan jumlah sampel yang termuat.
+  Pengaturan tetap melalui avatar, tanpa bell.
+- **Verifikasi:** analyze bersih; semua 343 tes widget/domain lulus setelah
+  pembaruan UI. Golden Beranda, Validasi, Riwayat, Statistik, dan Perangkat
+  diregenerasi.
+- **Riwayat:** tab Daftar/Statistik dipertahankan agar fitur lengkap; kedua panel
+  kini berbagi area isi terbatas dan bergulir dengan header/filter tetap.
+  Pagination daftar/statistik tetap utuh. Golden Riwayat/Statistik diperbarui.
+- **Verifikasi terbaru:** `dart format .` dan `flutter analyze` bersih; seluruh
+  343 tes lulus (`flutter test`); APK debug berhasil dibuat
+  (`build/app/outputs/flutter-apk/app-debug.apk`). Tes cakupan penuh selesai
+  setelah assertion Riwayat diperbarui untuk konten yang dapat digulir.
+- **Batas pekerjaan:** tidak mengubah rules/protokol/schema/perilaku produk;
+  belum ada commit/push.
+
+## 2026-11-28 Batch UI v4 (6A) — Beranda ~90% mirror mockup
+
+Owner meminta tema/layout/style/dekorasi mengikuti mockup ~90% dan secara
+eksplisit melonggarkan `ui_spec.md`/`PRD.md` untuk refactor ini. **Fitur dan isi
+data tetap sama**; schema, rules, indexes, protokol/perangkat, dan paket tidak
+berubah. Semua string tetap Bahasa Indonesia via `app_id.arb`.
+
+- **Aset.** `hero_glasses.png` di-crop dari mockup yang dikirim owner
+  (Pillow lokal) → `assets/images/`, `pubspec.yaml`, dan `kHeroGlassesAsset`.
+  Screenshot mockup utuh tidak ikut masuk repo. Hero hanya dekoratif
+  (`ExcludeSemantics`), bukan bukti kamera aktif.
+- **Header v4.** `GradientHeader` (ungu `#4534D8 → #6C5DF0` + dua pita gelombang
+  + busur lensa) dipasang lewat opsi baru `LargeTitleScaffold`
+  (`gradientHeader`, `headerTitle`, `tagline`; default false). Brand SIGAP-NETRA
+  + tagline, avatar Pengaturan **tanpa bell**. Judul dibungkus
+  `FittedBox(scaleDown)` setelah ditemukan overflow 188 dp di 360 @1,3×.
+- **Komposisi Beranda.** Kartu status ringkas (Status/Baterai/Terakhir aktif) →
+  dua aksi cepat → hero "Selamat datang" + kacamata → 3 KPI
+  (Total/Kecocokan/Menunggu) → aktivitas → detail pendukung (tile + tren 7 hari).
+  `Sinkronkan sekarang`/`QR Wi-Fi` tetap berfungsi; grid KPI dibungkus
+  `IntrinsicHeight` agar tidak overflow pada `Column` bertinggi tak terbatas.
+- **Kejujuran data.** Tidak mengambil `Live Preview`, `Waktu Proses`, delta
+  `+12%/-1%`, `Simpan Hasil`, atau ikon scan dari mockup. "Total" diberi caption
+  "dari sampel terbaru" (maks. 100 pembacaan yang dimuat), bukan total server.
+  Ring akurasi besar dihapus dari Beranda; golden test disesuaikan.
+- **Verifikasi.** `dart format .` bersih (230 file); `flutter analyze`
+  **No issues found!**; `flutter test` **351 lulus**; golden ponsel & tablet
+  diinspeksi manual; `flutter build apk --debug` sukses. Belum ada commit/push.
+- **Berikutnya.** 6B Validasi ~90% mirror mockup → 6C Riwayat/Statistik → 6D
+  Perangkat/Pengaturan & tablet → 6E aksesibilitas.
+
+## 2026-11-27 Batch UI v3.2 (5A2) — tema mockup, Beranda lebih kaya
+
+Persetujuan owner: tema/warna mengikuti mockup, gradient diperbolehkan, dan
+dekorasi sengaja **divariasikan** (tidak disalin 1:1). Fitur, data, skema,
+rules, indexes, kode perangkat, paket, dan 4 tab **tidak berubah**. Semua string
+tetap Bahasa Indonesia via `app_id.arb`.
+
+- **Warna & gradient.** `BrandColors.background` `#F6F6FB` → **`#F3F1FC`**;
+  token `welcomeGradientStart/End` (`#EDE9FF → #FAF8FF`). Hero Beranda
+  memakai gradient lembut `primaryContainer → surfaceContainerLowest`.
+- **Dekorasi.** `ApertureBackdrop` kini tiga busur berbeda sudut/tebal, tujuh
+  titik blade Amber, titik fokus, sapuan radial, dan busur tandingan kiri bawah.
+  Regresi ditemukan dan diperbaiki: `Color.withValues` **mengganti** alpha
+  (bukan mengalikan), sehingga sapuan awalnya 0.9 dan menggelap kartu — kini
+  memakai `color.a * 0.9`.
+- **Beranda.** Banner salam baru di atas hero: "SIGAP-NETRA / Selamat datang /
+  Pantau perangkat pendamping Anda" + lensa mini dekoratif. Judul halaman di
+  app bar tetap "Beranda". Badge ikon KPI diperbesar jadi 40 dp bernada.
+  `TrendSparkline` dirampingkan (lebar maks 22 dp, ujung 6 dp) + garis dasar.
+  Angka tren tetap dari sampel 100 pembacaan terbaru dengan caption jujur.
+- **Dokumentasi & test.** `ui_spec.md` naik ke v3.2 (latar, gradient, motif,
+  komposisi Beranda bernomor ulang); backlog mencatat 5A2 selesai. Test widget
+  asersi salam ditambahkan; **semua golden diregen** karena perubahan latar.
+- **Verifikasi.** `dart format .` bersih; `flutter analyze` **No issues found!**;
+  `flutter test` **351 lulus**; golden ponsel/tablet Beranda diinspeksi manual.
+  Belum ada commit/push.
+- **Berikutnya.** 5B dek validasi horizontal → 5C Riwayat/Statistik → 5D
+  Perangkat/Pengaturan & tablet → 5E aksesibilitas.
+
 ## 2026-11-27 Batch UI v3.1 (5A) — fondasi visual + Beranda
 
 Penyegaran tampilan agar tidak terasa polos, tetap setia pada identitas v3

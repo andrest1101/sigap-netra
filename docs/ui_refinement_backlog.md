@@ -8,7 +8,9 @@ atau perilaku data produk. Semua string tampil lewat `lib/l10n/app_id.arb`.
 Tidak menambah package tanpa persetujuan. Jangan commit — deskripsi commit
 disiapkan untuk pemilik repo.
 
-**Status:** 27 November 2026 · Batch 3, 4A, dan 5A selesai; 4B, 4C, U6, dan 5B–5E menunggu.
+**Status:** 28 November 2026 · Batch 3, 4A, 5A, 5A2, 6A Beranda, 6B Validasi, 6C Riwayat, header root dan penyetelan aset hero resmi/header mockup selesai; audit aksesibilitas U6 menunggu.
+
+**Keputusan owner 28 Nov 2026:** untuk refactor ini `ui_spec.md`/`PRD.md` tidak mengikat secara kaku — mockup menjadi acuan utama (~90% mirror) asalkan **fitur dan isi data tetap sama**. Item mockup tanpa sumber data (bell, Live Preview, Waktu Proses, delta +/−, Simpan Hasil, ikon scan) tidak diambil.
 
 ## Ringkasan
 
@@ -18,8 +20,32 @@ disiapkan untuk pemilik repo.
 | 2 | Unifikasi header seksi + hierarki Pengaturan / Detail perangkat / Kontrol | ✅ Selesai |
 | 3 | Layar masuk, QR provisioning, sheet aman-scroll, detail gestur | ✅ Selesai |
 | 4 | Navigasi layar anak, tablet/landscape, kode mati, konsistensi sisa | ⏳ Sebagian (4A selesai) |
-| 5 | v3.1 "Lensa hidup": tekstur ringan, KPI beranimasi, tren, kartu aktivitas | ⏳ Sebagian (5A selesai) |
+| 5 | v3.1/v3.2 "Lensa hidup": tekstur ringan, KPI beranimasi, tren, kartu aktivitas | ⏳ Sebagian (5A + 5A2 selesai) |
+| 6 | v4 ~90% mirror mockup (tema, layout, dekorasi) | ⏳ Sebagian (6A Beranda selesai) |
 | U6 | Audit aksesibilitas & semantik lintas layar | ⏳ Belum |
+
+---
+
+## Batch 6 — perbaikan v4 (Beranda / Validasi / header root)
+
+- [x] Perbaiki hero Beranda pada constraint sempit: teks salam tidak boleh
+      menyempit menjadi satu karakter per baris; lebar gambar kini proporsional.
+- [x] Kartu hero gradient horizontal, kartu KPI pastel, aktivitas tanpa
+      pembungkus kartu besar; tidak menambah data/delta palsu.
+- [x] Validasi mengikuti susunan foto → hasil pembacaan → dua tombol keputusan
+      besar → catatan info. Foto 16:9; tidak ada Live Preview/waktu proses/
+      simpan hasil/scan. Data null tetap ditampilkan sebagai "–" atau dihilangkan.
+- [x] Header gradient diterapkan ke Beranda, Validasi, Riwayat, dan Perangkat.
+- [x] Riwayat: pertahankan pemilih Daftar/Statistik agar semua fitur nyata
+      tetap tersedia; konten masing-masing menggunakan ruang terbatas dan
+      scrolling, sedangkan header tab tetap. Pencarian/filter/ekspor/berbagi/
+      paginasi tidak dihapus.
+- [x] APK debug berhasil dibangun.
+- [x] Ganti ilustrasi hero dengan rancangan kacamata produk resmi, gunakan
+      potongan transparan agar background studio tidak tampil kotak.
+- [x] Selaraskan ulang gradient/header decoration ke indigo-biru dan gelombang
+      lavender/putih mockup; golden Beranda diperbarui.
+- [ ] Inspeksi perangkat fisik.
 
 ---
 
@@ -220,6 +246,51 @@ acuan komposisi; keputusan produk tetap milik SIGAP-NETRA.
 
 **Bukti:** lihat entri `progress.md` 27 Nov 2026 dan jalankan
 `flutter test test/features/home/presentation/`.
+
+### 5A2 — v3.2 tema mockup + Beranda kurang polos (selesai 27 Nov 2026)
+
+Owner desain menyetujui tema mengikuti mockup, termasuk gradient lembut,
+tetapi **tidak** menyalin komposisi 1:1. Dekorasi sengaja divariasikan supaya
+tetap membaca sebagai SIGAP-NETRA.
+
+- [x] Latar `#F6F6FB` → **`#F3F1FC`** (lavender lebih berwarna); token gradient
+      sambut `#EDE9FF → #FAF8FF`.
+- [x] `ApertureBackdrop` diperbarui: tiga busur dengan sudut/tebal berbeda,
+      tujuh titik blade Amber, titik fokus, sapuan radial, dan busur tandingan
+      di kiri bawah. Perbaikan regresi: `withValues` **mengganti** alpha, jadi
+      sapuan memakai `color.a * 0.9` agar tidak menggelap kartu.
+- [x] Banner salam baru di Beranda (judul tetap "Beranda" di app bar): eyebrow
+      SIGAP-NETRA, "Selamat datang", "Pantau perangkat pendamping Anda", lensa
+      mini. Teks statis, tanpa angka/klaim status.
+- [x] Hero memakai gradient `primaryContainer → surfaceContainerLowest`; badge
+      ikon KPI 40 dp bernada; batang tren dirampingkan (maks 22 dp, ujung 6 dp)
+      + garis dasar tipis.
+- [x] l10n `homeGreeting*`; seluruh golden diregen (>14 berkas) karena perubahan
+      latar; golden ponsel & tablet Beranda diinspeksi manual.
+
+**Bukti:** `flutter analyze` No issues; `flutter test` 351 lulus.
+
+### 6A — v4 Beranda ~90% mirror mockup (selesai 28 Nov 2026)
+
+- [x] Aset hero awal `assets/images/hero_glasses.png` diganti dengan rancangan
+      produk resmi owner `assets/images/design_kacamata_beranda.png`; varian
+      tampilan pangkas/transparan memakai `assets/images/design_kacamata_beranda_trim.png`
+      melalui `kHeroGlassesAsset`. Screenshot mockup utuh **tidak** ikut disimpan.
+- [x] `GradientHeader`: app bar ungu `#4534D8 → #6C5DF0` + dua pita gelombang
+      + busur lensa; dipasang lewat opsi `gradientHeader/headerTitle/tagline`
+      di `LargeTitleScaffold` (default false → layar lain tidak berubah).
+      Brand + tagline, avatar tanpa bell. Title dibungkus `FittedBox(scaleDown)`
+      agar tidak overflow di 360 dp @1,3× (regresi 188 px ditemukan & fixed).
+- [x] Beranda: kartu status ringkas (Status/Baterai/Terakhir aktif), dua aksi
+      cepat, hero kacamata, 3 KPI (Total/Kecocokan/Menunggu), aktivitas, lalu
+      detail pendukung. Ring akurasi 78 dihapus; golden test disesuaikan.
+- [x] Tidak diambil dari mockup: bell, Live Preview, Waktu Proses, delta
+      `+12%/-1%`, Simpan Hasil, ikon scan — tidak ada data/fitur nyatanya.
+- [x] l10n baru (`homeHeaderTagline`, `homeKpi*`); test widget & golden
+      ponsel/tablet diperbarui; `precacheAsset` helper untuk aset hero.
+
+**Bukti:** `dart format .` bersih; `flutter analyze` No issues found;
+`flutter test` 351 lulus.
 
 ### 5B — Validasi dek horizontal (belum)
 
