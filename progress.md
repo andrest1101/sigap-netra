@@ -2,6 +2,17 @@
 
 ## 2026-11-28 Perbaikan UI v4 lanjutan — Beranda / Validasi / header tab
 
+- **Polish header & ilustrasi Beranda:** header Beranda diringkas menjadi judul
+  "Beranda" + avatar Pengaturan; dekorasi disederhanakan menjadi bidang
+  lengkung biru-violet dan satu gelombang lembut di bawah, mendekati mockup
+  tanpa tagline/branding berulang atau ornamen berlebihan. Segmen tengah tali
+  ilustrasi kacamata diberi aksen biru sebagai perlakuan grafis, bukan klaim
+  warna hardware.
+- **Verifikasi final polish:** `dart format .` bersih, `flutter analyze` tanpa
+  isu, seluruh 343 tes lulus (`flutter test`), dan APK debug berhasil dibangun
+  (`build/app/outputs/flutter-apk/app-debug.apk`). Golden lima tab terkait
+  berhasil diregenerasi dan diverifikasi.
+
 - **Aset hero resmi:** `assets/images/design_kacamata_beranda.png` menjadi sumber;
   varian crop/transparan `assets/images/design_kacamata_beranda_trim.png`
   dipakai di kartu “Selamat Datang” supaya bidang latar studio menyatu dengan
@@ -16,8 +27,7 @@
 - **Perbaikan layout header:** padding vertikal yang sebelumnya diperbesar
   menyebabkan overflow pada panel Riwayat. Dikembalikan ke padding responsif
   semula; tes navigasi/Riwayat serta golden tab Beranda, Validasi, Riwayat,
-  Statistik, dan Perangkat lulus. `dart format .` dan `flutter analyze` bersih.
-  Suite penuh dan build APK akhir sedang diverifikasi ulang.
+  Statistik, dan Perangkat lulus.
 
 - **Bug kartu hero Beranda diperbaiki:** gambar tidak lagi memakai lebar minimum
   yang dapat menyisakan ruang teks hampir nol. Row hero menggunakan rasio lebar
