@@ -1,5 +1,17 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-11-28 — Penyegaran UI Validasi
+
+- Header tab Validasi memakai konfigurasi ringkas yang sama dengan Beranda.
+- Kartu antrean tidak lagi bertumpuk; swipe horizontal hanya berpindah antarbacaan
+  dan tidak menyimpan validasi. Penilaian tetap melalui tombol Cocok/Tidak cocok.
+- Filter Gabungan/Uang/Menu-Teks diberi ikon dan gaya kapsul indigo yang lebih
+  menonjol. Ditambahkan petunjuk swipe berbahasa Indonesia.
+- Tes Validasi terkait lulus setelah golden diperbarui; `flutter analyze` bersih.
+- Verifikasi penuh: `dart format .` bersih, `flutter analyze` tanpa isu,
+  seluruh 343 tes lulus (`flutter test`), dan APK debug berhasil dibangun
+  (`flutter build apk --debug`).
+
 ## 2026-11-28 Perbaikan UI v4 lanjutan — Beranda / Validasi / header tab
 
 - **Polish header & ilustrasi Beranda:** header Beranda diringkas menjadi judul

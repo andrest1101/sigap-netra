@@ -152,6 +152,12 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 
 ### 5.2 Validasi
 
+Validasi memakai header gradient ringkas yang sama tingginya dengan Beranda.
+Filter Gabungan/Uang/Menu-Teks menggunakan ikon, kapsul, dan kontras aktif
+bertema indigo. Kartu pembacaan bukan tumpukan: geser kiri/kanan hanya untuk
+menjelajahi antrean yang sedang difilter, tanpa menyimpan hasil. Tombol Cocok
+dan Tidak cocok tetap satu-satunya aksi yang mengirim validasi.
+
 - **App bar:** "Validasi", subjudul progres "1 dari N" (muncul bersama antrean; disembunyikan saat memuat / tanpa perangkat / antrean kosong); di bawahnya `SegmentedButton`: Gabungan · Uang · Menu/Teks + indikator progres linear tipis 6 dp.
 - **Tumpukan kartu:** kartu teratas menampilkan area gambar (panel informatif "Gambar tidak diunggah" bila tanpa gambar; thumbnail rasio 4:3 saat media dimuat — tap foto → detail via Hero `detection-{id}`, tombol zoom di sudut membuka **penampil foto layar penuh** `PhotoViewerScreen`: cubit/geser + ketuk dua kali beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa paket tambahan), kategori sebagai chip + nama perangkat, label kecil **TERBACA AS** + nilai besar (maks 4 baris), lalu baris `MetricChip`: keyakinan · jarak · waktu. Kartu di belakang **terlihat tepinya** sebagai tumpukan: terdorong 12 px ke bawah + menyempit 12 px per lapis, tone `surfaceContainerHigh` + hairline, samar (opacity bertingkat).
 - **Aksi:** bar bawah dua tombol besar sejajar: **Tidak cocok** (outlined `bad.solid`) dan **Cocok** (filled `ok.solid`, teks `surface`). **Geser kartu** kiri/kanan = pintasan yang sama - hanya kartu yang bergeser (tombol & kerangka tetap diam). Latar yang terbuka memakai warna status (`bad.container` kiri, `ok.container` kanan) dengan ikon; label **"Tidak cocok"/"Cocok"** tampil sebagai pil mengambang di atas tepi atas kartu selama geseran, jadi tidak pernah tertutup kartu pada geseran awal. Setelah memilih: kartu berikutnya naik dengan animasi fade + slide 250 ms + snackbar **Urungkan** (5 dtk).
