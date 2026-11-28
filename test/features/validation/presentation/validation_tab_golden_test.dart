@@ -117,39 +117,26 @@ void main() {
       );
     });
 
-    testWidgets('light: petunjuk geser "Tidak cocok" mengambang di atas kartu', (
+    testWidgets('light: petunjuk geser kartu untuk meninjau bacaan', (
       tester,
     ) async {
       final graph = await pumpValidation(tester);
       await pumpFrames(tester);
       await settleThumbnails(tester, graph, find.byType(ValidationScreen));
 
-      // Kartu memuat foto 4:3. Mulai dari area foto yang selalu on-screen agar
-      // gesture tidak bergantung pada teks nominal. Dua langkah: pertama untuk
-      // touch slop, kedua menggeser.
-      final gesture = await tester.startGesture(
-        tester.getTopLeft(find.byType(Dismissible).first) +
-            const Offset(200, 100),
+      // Geser ke kiri untuk berpindah ke pembacaan berikutnya tanpa menilai.
+      await tester.drag(
+        find.byKey(const ValueKey('browse-det-money-100k')),
+        const Offset(-160, 0),
       );
-      await gesture.moveBy(const Offset(80, 0));
-      await gesture.moveBy(const Offset(80, 0));
-      // Pump pertama membangun petunjuk, pump kedua memajukan fade-in-nya.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-
-      // Label "Tidak cocok" muncul dua kali: di tombol DAN di petunjuk
-      // mengambang — bukti label tidak tertutup kartu di viewport ponsel.
-      expect(find.text('Tidak cocok'), findsNWidgets(2));
+      await pumpFrames(tester);
+      expect(find.text('2 dari 2'), findsOneWidget);
+      expect(find.text('Urungkan'), findsNothing);
 
       await expectLater(
         find.byType(ValidationScreen),
         matchesGoldenFile('../goldens/validation_swipe_light.png'),
       );
-
-      // Lepas di bawah ambang dismiss → kartu kembali, tidak ada keputusan.
-      await gesture.up();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Urungkan'), findsNothing);
     });
   });
 }

@@ -23,14 +23,9 @@ import '../../../settings/presentation/widgets/simulation_badge.dart';
 import '../providers/validation_providers.dart';
 import '../widgets/validation_photo.dart';
 
-/// Antrean validasi — identitas visual v3.
-///
-/// App bar large-title + progres "1 dari N" + SegmentedButton
-/// Gabungan/Uang/Menu-Teks. Kartu teratas + dua kartu samar di belakang
-/// (terlihat sebagai tumpukan 12 px di bawah kartu utama), aksi bawah
-/// Tidak cocok (outlined `bad`) / Cocok (filled `ok`) sesuai `ui_spec.md`
-/// §5.2, snackbar Urungkan 5 detik. Tombol selalu ada sebagai pasangan aksi
-/// geser. Pergantian kartu dianimasikan (fade + slide
+/// Antrean validasi — header ringkas, filter kategori, dan kartu review
+/// horizontal. Swipe hanya menavigasi antrean; keputusan validasi hanya
+/// dikirim lewat tombol Cocok/Tidak cocok yang eksplisit.
 /// [DesignTokens.animationMedium]), dan area antrean punya tiga empty state
 /// jujur: belum ada perangkat, antrean habis, atau filter sedang kosong.
 enum _ValidationFilter { all, money, text }
@@ -63,8 +58,14 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     final hasData = pendingAsync.hasValue;
 
     return LargeTitleScaffold(
-      title: l10n.validationTitle,
-      tagline: l10n.validationHeaderSubtitle,
+      title: l10n.homeTitle,
+      headerTitle: Text(
+        l10n.validationTitle,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       gradientHeader: true,
       actions: const [SimulationBadge(), SettingsAvatarButton()],
       // Body memakai `Expanded` (tumpukan kartu mengisi sisa layar), jadi
@@ -112,6 +113,7 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text(
+                            key: ValueKey('validation-progress-$clamped'),
                             l10n.validationProgressValue(
                               clamped + 1,
                               filtered.length,
@@ -166,7 +168,7 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     );
   }
 
-  /// Isi area antrean: tumpukan kartu atau salah satu empty state. Semua
+  /// Isi area antrean: kartu review atau salah satu empty state. Semua
   /// cabang diberi key agar [AnimatedSwitcher] menganimasikan pergantian.
   Widget _buildQueue({
     required AppLocalizations l10n,
@@ -177,9 +179,13 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     if (filtered.isNotEmpty) {
       final detection = filtered[clamped];
       return _ValidationStack(
-        key: ValueKey('stack-${_filter.name}-${detection.id}'),
+        key: ValueKey('review-${_filter.name}-${detection.id}'),
         detection: detection,
-        queueBehind: filtered.skip(clamped + 1).take(2).toList(),
+        canGoPrevious: clamped > 0,
+        canGoNext: clamped < filtered.length - 1,
+        onBrowse: (direction) => setState(() {
+          _index = (clamped + direction).clamp(0, filtered.length - 1);
+        }),
         onMatch: () => _decide(detection, ValidationStatus.match),
         onMismatch: () => _decide(detection, ValidationStatus.mismatch),
       );
@@ -291,41 +297,87 @@ class _FilterSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SegmentedButton<_ValidationFilter>(
-      segments: [
-        ButtonSegment(
-          value: _ValidationFilter.all,
-          label: Text(l10n.validationFilterAll),
+    return Wrap(
+      spacing: DesignTokens.spaceSm,
+      children: [
+        _categoryChip(
+          context,
+          _ValidationFilter.all,
+          l10n.validationFilterAll,
+          Icons.grid_view_rounded,
+          filter,
+          onChanged,
         ),
-        ButtonSegment(
-          value: _ValidationFilter.money,
-          label: Text(l10n.validationFilterMoney),
+        _categoryChip(
+          context,
+          _ValidationFilter.money,
+          l10n.validationFilterMoney,
+          Icons.payments_rounded,
+          filter,
+          onChanged,
         ),
-        ButtonSegment(
-          value: _ValidationFilter.text,
-          label: Text(l10n.validationFilterText),
+        _categoryChip(
+          context,
+          _ValidationFilter.text,
+          l10n.validationFilterText,
+          Icons.text_snippet_rounded,
+          filter,
+          onChanged,
         ),
       ],
-      selected: {filter},
-      onSelectionChanged: (selected) => onChanged(selected.single),
-      showSelectedIcon: false,
-      style: const ButtonStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+    );
+  }
+
+  Widget _categoryChip(
+    BuildContext context,
+    _ValidationFilter value,
+    String label,
+    IconData icon,
+    _ValidationFilter selected,
+    ValueChanged<_ValidationFilter> onChanged,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final active = selected == value;
+    return ChoiceChip(
+      avatar: Icon(icon, size: 18),
+      label: Text(label),
+      selected: active,
+      onSelected: (_) => onChanged(value),
+      showCheckmark: false,
+      labelStyle: TextStyle(
+        color: active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+      ),
+      backgroundColor: scheme.surfaceContainerLow,
+      selectedColor: scheme.primaryContainer,
+      side: BorderSide(
+        color: active
+            ? scheme.primary.withValues(alpha: 0.45)
+            : scheme.outlineVariant,
+      ),
+      shape: const StadiumBorder(),
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceXs),
     );
   }
 }
 
-/// Tumpukan kartu validasi: kartu teratas interaktif + dua samar di belakang.
+/// Kartu review antrean; swipe horizontal hanya untuk meninjau bacaan.
 class _ValidationStack extends StatefulWidget {
   const _ValidationStack({
     required this.detection,
-    required this.queueBehind,
+    required this.canGoPrevious,
+    required this.canGoNext,
+    required this.onBrowse,
     required this.onMatch,
     required this.onMismatch,
     super.key,
   });
 
   final Detection detection;
-  final List<Detection> queueBehind;
+  final bool canGoPrevious;
+  final bool canGoNext;
+  final ValueChanged<int> onBrowse;
   final VoidCallback onMatch;
   final VoidCallback onMismatch;
 
@@ -334,37 +386,19 @@ class _ValidationStack extends StatefulWidget {
 }
 
 class _ValidationStackState extends State<_ValidationStack> {
-  /// Arah geser aktif. Petunjuk mengambang di atas kartu (bukan di latar
-  /// belakang) supaya label tidak tertutup kartu pada geseran awal.
-  DismissDirection? _hintDirection;
-
-  void _handleDragUpdate(DismissUpdateDetails details) {
-    final direction = details.direction;
-    final visible =
-        details.progress > 0.01 &&
-        (direction == DismissDirection.startToEnd ||
-            direction == DismissDirection.endToStart);
-    final next = visible ? direction : null;
-    if (next == _hintDirection) return;
-    setState(() => _hintDirection = next);
-  }
-
-  void _clearHint() {
-    if (_hintDirection == null) return;
-    setState(() => _hintDirection = null);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final statusColors = StatusColors.of(context);
     final detection = widget.detection;
-    final queueBehind = widget.queueBehind;
+    final canGoPrevious = widget.canGoPrevious;
+    final canGoNext = widget.canGoNext;
+    final onBrowse = widget.onBrowse;
     final onMatch = widget.onMatch;
     final onMismatch = widget.onMismatch;
 
-    // Hanya area kartu yang di-Dismissible: saat digeser, tombol aksi dan
-    // seluruh kerangka layar tetap diam — yang bergerak hanya tumpukan kartu.
+    // Gesture pada kartu menavigasi antrean saja; penilaian tetap memerlukan
+    // tombol keputusan eksplisit di bawah.
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
@@ -385,71 +419,39 @@ class _ValidationStackState extends State<_ValidationStack> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Dismissible(
-                      key: ValueKey('swipe-${detection.id}'),
-                      direction: DismissDirection.horizontal,
-                      onUpdate: _handleDragUpdate,
-                      background: _SwipeBackdrop(
-                        alignment: Alignment.centerLeft,
-                        icon: Icons.close_rounded,
-                        palette: statusColors.bad,
-                      ),
-                      secondaryBackground: _SwipeBackdrop(
-                        alignment: Alignment.centerRight,
-                        icon: Icons.check_rounded,
-                        palette: statusColors.ok,
-                      ),
-                      confirmDismiss: (direction) async {
-                        _clearHint();
-                        if (direction == DismissDirection.startToEnd) {
-                          onMismatch();
-                        } else {
-                          onMatch();
-                        }
-                        return false;
-                      },
-                      child: Stack(
-                        children: [
-                          // Dua kartu samar di belakang: masing-masing
-                          // terdorong 12 px ke bawah + menyempit, dan kartu
-                          // depan diberi ruang bawah (Padding) supaya tepi
-                          // kartu belakang benar-benar terlihat sebagai
-                          // tumpukan — versi lama menaruhnya di belakang
-                          // kartu opak sehingga tak pernah tampak.
-                          for (var i = queueBehind.length - 1; i >= 0; i--)
-                            Positioned(
-                              top: 12.0 * (i + 1),
-                              left: 12.0 * (i + 1),
-                              right: 12.0 * (i + 1),
-                              bottom: 12.0 * (queueBehind.length - 1 - i),
-                              child: Opacity(
-                                opacity: 0.85 - 0.3 * i,
-                                child: const _GhostCard(),
-                              ),
-                            ),
-                          Padding(
-                            padding: EdgeInsets.only(
-                              bottom: 12.0 * queueBehind.length,
-                            ),
-                            child: _ValidationCard(detection: detection),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      top: DesignTokens.spaceMd,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: AnimatedSwitcher(
-                          duration: DesignTokens.animationFast,
-                          switchInCurve: DesignTokens.motionCurve,
-                          switchOutCurve: DesignTokens.motionCurve,
-                          child: _buildHint(l10n, statusColors),
-                        ),
-                      ),
+                    _BrowseableValidationCard(
+                      detection: detection,
+                      canGoPrevious: canGoPrevious,
+                      canGoNext: canGoNext,
+                      onBrowse: onBrowse,
                     ),
                   ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: DesignTokens.spaceMd),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.swipe_rounded,
+                        size: 16,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: DesignTokens.spaceXs),
+                      Flexible(
+                        child: Text(
+                          l10n.validationBrowseHint,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(
@@ -496,100 +498,49 @@ class _ValidationStackState extends State<_ValidationStack> {
       },
     );
   }
-
-  Widget _buildHint(AppLocalizations l10n, StatusColors statusColors) {
-    final direction = _hintDirection;
-    if (direction == null) {
-      return const SizedBox.shrink(key: ValueKey('validation-swipe-hint-none'));
-    }
-    final isMismatch = direction == DismissDirection.startToEnd;
-    final palette = isMismatch ? statusColors.bad : statusColors.ok;
-    return Center(
-      key: ValueKey(
-        isMismatch
-            ? 'validation-swipe-hint-mismatch'
-            : 'validation-swipe-hint-match',
-      ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceMd,
-          vertical: DesignTokens.spaceSm,
-        ),
-        decoration: BoxDecoration(
-          color: palette.container,
-          borderRadius: BorderRadius.circular(DesignTokens.radiusBadge),
-          border: Border.all(color: palette.content.withValues(alpha: 0.18)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isMismatch ? Icons.close_rounded : Icons.check_rounded,
-              size: 18,
-              color: palette.content,
-            ),
-            const SizedBox(width: DesignTokens.spaceSm),
-            Text(
-              isMismatch
-                  ? l10n.validationMarkMismatch
-                  : l10n.validationMarkMatch,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: palette.content,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
-/// Latar warna status saat kartu digeser. Labelnya sendiri tampil sebagai
-/// petunjuk mengambang di atas kartu, jadi latar cukup ikon besar di sisi
-/// yang terbuka — tidak ada teks yang tertutup kartu.
-class _SwipeBackdrop extends StatelessWidget {
-  const _SwipeBackdrop({
-    required this.alignment,
-    required this.icon,
-    required this.palette,
+class _BrowseableValidationCard extends StatefulWidget {
+  const _BrowseableValidationCard({
+    required this.detection,
+    required this.canGoPrevious,
+    required this.canGoNext,
+    required this.onBrowse,
   });
 
-  final Alignment alignment;
-  final IconData icon;
-  final StatusPalette palette;
+  final Detection detection;
+  final bool canGoPrevious;
+  final bool canGoNext;
+  final ValueChanged<int> onBrowse;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: alignment,
-      padding: const EdgeInsets.symmetric(
-        horizontal: DesignTokens.spaceSection,
-      ),
-      decoration: BoxDecoration(
-        color: palette.container,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-      ),
-      child: Icon(icon, size: 28, color: palette.content),
-    );
-  }
+  State<_BrowseableValidationCard> createState() =>
+      _BrowseableValidationCardState();
 }
 
-/// Kartu samar di belakang antrean — hanya tepinya yang terlihat.
-class _GhostCard extends StatelessWidget {
-  const _GhostCard();
+class _BrowseableValidationCardState extends State<_BrowseableValidationCard> {
+  double? _pointerStartX;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Listener(
+    key: ValueKey('browse-${widget.detection.id}'),
+    behavior: HitTestBehavior.opaque,
+    onPointerDown: (event) => _pointerStartX = event.position.dx,
+    onPointerUp: (event) {
+      final start = _pointerStartX;
+      if (start == null) return;
+      final distance = event.position.dx - start;
+      if (distance.abs() >= 48) {
+        if (distance < 0 && widget.canGoNext) {
+          widget.onBrowse(1);
+        } else if (distance > 0 && widget.canGoPrevious) {
+          widget.onBrowse(-1);
+        }
+      }
+      _pointerStartX = null;
+    },
+    child: _ValidationCard(detection: widget.detection),
+  );
 }
 
 class _ValidationCard extends ConsumerWidget {

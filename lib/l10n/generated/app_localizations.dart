@@ -1678,6 +1678,12 @@ abstract class AppLocalizations {
   /// **'Menu/Teks'**
   String get validationFilterText;
 
+  /// No description provided for @validationBrowseHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser kartu untuk melihat bacaan lain'**
+  String get validationBrowseHint;
+
   /// No description provided for @validationReadAs.
   ///
   /// In id, this message translates to:

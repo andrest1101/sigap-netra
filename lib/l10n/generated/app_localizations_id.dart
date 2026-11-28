@@ -873,6 +873,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationFilterText => 'Menu/Teks';
 
   @override
+  String get validationBrowseHint => 'Geser kartu untuk melihat bacaan lain';
+
+  @override
   String get validationReadAs => 'TERBACA SEBAGAI';
 
   @override

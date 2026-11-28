@@ -271,46 +271,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('petunjuk geser tetap terbaca di atas kartu', (tester) async {
+    testWidgets('geser kartu meninjau bacaan tanpa memberi validasi', (
+      tester,
+    ) async {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      final card = find.byType(Dismissible);
+      final card = find.byKey(const ValueKey('browse-det-money-100k'));
       expect(card, findsOneWidget);
 
-      // Geser ke kanan (Tidak cocok). Label harus muncul sebagai petunjuk
-      // mengambang, bukan tertutup kartu di latar belakang.
-      final right = await tester.startGesture(tester.getCenter(card));
-      // Event pertama hanya melewati gesture slop; event kedua yang
-      // benar-benar menggeser Dismissible.
-      await right.moveBy(const Offset(40, 0));
-      await tester.pump();
-      await right.moveBy(const Offset(40, 0));
-      await tester.pump();
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-mismatch')),
-        findsOneWidget,
-      );
-      await right.up();
+      await tester.drag(card, const Offset(-160, 0));
       await pumpFrames(tester);
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-mismatch')),
-        findsNothing,
-      );
-
-      // Geser ke kiri (Cocok).
-      final left = await tester.startGesture(tester.getCenter(card));
-      await left.moveBy(const Offset(-40, 0));
-      await tester.pump();
-      await left.moveBy(const Offset(-40, 0));
-      await tester.pump();
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-match')),
-        findsOneWidget,
-      );
-      await left.up();
-      await pumpFrames(tester);
-
+      expect(find.textContaining('2 dari 2'), findsOneWidget);
+      expect(find.text('Urungkan'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
