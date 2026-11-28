@@ -22,6 +22,7 @@ class BentoTile extends StatelessWidget {
     this.footer,
     this.icon,
     this.iconColor,
+    this.iconBadgeLarge = false,
   });
 
   /// Tile ringkas: label + nilai sebaris.
@@ -34,6 +35,7 @@ class BentoTile extends StatelessWidget {
     this.footer,
     this.icon,
     this.iconColor,
+    this.iconBadgeLarge = false,
   }) : child = _SmallValue(value: value);
 
   final String label;
@@ -51,10 +53,16 @@ class BentoTile extends StatelessWidget {
   final IconData? icon;
   final Color? iconColor;
 
+  /// Badge 40 dp bernada untuk KPI utama. Tile kecil memakai badge 22 dp
+  /// supaya dua tile sejajar tetap sama tinggi.
+  final bool iconBadgeLarge;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final badgeSize = iconBadgeLarge ? DesignTokens.kpiBadgeSize : 22.0;
+    final badgeColor = iconColor ?? colorScheme.onSurfaceVariant;
 
     final tile = Container(
       padding: const EdgeInsets.all(DesignTokens.spaceLg),
@@ -72,18 +80,15 @@ class BentoTile extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(DesignTokens.spaceXs),
-                  // Highest, bukan High: bubble harus tetap 2 tingkat di atas
-                  // tone tile (`surfaceContainer`) agar lingkarannya terbaca.
+                  width: badgeSize,
+                  height: badgeSize,
+                  // Latar bernada mengikuti warna ikon: badge KPI terbaca
+                  // sebagai identitas status, bukan lingkaran abu generik.
                   decoration: ShapeDecoration(
-                    color: colorScheme.surfaceContainerHighest,
+                    color: badgeColor.withValues(alpha: 0.12),
                     shape: const CircleBorder(),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 14,
-                    color: iconColor ?? colorScheme.onSurfaceVariant,
-                  ),
+                  child: Icon(icon, size: badgeSize * 0.5, color: badgeColor),
                 ),
                 const SizedBox(width: DesignTokens.spaceSm),
               ],

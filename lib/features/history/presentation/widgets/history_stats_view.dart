@@ -50,28 +50,32 @@ class _HistoryStatsViewState extends ConsumerState<HistoryStatsView> {
           window: _window,
           onChanged: (window) => setState(() => _window = window),
         ),
-        insights.when(
-          loading: () => const _StatsSkeleton(),
-          error: (error, _) => Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DesignTokens.spacePage,
-              DesignTokens.spaceMd,
-              DesignTokens.spacePage,
-              0,
-            ),
-            child: ErrorView(
-              message: _failureText(context, error),
-              onRetry: () => ref.invalidate(historyInsightsProvider(key)),
+        Expanded(
+          child: SingleChildScrollView(
+            child: insights.when(
+              loading: () => const _StatsSkeleton(),
+              error: (error, _) => Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DesignTokens.spacePage,
+                  DesignTokens.spaceMd,
+                  DesignTokens.spacePage,
+                  0,
+                ),
+                child: ErrorView(
+                  message: _failureText(context, error),
+                  onRetry: () => ref.invalidate(historyInsightsProvider(key)),
+                ),
+              ),
+              data: (data) => data.isEmpty
+                  ? _StatsEmpty(
+                      window: _window,
+                      onExtend: () =>
+                          setState(() => _window = HistoryWindow.month),
+                    )
+                  : _StatsBody(insights: data),
             ),
           ),
-          data: (data) => data.isEmpty
-              ? _StatsEmpty(
-                  window: _window,
-                  onExtend: () => setState(() => _window = HistoryWindow.month),
-                )
-              : _StatsBody(insights: data),
         ),
-        const SizedBox(height: DesignTokens.spaceSection),
       ],
     );
   }

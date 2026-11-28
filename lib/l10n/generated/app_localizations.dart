@@ -502,6 +502,78 @@ abstract class AppLocalizations {
   /// **'Beranda'**
   String get homeTitle;
 
+  /// No description provided for @homeHeaderTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Pendamping Cerdas, untuk Akses yang Lebih Inklusif'**
+  String get homeHeaderTagline;
+
+  /// No description provided for @homeGreetingEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'SIGAP-NETRA'**
+  String get homeGreetingEyebrow;
+
+  /// No description provided for @homeGreetingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat Datang!'**
+  String get homeGreetingTitle;
+
+  /// No description provided for @homeGreetingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau perangkat SIGAP-NETRA secara real-time dari mana saja.'**
+  String get homeGreetingBody;
+
+  /// No description provided for @homeDeviceConnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat Terhubung'**
+  String get homeDeviceConnected;
+
+  /// No description provided for @homeDeviceDisconnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat Terputus'**
+  String get homeDeviceDisconnected;
+
+  /// No description provided for @homeDeviceUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status perangkat belum diketahui'**
+  String get homeDeviceUnknown;
+
+  /// No description provided for @homeStatusBannerOnline.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat berjalan normal'**
+  String get homeStatusBannerOnline;
+
+  /// No description provided for @homeStatusBannerOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat sedang terputus'**
+  String get homeStatusBannerOffline;
+
+  /// No description provided for @homeLastActiveBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir aktif {time}'**
+  String homeLastActiveBanner(Object time);
+
+  /// No description provided for @homeActivityMoneyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang Terdeteksi'**
+  String get homeActivityMoneyTitle;
+
+  /// No description provided for @homeActivityTextTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks Terbaca'**
+  String get homeActivityTextTitle;
+
   /// No description provided for @homeSyncNow.
   ///
   /// In id, this message translates to:
@@ -537,6 +609,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Akurasi'**
   String get homeAccuracyLabel;
+
+  /// No description provided for @homeKpiTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get homeKpiTotal;
+
+  /// No description provided for @homeKpiSample.
+  ///
+  /// In id, this message translates to:
+  /// **'dari sampel terbaru'**
+  String get homeKpiSample;
+
+  /// No description provided for @homeKpiAccuracy.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecocokan'**
+  String get homeKpiAccuracy;
 
   /// No description provided for @homePendingLabel.
   ///
@@ -628,6 +718,54 @@ abstract class AppLocalizations {
   /// **'Validasi'**
   String get validationTitle;
 
+  /// No description provided for @validationHeaderSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pastikan hasil deteksi sesuai'**
+  String get validationHeaderSubtitle;
+
+  /// No description provided for @validationReadingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil Pembacaan'**
+  String get validationReadingTitle;
+
+  /// No description provided for @validationConfidenceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Keyakinan'**
+  String get validationConfidenceLabel;
+
+  /// No description provided for @validationDistanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak'**
+  String get validationDistanceLabel;
+
+  /// No description provided for @validationReadAtLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibaca'**
+  String get validationReadAtLabel;
+
+  /// No description provided for @validationMatchCaption.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil sesuai'**
+  String get validationMatchCaption;
+
+  /// No description provided for @validationMismatchCaption.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil tidak sesuai'**
+  String get validationMismatchCaption;
+
+  /// No description provided for @validationInfoNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi tersimpan di riwayat untuk analisis lanjut.'**
+  String get validationInfoNote;
+
   /// No description provided for @validationMarkMatch.
   ///
   /// In id, this message translates to:
@@ -681,6 +819,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Riwayat'**
   String get historyTitle;
+
+  /// No description provided for @historyHeaderSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua hasil pembacaan'**
+  String get historyHeaderSubtitle;
 
   /// No description provided for @historyTypeMoney.
   ///
@@ -795,6 +939,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Perangkat'**
   String get devicesTitle;
+
+  /// No description provided for @devicesHeaderSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau koneksi dan kontrol perangkat'**
+  String get devicesHeaderSubtitle;
 
   /// No description provided for @devicesEmptyTitle.
   ///

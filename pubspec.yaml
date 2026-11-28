@@ -91,6 +91,9 @@ flutter:
     - assets/images/google_g_logo.png
     - assets/images/demo_money_100k.jpg
     - assets/images/demo_money_50k.jpg
+    # Ilustrasi produk resmi di hero Beranda.
+    - assets/images/hero_glasses.png
+    - assets/images/design_kacamata_beranda_trim.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

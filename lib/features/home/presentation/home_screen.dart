@@ -1,43 +1,43 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
-import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/animated_number.dart';
 import '../../../../core/widgets/aperture_backdrop.dart';
-import '../../../../core/widgets/bento_tile.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
-import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/logo_mark.dart';
-import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/status_aura.dart';
 import '../../../../core/widgets/status_chip.dart';
-import '../../../../core/widgets/trend_sparkline.dart';
+import '../../../../core/widgets/thumbnail_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../devices/domain/entities/device.dart';
 import '../../devices/presentation/providers/devices_providers.dart';
 import '../../devices/presentation/widgets/device_connectivity_display.dart';
+import '../../media/presentation/providers/media_providers.dart';
 import '../../monitoring/domain/entities/detection.dart';
 import '../../monitoring/presentation/providers/monitoring_providers.dart';
 import '../../settings/presentation/widgets/settings_avatar_button.dart';
 import '../../settings/presentation/widgets/simulation_badge.dart';
 import '../../validation/presentation/providers/validation_providers.dart';
 
-/// Layar Beranda — identitas visual v3.
+/// Layar Beranda — identitas visual v4 (mockup SIGAP-NETRA).
 ///
-/// Komposisi murni: Hero perangkat + bento ringkasan + aktivitas terbaru.
-/// Tidak ada query Firestore di file ini, semuanya lewat provider.
+/// Komposisi mengikuti mockup: header ungu tetap → kartu status perangkat →
+/// hero salam + ilustrasi kacamata → tiga KPI → aktivitas terbaru → banner
+/// status perangkat. Tidak ada query Firestore di file ini; semuanya lewat
+/// provider.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -45,15 +45,32 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final devices = ref.watch(myDevicesProvider);
+    final textTheme = Theme.of(context).textTheme;
 
     return LargeTitleScaffold(
       title: l10n.homeTitle,
-      // Konteks "perangkat mana" (pola yang sama dengan tab Perangkat):
-      // nama perangkat primer sebagai subjudul saat data ada.
-      subtitle: devices.maybeWhen(
-        data: (list) => list.isEmpty ? null : list.first.name,
-        orElse: () => null,
+      gradientHeader: true,
+      headerTitle: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LogoMark(size: 36),
+            const SizedBox(width: DesignTokens.spaceSm),
+            Text(
+              l10n.appTitle,
+              style: textTheme.titleLarge?.copyWith(
+                fontSize: 20,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                letterSpacing: DesignTokens.letterSpacingBrand / 4,
+              ),
+            ),
+          ],
+        ),
       ),
+      tagline: l10n.homeHeaderTagline,
       actions: const [SimulationBadge(), SettingsAvatarButton()],
       body: devices.when(
         loading: () => const _HomeLoading(),
@@ -83,7 +100,7 @@ class HomeScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       DesignTokens.spacePage,
-                      DesignTokens.spaceSm,
+                      DesignTokens.spaceMd,
                       DesignTokens.spacePage,
                       0,
                     ),
@@ -91,9 +108,33 @@ class HomeScreen extends ConsumerWidget {
                       child: DeviceHeroCard(device: device, now: now),
                     ),
                   ),
-                  _HomeBento(devices: list, now: now),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceLg,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: StaggeredIn(
+                      index: 1,
+                      child: const _WelcomeHeroCard(),
+                    ),
+                  ),
+                  _HomeKpiRow(devices: list),
                   const _RecentActivitySection(),
-                  const SizedBox(height: DesignTokens.spaceSection),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceSection,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: StaggeredIn(
+                      index: 3,
+                      child: _DeviceStatusBanner(device: device, now: now),
+                    ),
+                  ),
+                  const SizedBox(height: DesignTokens.spaceXxl),
                 ],
               ),
             ),
@@ -114,17 +155,11 @@ String _failureText(BuildContext context, Object error) {
   return l10n.stateErrorBody;
 }
 
-/// Kartu Hero perangkat: identitas + stats strip + aksi bertingkat.
+/// Kartu status ringkas ala mockup.
 ///
-/// Berlapis agar tidak datar: baris identitas (avatar + nama + chevron),
-/// strip 3 stat (status, baterai, terakhir aktif), lalu tombol primer
-/// full-width + tombol sekunder. Ring baterai besar dihapus dari Hero —
-/// baterai tampil sebagai stat ringkas; satu-satunya ring besar tetap di
-/// tab Perangkat agar tidak ada dua signature yang bersaing.
-///
-/// v3.1: soft shadow + motif bukaan lensa di dalam kartu. Motif digambar
-/// dengan warna `onPrimaryContainer` beropasitas rendah agar tetap terbaca
-/// sebagai tekstur, bukan konten.
+/// Satu baris: titik status + label koneksi + nama perangkat, baterai, dan
+/// ikon Wi-Fi. Tidak ada strip tiga sel atau tombol aksi di kartu ini —
+/// aksi kontrol ada di tab Perangkat agar Beranda tetap ringkas.
 class DeviceHeroCard extends ConsumerWidget {
   const DeviceHeroCard({required this.device, required this.now, super.key});
 
@@ -146,144 +181,89 @@ class DeviceHeroCard extends ConsumerWidget {
       AppStatusTone.neutral => palette.neutral.solid,
       AppStatusTone.info => colorScheme.tertiary,
     };
+    final statusTitle = switch (device.connectivity) {
+      DeviceConnectivity.online => l10n.homeDeviceConnected,
+      DeviceConnectivity.offline => l10n.homeDeviceDisconnected,
+      DeviceConnectivity.unknown => l10n.homeDeviceUnknown,
+    };
 
-    // Hero ber-background `primaryContainer`: seluruh teks langsung di sini
-    // wajib `onPrimaryContainer`. Hairline `outlineVariant` menegaskan batas
-    // kartu; soft shadow hanya untuk permukaan ringkasan (v3.1).
-    final heroRadius = BorderRadius.circular(DesignTokens.radiusHero);
+    final radius = BorderRadius.circular(DesignTokens.radiusCard);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: heroRadius,
+        color: colorScheme.surfaceContainerLowest,
+        borderRadius: radius,
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: DesignTokens.softShadow,
       ),
-      child: ClipRRect(
-        borderRadius: heroRadius,
-        child: Container(
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: heroRadius,
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: Stack(
-            children: [
-              // Motif dekoratif: cincin lensa di sudut kanan atas. Tidak
-              // menangkap sentuhan dan tidak dibacakan screen reader.
-              Positioned.fill(
-                child: ApertureBackdrop(
-                  color: colorScheme.onPrimaryContainer,
-                  opacity: 0.10,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(DesignTokens.spaceLg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => DeviceDetailPath(device.deviceId).push(context),
+          child: Padding(
+            padding: const EdgeInsets.all(DesignTokens.spaceLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    // Area info bisa di-tap → detail perangkat (konsisten dengan
-                    // kepala tab Perangkat). Tombol aksi di bawah tetap terpisah.
-                    InkWell(
-                      borderRadius: BorderRadius.circular(
-                        DesignTokens.radiusHero,
-                      ),
-                      onTap: () =>
-                          DeviceDetailPath(device.deviceId).push(context),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                    Stack(
+                      children: [
+                        StatusAura(
+                          color: statusColor,
+                          enabled: isOnline,
+                          child: const LogoMark(size: 44),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: ExcludeSemantics(
+                            child: StatusDot(tone: pill.tone, size: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: DesignTokens.spaceMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Stack(
-                            children: [
-                              // Avatar kacamata cerdas memakai mark merek — satu
-                              // identitas dengan detail perangkat & layar masuk.
-                              // Aura hanya dekoratif: berdenyut pelan saat perangkat
-                              // hidup, statis saat kurangi animasi aktif.
-                              StatusAura(
-                                color: statusColor,
-                                enabled: isOnline,
-                                child: const LogoMark(
-                                  size: DesignTokens.deviceAvatarSize,
-                                ),
-                              ),
-                              Positioned(
-                                right: 0,
-                                bottom: 0,
-                                // Aksesori visual: status berlabel sudah diumumkan
-                                // StatusChip di strip — dot tidak diumumkan ganda.
-                                child: ExcludeSemantics(
-                                  child: StatusDot(tone: pill.tone, size: 12),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(width: DesignTokens.spaceMd),
-                          Expanded(
-                            child: Text(
-                              device.name,
-                              style: textTheme.titleLarge?.copyWith(
-                                color: colorScheme.onPrimaryContainer,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            statusTitle,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(width: DesignTokens.spaceXs),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                            color: colorScheme.onPrimaryContainer,
+                          Text(
+                            device.name,
+                            style: textTheme.titleLarge?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: DesignTokens.spaceMd),
-                    _HeroStatsStrip(device: device, now: now, pill: pill),
-                    const SizedBox(height: DesignTokens.spaceMd),
-                    // Aksi bertingkat: primer full-width + sekunder full-width.
-                    // Dua tombol berdampingan selalu sempit (138dp @360px) dan
-                    // rawan wrap/ellipsis; susunan vertikal memberi ruang label
-                    // penuh + target sentuh 48. Saat offline QR menjadi primer.
-                    SizedBox(
-                      width: double.infinity,
-                      child: isOnline
-                          ? FilledButton.icon(
-                              onPressed: () => DeviceCommandsPath(
-                                device.deviceId,
-                              ).push(context),
-                              icon: const Icon(Icons.sync_rounded),
-                              label: Text(l10n.homeSyncNow),
-                            )
-                          : FilledButton.icon(
-                              onPressed: () =>
-                                  DeviceWifiPath(device.deviceId).push(context),
-                              icon: const Icon(Icons.qr_code_rounded),
-                              label: Text(l10n.homeWifiQrAction),
-                            ),
+                    const SizedBox(width: DesignTokens.spaceSm),
+                    _BatteryPill(batteryPct: device.batteryPct),
+                    const SizedBox(width: DesignTokens.spaceSm),
+                    Icon(
+                      isOnline ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                      size: 22,
+                      color: statusColor,
                     ),
-                    const SizedBox(height: DesignTokens.spaceSm),
-                    SizedBox(
-                      width: double.infinity,
-                      child: isOnline
-                          ? FilledButton.tonalIcon(
-                              onPressed: () =>
-                                  DeviceWifiPath(device.deviceId).push(context),
-                              icon: const Icon(Icons.qr_code_rounded),
-                              label: Text(l10n.homeWifiQrAction),
-                            )
-                          : FilledButton.tonalIcon(
-                              onPressed: () => DeviceCommandsPath(
-                                device.deviceId,
-                              ).push(context),
-                              icon: const Icon(Icons.sync_rounded),
-                              label: Text(l10n.homeSyncShort, maxLines: 1),
-                            ),
-                    ),
-                    if (!isOnline) ...[
-                      const SizedBox(height: DesignTokens.spaceMd),
-                      _OfflineSteps(l10n: l10n),
-                    ],
                   ],
                 ),
-              ),
-            ],
+                if (!isOnline) ...[
+                  const SizedBox(height: DesignTokens.spaceMd),
+                  _OfflineSteps(l10n: l10n),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -291,160 +271,58 @@ class DeviceHeroCard extends ConsumerWidget {
   }
 }
 
-/// Strip 3 stat Hero: status + baterai + terakhir aktif.
-///
-/// Baterai tampil sebagai nilai ringkas (ikon + persen, bukan ring besar):
-/// satu-satunya ring baterai besar tetap di tab Perangkat agar tidak ada
-/// dua signature yang bersaing. Label kecil di atas nilai membuat tiap sel
-/// terbaca sebagai statistik, bukan sekadar ikon + teks.
-class _HeroStatsStrip extends StatelessWidget {
-  const _HeroStatsStrip({
-    required this.device,
-    required this.now,
-    required this.pill,
-  });
+/// Pil baterai ringkas: ikon + persen, atau "–" bila sensor tidak ada.
+class _BatteryPill extends StatelessWidget {
+  const _BatteryPill({required this.batteryPct});
 
-  final Device device;
-  final DateTime now;
-  final StatusPillData pill;
+  final int? batteryPct;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final onHero = Theme.of(context).colorScheme.onPrimaryContainer;
-    final battery = device.batteryPct;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DesignTokens.spaceMd,
-        vertical: DesignTokens.spaceSm,
-      ),
-      decoration: BoxDecoration(
-        color: onHero.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _HeroStatCell(
-              icon: pill.icon ?? Icons.circle_rounded,
-              iconTone: pill.tone,
-              caption: l10n.homeStatusLabel,
-              label: pill.label,
-              semanticLabel: pill.label,
-              onHero: onHero,
-            ),
-          ),
-          Container(
-            width: 1,
-            height: 28,
-            color: onHero.withValues(alpha: 0.25),
-          ),
-          Expanded(
-            child: _HeroStatCell(
-              icon: battery == null
-                  ? Icons.battery_unknown_rounded
-                  : battery >= 30
-                  ? Icons.battery_full_rounded
-                  : Icons.battery_alert_rounded,
-              caption: l10n.homeBatteryLabel,
-              label: battery == null ? '–' : '$battery%',
-              semanticLabel: battery == null
-                  ? l10n.homeBatteryUnavailable
-                  : '${l10n.homeBatteryLabel} $battery%',
-              onHero: onHero,
-            ),
-          ),
-          Container(
-            width: 1,
-            height: 28,
-            color: onHero.withValues(alpha: 0.25),
-          ),
-          Expanded(
-            child: _HeroStatCell(
-              icon: Icons.schedule_rounded,
-              // Strip hanya memuat jam (tanggal lengkap ada di bento) agar
-              // tidak terpotong di lebar 390 dp.
-              caption: l10n.homeSyncedLabel,
-              label: RelativeTime.timeOnly(device.lastSeen, l10n: l10n),
-              semanticLabel:
-                  '${l10n.homeSyncedLabel} ${RelativeTime.timeOnly(device.lastSeen, l10n: l10n)}',
-              onHero: onHero,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroStatCell extends StatelessWidget {
-  const _HeroStatCell({
-    required this.icon,
-    required this.caption,
-    required this.label,
-    required this.onHero,
-    required this.semanticLabel,
-    this.iconTone,
-  });
-
-  final IconData icon;
-
-  /// Label kecil di atas nilai ("Status", "Baterai", "Terakhir aktif").
-  final String caption;
-  final String label;
-  final String semanticLabel;
-  final Color onHero;
-  final AppStatusTone? iconTone;
-
-  @override
-  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final palette = StatusColors.of(context);
-    final iconColor = switch (iconTone) {
-      AppStatusTone.ok => palette.ok.solid,
-      AppStatusTone.bad => palette.bad.solid,
-      AppStatusTone.warn => palette.warn.solid,
-      AppStatusTone.neutral => palette.neutral.solid,
-      AppStatusTone.info => Theme.of(context).colorScheme.tertiary,
-      null => onHero,
-    };
     final textTheme = Theme.of(context).textTheme;
+    final battery = batteryPct;
+    final color = battery == null
+        ? palette.neutral.solid
+        : battery <= 20
+        ? palette.bad.solid
+        : palette.ok.solid;
+    final icon = battery == null
+        ? Icons.battery_unknown_rounded
+        : battery <= 20
+        ? Icons.battery_2_bar_rounded
+        : Icons.battery_5_bar_rounded;
+
     return Semantics(
-      label: semanticLabel,
+      label: battery == null
+          ? AppLocalizations.of(context).homeBatteryUnavailable
+          : '${AppLocalizations.of(context).homeBatteryLabel} $battery%',
       excludeSemantics: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: iconColor),
-          const SizedBox(width: DesignTokens.spaceXs),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  caption,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: onHero.withValues(alpha: 0.72),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  label,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: onHero,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DesignTokens.spaceSm,
+          vertical: DesignTokens.spaceXs,
+        ),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(DesignTokens.radiusBadge),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: 2),
+            Text(
+              battery == null ? '–' : '$battery%',
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -466,13 +344,10 @@ class _OfflineSteps extends StatelessWidget {
       l10n.homeOfflineStepThree,
     ];
 
-    // Panel di dalam Hero: background = `onPrimaryContainer` transparan,
-    // teks = `onPrimaryContainer`. Pasangan konsisten di dua mode.
-    final onHero = colorScheme.onPrimaryContainer;
     return Container(
       padding: const EdgeInsets.all(DesignTokens.spaceMd),
       decoration: BoxDecoration(
-        color: onHero.withValues(alpha: 0.12),
+        color: colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
       ),
       child: Column(
@@ -480,7 +355,9 @@ class _OfflineSteps extends StatelessWidget {
         children: [
           Text(
             l10n.homeOfflineSetupTitle,
-            style: textTheme.labelMedium?.copyWith(color: onHero),
+            style: textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: DesignTokens.spaceSm),
           for (var i = 0; i < steps.length; i++)
@@ -492,14 +369,16 @@ class _OfflineSteps extends StatelessWidget {
                   Text(
                     '${i + 1}. ',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: onHero,
+                      color: colorScheme.onSurface,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   Expanded(
                     child: Text(
                       steps[i],
-                      style: textTheme.bodyMedium?.copyWith(color: onHero),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ],
@@ -511,18 +390,129 @@ class _OfflineSteps extends StatelessWidget {
   }
 }
 
-/// Bento grid 2 kolom: Menunggu, Kecocokan, Terakhir aktif, Hari ini,
-/// lalu satu kartu tren 7 hari selebar konten.
-class _HomeBento extends ConsumerWidget {
-  const _HomeBento({required this.devices, required this.now});
+/// Hero salam v4: gradient indigo → lavender + ilustrasi kacamata.
+///
+/// Foto hanya dekorasi (`ExcludeSemantics`) — bukan bukti kamera/perangkat
+/// sedang aktif. Tidak ada angka atau klaim status di kartu ini.
+class _WelcomeHeroCard extends StatelessWidget {
+  const _WelcomeHeroCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(DesignTokens.radiusHero);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          colors: [
+            BrandColors.heroGradientStart,
+            BrandColors.heroGradientMid,
+            BrandColors.heroGradientEnd,
+          ],
+          stops: [0, 0.55, 1],
+          // Horizontal, bukan diagonal: mockup menaruh lavender terang tepat di
+          // sisi kanan sehingga latar ilustrasi kacamata menyatu dengan kartu.
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        boxShadow: DesignTokens.softShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ApertureBackdrop(
+                color: Colors.white,
+                opacity: 0.14,
+                wash: false,
+              ),
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Gunakan proporsi, bukan lebar gambar minimum: pada
+                // constraint sempit ukuran minimum gambar pernah menyisakan
+                // lebar teks nyaris nol (teks turun satu karakter per baris).
+                final compact = constraints.maxWidth < 360;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DesignTokens.spaceLg,
+                    DesignTokens.spaceLg,
+                    DesignTokens.spaceMd,
+                    DesignTokens.spaceLg,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: compact ? 6 : 60,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.homeGreetingTitle,
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceXs),
+                            Text(
+                              l10n.homeGreetingBody,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: DesignTokens.spaceXs),
+                      Expanded(
+                        flex: compact ? 4 : 40,
+                        child: ExcludeSemantics(
+                          child: Transform.scale(
+                            scale: 1.2,
+                            alignment: Alignment.centerRight,
+                            child: Image.asset(
+                              kHeroGlassesAsset,
+                              fit: BoxFit.contain,
+                              alignment: Alignment.centerRight,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris tiga KPI: Total · Kecocokan · Menunggu.
+///
+/// "Total" dihitung dari sampel 100 pembacaan terbaru yang sudah dimuat
+/// Beranda dan diberi caption jujur — bukan klaim total seluruh Firestore.
+class _HomeKpiRow extends ConsumerWidget {
+  const _HomeKpiRow({required this.devices});
 
   final List<Device> devices;
-  final DateTime now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final palette = StatusColors.of(context);
     final deviceId = devices.first.deviceId;
     final summary = ref.watch(validationSummaryProvider(deviceId)).value;
@@ -531,259 +521,181 @@ class _HomeBento extends ConsumerWidget {
             .watch(latestDetectionsProvider((deviceId: deviceId, limit: 100)))
             .value ??
         const <Detection>[];
-    final pending = summary?.pending;
+
     final accuracy = summary?.accuracy;
     final accuracyText = accuracy == null
         ? '–'
         : '${(accuracy * 100).round()}%';
     final decidedCount = summary?.decided ?? 0;
-    final today = latest
-        .where(
-          (d) =>
-              d.createdAt.year == now.year &&
-              d.createdAt.month == now.month &&
-              d.createdAt.day == now.day,
-        )
-        .toList();
-    final todayMoney = today.where((d) => d.type == DetectionType.money).length;
-    final todayText = today.length - todayMoney;
+    final pending = summary?.pending;
 
-    // Tren 7 hari dari sampel yang memang sudah dimuat Beranda (maks. 100
-    // pembacaan terbaru). Bukan agregasi server: caption menyebut ukuran
-    // sampel agar angka tidak diklaim sebagai total populasi.
-    final dayStart = DateTime(now.year, now.month, now.day);
-    final trendCounts = List<int>.generate(7, (index) {
-      final day = dayStart.subtract(Duration(days: 6 - index));
-      return latest
-          .where(
-            (d) =>
-                d.createdAt.year == day.year &&
-                d.createdAt.month == day.month &&
-                d.createdAt.day == day.day,
-          )
-          .length;
-    });
-    final trendTotal = trendCounts.fold<int>(0, (sum, value) => sum + value);
+    final numberStyle = textTheme.headlineMedium?.copyWith(
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      color: scheme.onSurface,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DesignTokens.spacePage,
-        DesignTokens.spaceSection,
+        DesignTokens.spaceLg,
         DesignTokens.spacePage,
         0,
       ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: StaggeredIn(
+                index: 0,
+                child: _KpiCard(
+                  icon: Icons.visibility_rounded,
+                  iconColor: scheme.primary,
+                  iconBackground: scheme.surfaceContainerLowest,
+                  cardColor: scheme.secondaryContainer,
+                  label: l10n.homeKpiTotal,
+                  footer: l10n.homeKpiSample,
+                  value: AnimatedNumber(
+                    value: latest.length.toDouble(),
+                    formatter: (v) => '${v.round()}',
+                    style: numberStyle,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceSm),
+            Expanded(
+              child: StaggeredIn(
+                index: 1,
+                child: _KpiCard(
+                  icon: Icons.verified_rounded,
+                  iconColor: palette.ok.solid,
+                  iconBackground: scheme.surfaceContainerLowest,
+                  cardColor: palette.ok.container,
+                  label: l10n.homeKpiAccuracy,
+                  footer: accuracy == null
+                      ? l10n.homeNoValidation
+                      : l10n.homeAccuracyFromCount(decidedCount),
+                  value: Text(accuracyText, style: numberStyle),
+                ),
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceSm),
+            Expanded(
+              child: StaggeredIn(
+                index: 2,
+                child: _KpiCard(
+                  icon: Icons.schedule_rounded,
+                  iconColor: palette.warn.solid,
+                  iconBackground: scheme.surfaceContainerLowest,
+                  cardColor: palette.warn.container,
+                  label: l10n.homePendingLabel,
+                  value: AnimatedNumber(
+                    value: pending?.toDouble() ?? 0,
+                    formatter: pending == null
+                        ? (_) => '–'
+                        : (v) => '${v.round()}',
+                    style: numberStyle,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu KPI ala mockup: badge ikon di kiri atas, label, angka besar, caption.
+class _KpiCard extends StatelessWidget {
+  const _KpiCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.cardColor,
+    required this.label,
+    required this.value,
+    this.footer,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
+  final Color cardColor;
+  final String label;
+  final Widget value;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spaceMd,
+        vertical: DesignTokens.spaceMd,
+      ),
+      decoration: BoxDecoration(
+        // Kartu pastel mockup: lavender / mint / peach, tanpa hairline agar
+        // tidak terlihat seperti daftar.
+        color: cardColor,
+        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Tinggi disamakan: tile kanan tidak lagi melayang walau isinya
-          // lebih pendek dari tile kiri (angka + tombol).
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: StaggeredIn(
-                    index: 0,
-                    child: BentoTile(
-                      label: l10n.homePendingLabel,
-                      icon: Icons.fact_check_rounded,
-                      iconColor: palette.warn.solid,
-                      action: FilledButton.tonal(
-                        onPressed: () => const ValidationPath().go(context),
-                        child: Text(l10n.homePendingReview),
-                      ),
-                      child: AnimatedNumber(
-                        value: pending?.toDouble() ?? 0,
-                        formatter: pending == null
-                            ? (_) => '–'
-                            : (value) => '${value.round()}',
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontSize: 36,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spaceMd),
-                Expanded(
-                  child: StaggeredIn(
-                    index: 1,
-                    child: BentoTile(
-                      label: l10n.homeAccuracyLabel,
-                      icon: Icons.verified_rounded,
-                      iconColor: palette.ok.solid,
-                      footer: accuracy == null
-                          ? l10n.homeNoValidation
-                          : l10n.homeAccuracyFromCount(decidedCount),
-                      child: LensRing(
-                        // Satu-satunya ring besar di Beranda (ring baterai
-                        // kini berupa stat di strip Hero): 78 agar sisa track
-                        // terbaca sebagai jalur yang belum terisi, bukan
-                        // lekukan kecil di tengah kartu.
-                        diameter: 78,
-                        value: accuracy,
-                        progressColor: palette.ok.solid,
-                        semanticsLabel: accuracy == null
-                            ? l10n.homeAccuracyLabel
-                            : l10n.homeAccuracySemantic(accuracyText),
-                        center: Text(
-                          accuracyText,
-                          style: textTheme.titleLarge?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          Container(
+            width: DesignTokens.kpiBadgeSize,
+            height: DesignTokens.kpiBadgeSize,
+            decoration: ShapeDecoration(
+              color: iconBackground,
+              shape: const CircleBorder(),
             ),
+            child: Icon(icon, size: 20, color: iconColor),
           ),
-          const SizedBox(height: DesignTokens.spaceMd),
-          // Baris kedua ikut memakai IntrinsicHeight + stretch: "Hari ini"
-          // punya footer sedangkan "Terakhir aktif" tidak — tanpa ini
-          // kedua kotak tampil beda tinggi (regresi visual Beranda).
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: StaggeredIn(
-                    index: 2,
-                    child: BentoTile.small(
-                      label: l10n.homeSyncedLabel,
-                      icon: Icons.schedule_rounded,
-                      // Jam absolut ("14.32 · 10 Okt"), bukan relatif: chip
-                      // Hero sudah menampilkan hitungan relatif presisi.
-                      value: RelativeTime.timeAndDate(
-                        devices.first.lastSeen,
-                        l10n: l10n,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spaceMd),
-                Expanded(
-                  child: StaggeredIn(
-                    index: 3,
-                    child: BentoTile.small(
-                      label: l10n.homeTodayLabel,
-                      icon: Icons.today_rounded,
-                      value: l10n.homeReadingsToday(today.length),
-                      footer: l10n.homeTodayBreakdown(todayMoney, todayText),
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: DesignTokens.spaceSm),
+          Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: DesignTokens.spaceMd),
-          StaggeredIn(
-            index: 4,
-            child: _WeeklyTrendCard(
-              counts: trendCounts,
-              total: trendTotal,
-              sampleSize: latest.length,
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: value,
+          ),
+          if (footer != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              footer!,
+              style: textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Kartu tren 7 hari: total + mini-grafik batang dari sampel terbaru.
-///
-/// Angka besar dan grafik hanya memakai pembacaan yang sudah dimuat Beranda;
-/// caption menyebut jumlah sampel supaya tidak terbaca sebagai total server.
-class _WeeklyTrendCard extends StatelessWidget {
-  const _WeeklyTrendCard({
-    required this.counts,
-    required this.total,
-    required this.sampleSize,
-  });
-
-  final List<int> counts;
-  final int total;
-  final int sampleSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return SectionCard(
-      elevated: true,
-      padding: const EdgeInsets.all(DesignTokens.spaceLg),
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(DesignTokens.spaceXs),
-              decoration: ShapeDecoration(
-                color: colorScheme.tertiaryContainer,
-                shape: const CircleBorder(),
-              ),
-              child: Icon(
-                Icons.bar_chart_rounded,
-                size: 16,
-                color: colorScheme.onTertiaryContainer,
-              ),
-            ),
-            const SizedBox(width: DesignTokens.spaceSm),
-            Expanded(
-              child: Text(
-                l10n.homeTrendTitle,
-                style: textTheme.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            AnimatedNumber(
-              value: total.toDouble(),
-              formatter: (value) => '${value.round()}',
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(width: DesignTokens.spaceXs),
-            Text(
-              l10n.homeTrendUnit,
-              style: textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: DesignTokens.spaceMd),
-        TrendSparkline(
-          values: counts,
-          semanticsLabel: l10n.homeTrendSemantic(total),
-        ),
-        const SizedBox(height: DesignTokens.spaceSm),
-        Text(
-          sampleSize == 0
-              ? l10n.homeTrendEmpty
-              : l10n.homeTrendCaption(sampleSize),
-          style: textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-          maxLines: 2,
-        ),
-      ],
-    );
-  }
-}
-
 /// Lima pembacaan terbaru (semua status) + "Lihat semua" ke Riwayat.
 ///
-/// Tiap baris memakai chip status validasi (Cocok/Tidak cocok/Belum) dan
-/// ikon kategori (uang/teks) — bukan nomor urut generik. Tap baris membuka
-/// detail pembacaan, bukan tab Riwayat.
+/// Tiap baris memakai thumbnail kategori, judul jenis pembacaan, nilai, jam
+/// dan label hari, lalu badge status validasi. Tap baris membuka detail.
 class _RecentActivitySection extends ConsumerWidget {
   const _RecentActivitySection();
 
@@ -802,8 +714,6 @@ class _RecentActivitySection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Non-compact (top 24): ritme seksi sama dengan tab Perangkat.
-        // Varian compact membuat Aktivitas "nempel" ke bento (celah 12).
         SectionHeader(
           title: l10n.homeRecentActivity,
           action: TextButton(
@@ -827,19 +737,19 @@ class _RecentActivitySection extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: DesignTokens.spacePage,
             ),
-            child: SectionCard(
-              divide: true,
-              dividerIndent: DesignTokens.spaceLg,
+            child: Column(
               children: [
                 for (var i = 0; i < items.length; i++)
-                  StaggeredIn(
-                    index: i,
-                    child: _ActivityRow(
-                      detection: items[i],
-                      time: RelativeTime.format(
-                        items[i].createdAt,
-                        now,
-                        l10n: l10n,
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: i == 0 ? 0 : DesignTokens.spaceSm,
+                    ),
+                    child: StaggeredIn(
+                      index: i,
+                      child: _ActivityRow(
+                        detection: items[i],
+                        now: now,
+                        dayLabel: _dayLabel(items[i].createdAt, now, l10n),
                       ),
                     ),
                   ),
@@ -848,6 +758,16 @@ class _RecentActivitySection extends ConsumerWidget {
           ),
       ],
     );
+  }
+
+  String _dayLabel(DateTime value, DateTime now, AppLocalizations l10n) {
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(value.year, value.month, value.day);
+    if (day == today) return l10n.historyToday;
+    if (day == today.subtract(const Duration(days: 1))) {
+      return l10n.historyYesterday;
+    }
+    return RelativeTime.date(value);
   }
 }
 
@@ -907,7 +827,7 @@ class _ActivityError extends StatelessWidget {
   }
 }
 
-/// Empty khusus Beranda: ikon + ajakan ke antrean validasi.
+/// Empty khusus Beranda: ikon + ajakan ke tab Perangkat.
 class _EmptyActivity extends StatelessWidget {
   const _EmptyActivity({required this.l10n});
 
@@ -960,8 +880,6 @@ class _EmptyActivity extends StatelessWidget {
             ),
           ),
           const SizedBox(width: DesignTokens.spaceSm),
-          // Kosong karena BELUM ADA data sama sekali: ajak memastikan
-          // perangkat terhubung (bukan ke antrean Validasi yang juga kosong).
           FilledButton.tonal(
             onPressed: () => const DevicesPath().go(context),
             child: Text(l10n.deviceConnectTitle),
@@ -973,126 +891,317 @@ class _EmptyActivity extends StatelessWidget {
 }
 
 class _ActivityRow extends StatelessWidget {
-  const _ActivityRow({required this.detection, required this.time});
+  const _ActivityRow({
+    required this.detection,
+    required this.now,
+    required this.dayLabel,
+  });
 
   final Detection detection;
-  final String time;
+  final DateTime now;
+  final String dayLabel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final meta = detection.confidence == null
-        ? time
-        : '${NumberFormatId.percentWithSign(detection.confidence! * 100)} · $time';
-
+    final isMoney = detection.type == DetectionType.money;
     final tone = switch (detection.validationStatus) {
       ValidationStatus.pending => AppStatusTone.warn,
       ValidationStatus.match => AppStatusTone.ok,
       ValidationStatus.mismatch => AppStatusTone.bad,
     };
-    // Pada teks 1,3× label "Tidak cocok" memakan ±209 dp. Ikon chip
-    // dilewat agar label penuh tetap terbaca di 360 dp tanpa ellipsis;
-    // warna chip tidak pernah jadi satu-satunya pembawa makna.
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.15;
-    return InkWell(
-      borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-      onTap: () => HistoryDetailPath(detection.id).push(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceLg,
-          vertical: DesignTokens.spaceMd,
-        ),
-        child: Row(
-          children: [
-            // Thumbnail 48: ikon kategori dalam kotak rounded (bukan
-            // lingkaran generik) + titik status menempel — baris terbaca
-            // sebagai kartu mini, bukan daftar pengaturan. Warna kotak
-            // membedakan uang (amber) dari teks (lavender), bukan status.
-            Stack(
+    final statusLabel = switch (detection.validationStatus) {
+      ValidationStatus.pending => l10n.statusPending,
+      ValidationStatus.match => l10n.statusMatch,
+      ValidationStatus.mismatch => l10n.statusMismatch,
+    };
+
+    final radius = BorderRadius.circular(DesignTokens.radiusCard);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLowest,
+        borderRadius: radius,
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => HistoryDetailPath(detection.id).push(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spaceLg,
+              vertical: DesignTokens.spaceMd,
+            ),
+            child: Row(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: detection.type == DetectionType.money
-                        ? colorScheme.tertiaryContainer
-                        : colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(
-                      DesignTokens.radiusThumbnail,
-                    ),
-                  ),
-                  child: Icon(
-                    detection.type == DetectionType.money
-                        ? Icons.payments_rounded
-                        : Icons.document_scanner_rounded,
-                    size: 24,
-                    color: detection.type == DetectionType.money
-                        ? colorScheme.onTertiaryContainer
-                        : colorScheme.onSecondaryContainer,
+                _ActivityThumb(detection: detection),
+                const SizedBox(width: DesignTokens.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isMoney
+                            ? l10n.homeActivityMoneyTitle
+                            : l10n.homeActivityTextTitle,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        detection.displayLabel,
+                        style: textTheme.labelMedium?.copyWith(
+                          color:
+                              detection.validationStatus ==
+                                  ValidationStatus.mismatch
+                              ? colorScheme.error
+                              : colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
-                Positioned(
-                  right: 2,
-                  bottom: 2,
-                  child: ExcludeSemantics(
-                    child: StatusDot(tone: tone, size: 12),
+                const SizedBox(width: DesignTokens.spaceSm),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      RelativeTime.timeOnly(detection.createdAt, l10n: l10n),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    Text(
+                      dayLabel,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: DesignTokens.spaceSm),
+                _StatusBadge(tone: tone, label: statusLabel),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thumbnail 48 baris aktivitas: foto bila ada, ikon kategori bila tidak.
+class _ActivityThumb extends ConsumerWidget {
+  const _ActivityThumb({required this.detection});
+
+  final Detection detection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMoney = detection.type == DetectionType.money;
+    final placeholderIcon = isMoney
+        ? Icons.payments_rounded
+        : Icons.document_scanner_rounded;
+    final id = detection.thumbnailId;
+    if (id == null || id.isEmpty) {
+      return ThumbnailTile.unavailable(
+        size: 48,
+        semanticsLabel: detection.displayLabel,
+        icon: placeholderIcon,
+      );
+    }
+    final async = ref.watch(
+      thumbnailProvider(
+        ThumbnailQuery(deviceId: detection.deviceId, thumbnailId: id),
+      ),
+    );
+    return async.when(
+      loading: () => const ThumbnailTile.loading(size: 48),
+      error: (_, _) => ThumbnailTile.unavailable(
+        size: 48,
+        semanticsLabel: detection.displayLabel,
+        icon: placeholderIcon,
+      ),
+      data: (thumbnail) {
+        final bytes = thumbnail?.imageBytes;
+        if (bytes == null || bytes.isEmpty) {
+          return ThumbnailTile.unavailable(
+            size: 48,
+            semanticsLabel: detection.displayLabel,
+            icon: placeholderIcon,
+          );
+        }
+        return ThumbnailTile.image(
+          imageBytes: bytes,
+          size: 48,
+          semanticsLabel: detection.displayLabel,
+          heroTag: 'detection-${detection.id}',
+        );
+      },
+    );
+  }
+}
+
+/// Badge status bulat 24 dp: ikon saja, makna dibawa label semantik.
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.tone, required this.label});
+
+  final AppStatusTone tone;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = StatusColors.of(context);
+    final status = switch (tone) {
+      AppStatusTone.ok => palette.ok,
+      AppStatusTone.bad => palette.bad,
+      AppStatusTone.warn => palette.warn,
+      AppStatusTone.neutral => palette.neutral,
+      AppStatusTone.info => palette.neutral,
+    };
+    final icon = switch (tone) {
+      AppStatusTone.ok => Icons.check_rounded,
+      AppStatusTone.bad => Icons.close_rounded,
+      AppStatusTone.warn => Icons.schedule_rounded,
+      AppStatusTone.neutral => Icons.remove_rounded,
+      AppStatusTone.info => Icons.info_outline_rounded,
+    };
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        width: DesignTokens.activityBadgeSize,
+        height: DesignTokens.activityBadgeSize,
+        decoration: ShapeDecoration(
+          color: status.container,
+          shape: const CircleBorder(),
+        ),
+        child: Icon(icon, size: 15, color: status.content),
+      ),
+    );
+  }
+}
+
+/// Banner status perangkat di bawah aktivitas (mockup: "Perangkat berjalan
+/// normal" + waktu terakhir aktif). Warna mengikuti konektivitas nyata, bukan
+/// klaim "normal" yang selalu benar.
+class _DeviceStatusBanner extends StatelessWidget {
+  const _DeviceStatusBanner({required this.device, required this.now});
+
+  final Device device;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final palette = StatusColors.of(context);
+    final online = device.connectivity == DeviceConnectivity.online;
+    final unknown = device.connectivity == DeviceConnectivity.unknown;
+    final colors = unknown
+        ? const [BrandColors.headerViolet, BrandColors.headerVioletLight]
+        : online
+        ? const [BrandColors.headerViolet, BrandColors.headerVioletLight]
+        : [palette.bad.solid, const Color(0xFFB3455A)];
+    final title = unknown
+        ? l10n.homeDeviceUnknown
+        : online
+        ? l10n.homeStatusBannerOnline
+        : l10n.homeStatusBannerOffline;
+    final radius = BorderRadius.circular(DesignTokens.radiusCard);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            colors: colors,
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          boxShadow: DesignTokens.softShadow,
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => DeviceDetailPath(device.deviceId).push(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spaceLg,
+              vertical: DesignTokens.spaceMd,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: ShapeDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    shape: const CircleBorder(),
+                  ),
+                  child: const Icon(
+                    Icons.bar_chart_rounded,
+                    size: 19,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: DesignTokens.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        l10n.homeLastActiveBanner(
+                          RelativeTime.format(device.lastSeen, now, l10n: l10n),
+                        ),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.86),
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: DesignTokens.spaceSm),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: ShapeDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    shape: const CircleBorder(),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: Colors.white,
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: DesignTokens.spaceMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    detection.displayLabel,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  // Satu perangkat primer: nama perangkat tidak diulang di
-                  // tiap baris (sudah di subjudul app bar + Hero).
-                  Text(
-                    meta,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: DesignTokens.spaceSm),
-            StatusChip(
-              label: switch (detection.validationStatus) {
-                ValidationStatus.pending => l10n.statusPending,
-                ValidationStatus.match => l10n.statusMatch,
-                ValidationStatus.mismatch => l10n.statusMismatch,
-              },
-              icon: largeText
-                  ? null
-                  : switch (detection.validationStatus) {
-                      ValidationStatus.pending => Icons.schedule_rounded,
-                      ValidationStatus.match =>
-                        Icons.check_circle_outline_rounded,
-                      ValidationStatus.mismatch => Icons.cancel_outlined,
-                    },
-              tone: tone,
-              isDense: true,
-            ),
-            const SizedBox(width: DesignTokens.spaceXs),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ],
+          ),
         ),
       ),
     );

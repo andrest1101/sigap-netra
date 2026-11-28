@@ -101,6 +101,13 @@ const String kGoogleLogoAsset = 'assets/images/google_g_logo.png';
 /// langsung di layar.
 const String kLogoMarkAsset = 'assets/images/logo_mark.png';
 
+/// Ilustrasi kacamata pada hero Beranda v4 (crop dari mockup yang disetujui).
+///
+/// Dekoratif, bukan foto perangkat pengguna — jangan dipakai sebagai bukti
+/// bahwa alat sedang terlihat atau tersambung kamera.
+const String kHeroGlassesAsset =
+    'assets/images/design_kacamata_beranda_trim.png';
+
 /// Minimum panjang kata sandi Wi-Fi yang diterima.
 const int kMinWifiPasswordLength = 8;
 

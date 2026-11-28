@@ -79,6 +79,17 @@ abstract final class DesignTokens {
 
   /// Jeda relatif antar-item saat masuk (staggered entrance).
   static const double staggerStep = 0.08;
+
+  /// Badge ikon KPI: lingkaran 40 dp dengan latar bernada (bukan ikon 14 dp
+  /// yang tenggelam di label). Diambil dari komposisi kartu ringkasan mockup,
+  /// tapi tetap memakai bahasa lensa SIGAP-NETRA.
+  static const double kpiBadgeSize = 40;
+
+  /// Tinggi header gradient v4 (app bar + tagline bergelombang).
+  static const double headerHeight = 148;
+
+  /// Ukuran badge status pada baris aktivitas Beranda (lingkaran ikon).
+  static const double activityBadgeSize = 24;
 }
 
 /// Warna brand SIGAP-NETRA (identitas visual v3).
@@ -93,5 +104,23 @@ abstract final class BrandColors {
   static const Color accent = Color(0xFFF5A524);
 
   /// Latar aplikasi (terang-saja, keputusan produk 2026-10-18).
-  static const Color background = Color(0xFFF6F6FB);
+  /// Lavender lembut mengikuti mockup v3.2 — bukan putih keabu-abuan.
+  static const Color background = Color(0xFFF3F1FC);
+
+  /// Sapuan gradient salam: sangat lembut, hanya di latar banner Beranda.
+  static const Color welcomeGradientStart = Color(0xFFEDE9FF);
+  static const Color welcomeGradientEnd = Color(0xFFFAF8FF);
+
+  /// Ungu header v4 — diambil dari mockup yang disetujui owner.
+  ///
+  /// Mockup memakai indigo kebiruan (`#4E52E6`), bukan violet murni; nilai
+  /// ini disampel langsung dari `assets/ui_refactor/refactor_modern_UIUX.png`.
+  static const Color headerViolet = Color(0xFF3337D6);
+  static const Color headerVioletLight = Color(0xFF5558E8);
+
+  /// Gradient kartu salam Beranda: indigo pekat di kiri, lavender terang di
+  /// kanan (sampel mockup) supaya ilustrasi kacamata menyatu dengan latar.
+  static const Color heroGradientStart = Color(0xFF3438D7);
+  static const Color heroGradientMid = Color(0xFF5559E9);
+  static const Color heroGradientEnd = Color(0xFFAFB4FC);
 }
