@@ -5,8 +5,8 @@ import '../theme/design_tokens.dart';
 /// Latar header ungu bergelombang v4 (mockup SIGAP-NETRA).
 ///
 /// Dipakai sebagai `flexibleSpace` `SliverAppBar` pada tab akar Beranda.
-/// Gelombang putih/lavender dan sapuan radial memberi kedalaman seperti
-/// header mockup tanpa menjadikan header foto.
+/// Bidang lengkung berlapis yang sederhana mengikuti dekorasi mockup tanpa
+/// menambahkan ornamen lensa, garis, atau glow yang ramai.
 /// Widget ini murni dekoratif: tidak menangkap sentuhan dan tidak dibacakan
 /// screen reader — judul, tagline, dan aksi tetap widget tersendiri di app bar.
 class GradientHeader extends StatelessWidget {
@@ -49,63 +49,40 @@ class _HeaderWavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
-    final glow = Paint()
-      ..shader =
-          RadialGradient(
-            colors: [const Color(0x668D91FF), Colors.transparent],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(size.width * 0.76, size.height * 0.86),
-              radius: size.width * 0.66,
-            ),
-          );
-    canvas.drawRect(Offset.zero & size, glow);
-
-    final band = <({double top, double amp, Color color})>[
-      (
-        top: size.height * 0.71,
-        amp: size.height * 0.20,
-        color: const Color(0x40FFFFFF),
+    final shapes = Paint()..color = const Color(0x18FFFFFF);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.80, size.height * 0.20),
+        width: size.width * 0.82,
+        height: size.height * 1.52,
       ),
-      (
-        top: size.height * 0.88,
-        amp: size.height * 0.16,
-        color: const Color(0x66FFFFFF),
-      ),
-    ];
-
-    for (final item in band) {
-      final path = Path()
-        ..moveTo(0, item.top)
-        ..cubicTo(
-          size.width * 0.24,
-          item.top - item.amp,
-          size.width * 0.56,
-          item.top + item.amp * 0.75,
-          size.width,
-          item.top - item.amp * 0.4,
-        )
-        ..lineTo(size.width, size.height)
-        ..lineTo(0, size.height)
-        ..close();
-      canvas.drawPath(path, Paint()..color = item.color);
-    }
-
-    // Sapuan lengkung transparan lebar di belakang identitas, seperti
-    // bidang radial pada mockup (bukan motif lensa konsentris yang dominan).
-    canvas.drawArc(
-      Rect.fromCircle(
-        center: Offset(size.width * 0.49, size.height * 0.18),
-        radius: size.width * 0.54,
-      ),
-      0.9,
-      2.1,
-      false,
-      Paint()
-        ..color = const Color(0x1EFFFFFF)
-        ..strokeWidth = 1.0
-        ..style = PaintingStyle.stroke,
+      shapes,
     );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.95, size.height * 0.53),
+        width: size.width * 0.62,
+        height: size.height * 1.18,
+      ),
+      Paint()..color = const Color(0x14AEB7FF),
+    );
+
+    // Satu bidang gelombang rendah di tepi bawah, seperti peralihan header
+    // mockup ke permukaan konten yang terang.
+    final wave = Path()
+      ..moveTo(0, size.height * 0.88)
+      ..cubicTo(
+        size.width * 0.28,
+        size.height * 0.72,
+        size.width * 0.60,
+        size.height * 1.08,
+        size.width,
+        size.height * 0.80,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(wave, Paint()..color = const Color(0x22FFFFFF));
   }
 
   @override

@@ -50,27 +50,13 @@ class HomeScreen extends ConsumerWidget {
     return LargeTitleScaffold(
       title: l10n.homeTitle,
       gradientHeader: true,
-      headerTitle: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const LogoMark(size: 36),
-            const SizedBox(width: DesignTokens.spaceSm),
-            Text(
-              l10n.appTitle,
-              style: textTheme.titleLarge?.copyWith(
-                fontSize: 20,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                letterSpacing: DesignTokens.letterSpacingBrand / 4,
-              ),
-            ),
-          ],
+      headerTitle: Text(
+        l10n.homeTitle,
+        style: textTheme.titleLarge?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
         ),
       ),
-      tagline: l10n.homeHeaderTagline,
       actions: const [SimulationBadge(), SettingsAvatarButton()],
       body: devices.when(
         loading: () => const _HomeLoading(),
