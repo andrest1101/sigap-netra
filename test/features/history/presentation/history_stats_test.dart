@@ -240,8 +240,13 @@ void main() {
             widget.data != null &&
             RegExp(r'^\d+\+ pembacaan$').hasMatch(widget.data!),
       );
+      await tester.scrollUntilVisible(
+        partial,
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(partial, findsOneWidget);
-      expect(find.textContaining('uang ·'), findsWidgets);
+      expect(find.textContaining('uang ·'), findsNothing);
     });
   });
 
