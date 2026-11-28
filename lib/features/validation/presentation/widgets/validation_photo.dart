@@ -10,10 +10,10 @@ import '../../../../core/widgets/photo_viewer.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../media/presentation/providers/media_providers.dart';
 
-/// Foto hasil bacaan untuk kartu Validasi (rasio 4:3, ketuk → detail).
+/// Foto hasil bacaan untuk kartu Validasi (rasio 16:9, ketuk → detail).
 ///
 /// Empat state eksplisit: tanpa-ID (panel "tidak diunggah"), memuat
-/// (skeleton 4:3), gagal (panel + "Coba lagi"), dan gambar (Hero 4:3).
+/// (skeleton 16:9), gagal (panel + "Coba lagi"), dan gambar (Hero 16:9).
 /// Gambar tidak pernah menjadi syarat validasi — tombol Cocok/Tidak cocok
 /// selalu tersedia di bawah kartu apa pun state foto.
 class ValidationPhoto extends ConsumerWidget {
@@ -40,7 +40,7 @@ class ValidationPhoto extends ConsumerWidget {
 
     Widget frame(Widget child) {
       return AspectRatio(
-        aspectRatio: 4 / 3,
+        aspectRatio: 16 / 9,
         child: Container(color: colorScheme.surfaceContainerHigh, child: child),
       );
     }

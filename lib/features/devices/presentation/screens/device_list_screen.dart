@@ -44,12 +44,8 @@ class DeviceListScreen extends ConsumerWidget {
 
     return LargeTitleScaffold(
       title: l10n.devicesTitle,
-      subtitle: devices.maybeWhen(
-        data: (list) => list.isEmpty
-            ? null
-            : '${list.length} ${l10n.devicesTitle.toLowerCase()}',
-        orElse: () => null,
-      ),
+      tagline: l10n.devicesHeaderSubtitle,
+      gradientHeader: true,
       actions: [
         const SimulationBadge(),
         IconButton(

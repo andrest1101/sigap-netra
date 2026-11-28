@@ -15,11 +15,18 @@ import 'package:sigap_netra_app/core/constants/app_constants.dart';
 /// Panggil di setiap test yang merender mark logo ([LogoMark] langsung atau
 /// lewat layar Splash/Beranda/Layar masuk/Detail perangkat), SEBELUM
 /// `pumpWidget`. Bila cache sudah terisi, biayanya nol (sinkron).
-Future<void> precacheLogoMark(WidgetTester tester) async {
+Future<void> precacheLogoMark(WidgetTester tester) =>
+    precacheAsset(tester, kLogoMarkAsset);
+
+/// Memuat aset gambar arbitrary ke cache global sebelum frame golden.
+///
+/// Dipakai untuk aset ilustrasi kacamata pada Beranda v4 — tanpa precache, golden
+/// menangkap kotak kosong karena dekode aset berjalan di luar fake-async.
+Future<void> precacheAsset(WidgetTester tester, String asset) async {
   await tester.runAsync(() async {
     // Sama dengan `precacheImage` bawaan Flutter (hanya tanpa BuildContext).
-    final ImageStream stream = const AssetImage(
-      kLogoMarkAsset,
+    final ImageStream stream = AssetImage(
+      asset,
     ).resolve(ImageConfiguration.empty);
     final Completer<void> completer = Completer<void>();
     late final ImageStreamListener listener;

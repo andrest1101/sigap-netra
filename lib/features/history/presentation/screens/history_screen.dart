@@ -71,19 +71,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final items = page?.value?.items ?? const <Detection>[];
     final hasMore = page?.value?.nextCursor != null;
     final hasError = page != null && page.hasError && !page.hasValue;
-    final isLoadingFirstPage = page != null && page.isLoading && !page.hasValue;
-    // Subjudul jujur: jumlah yang benar-benar dimuat, bukan total database.
-    // Tanpa "+" pengguna mengira "6 pembacaan tersimpan" = seluruh database
-    // padahal masih ada halaman berikut (bug klaim diam-diam).
-    final subtitle = deviceId == null
-        ? null
-        : hasMore
-        ? l10n.historyStoredCountMore(items.length)
-        : l10n.historyStoredCount(items.length);
-
+    final isLoadingFirstPage =
+        _tab == _HistoryTab.list &&
+        page != null &&
+        page.isLoading &&
+        !page.hasValue;
     return LargeTitleScaffold(
       title: l10n.historyTitle,
-      subtitle: subtitle,
+      tagline: deviceId == null
+          ? l10n.historyHeaderSubtitle
+          : _tab == _HistoryTab.list
+          ? hasMore
+                ? l10n.historyStoredCountMore(items.length)
+                : l10n.historyStoredCount(items.length)
+          : l10n.historyHeaderSubtitle,
+      gradientHeader: true,
+      fillRemaining: true,
       actions: [
         const SimulationBadge(),
         const SettingsAvatarButton(),
@@ -136,49 +139,55 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
           ),
           if (deviceId == null)
-            EmptyView(
-              title: l10n.historyNoDeviceTitle,
-              message: l10n.historyNoDeviceBody,
-              icon: Icons.link_off_rounded,
-              action: FilledButton.tonalIcon(
-                onPressed: () => const DevicesPath().go(context),
-                icon: const Icon(Icons.devices_other_rounded),
-                label: Text(l10n.historyNoDeviceAction),
+            Expanded(
+              child: EmptyView(
+                title: l10n.historyNoDeviceTitle,
+                message: l10n.historyNoDeviceBody,
+                icon: Icons.link_off_rounded,
+                action: FilledButton.tonalIcon(
+                  onPressed: () => const DevicesPath().go(context),
+                  icon: const Icon(Icons.devices_other_rounded),
+                  label: Text(l10n.historyNoDeviceAction),
+                ),
               ),
             )
           else if (_tab == _HistoryTab.stats)
-            HistoryStatsView(deviceId: deviceId)
+            Expanded(child: HistoryStatsView(deviceId: deviceId))
           else if (hasError)
-            ErrorView(
-              message: _failureText(context, page.error!),
-              onRetry: () => ref.invalidate(historyPageProvider),
+            Expanded(
+              child: ErrorView(
+                message: _failureText(context, page.error!),
+                onRetry: () => ref.invalidate(historyPageProvider),
+              ),
             )
           else if (isLoadingFirstPage)
-            const _HistorySkeleton()
+            const Expanded(child: _HistorySkeleton())
           else
-            _HistoryList(
-              items: items,
-              type: _type,
-              status: _status,
-              hasMore: hasMore,
-              // Cabang deviceId null sudah kembali via EmptyView di atas,
-              // jadi pageKey di sini selalu non-null.
-              // ignore: cast_nullable_to_non_nullable
-              pageKey: pageKey as HistoryPageKey,
-              onLoadMore: () =>
-                  ref.read(historyLimitProvider.notifier).increase(),
-              onTypeChanged: (value) {
-                setState(() => _type = value);
-                ref.read(historyLimitProvider.notifier).reset();
-              },
-              onFilterPressed: () => _openStatusSheet(),
-              onClearFilters: () {
-                setState(() {
-                  _type = null;
-                  _status = null;
-                });
-                ref.read(historyLimitProvider.notifier).reset();
-              },
+            Expanded(
+              child: _HistoryList(
+                items: items,
+                type: _type,
+                status: _status,
+                hasMore: hasMore,
+                // Cabang deviceId null sudah kembali via EmptyView di atas,
+                // jadi pageKey di sini selalu non-null.
+                // ignore: cast_nullable_to_non_nullable
+                pageKey: pageKey as HistoryPageKey,
+                onLoadMore: () =>
+                    ref.read(historyLimitProvider.notifier).increase(),
+                onTypeChanged: (value) {
+                  setState(() => _type = value);
+                  ref.read(historyLimitProvider.notifier).reset();
+                },
+                onFilterPressed: () => _openStatusSheet(),
+                onClearFilters: () {
+                  setState(() {
+                    _type = null;
+                    _status = null;
+                  });
+                  ref.read(historyLimitProvider.notifier).reset();
+                },
+              ),
             ),
         ],
       ),
@@ -469,30 +478,35 @@ class _HistoryList extends StatelessWidget {
           // Jujur seperti Validasi: filter aktif yang kosong bukan berarti
           // "belum ada pembacaan sama sekali" — beri jalan keluar satu ketuk.
           if (type != null || status != null)
-            EmptyView(
-              title: l10n.historyFilterEmptyTitle,
-              message: l10n.historyFilterEmptyBody,
-              icon: Icons.filter_alt_off_rounded,
-              action: FilledButton.tonalIcon(
-                onPressed: onClearFilters,
-                icon: const Icon(Icons.visibility_rounded),
-                label: Text(l10n.historyFilterShowAll),
+            Expanded(
+              child: EmptyView(
+                title: l10n.historyFilterEmptyTitle,
+                message: l10n.historyFilterEmptyBody,
+                icon: Icons.filter_alt_off_rounded,
+                action: FilledButton.tonalIcon(
+                  onPressed: onClearFilters,
+                  icon: const Icon(Icons.visibility_rounded),
+                  label: Text(l10n.historyFilterShowAll),
+                ),
               ),
             )
           else
-            EmptyView(
-              title: l10n.historyEmptyTitle,
-              message: l10n.historyEmptyBody,
-              icon: Icons.history_toggle_off_rounded,
+            Expanded(
+              child: EmptyView(
+                title: l10n.historyEmptyTitle,
+                message: l10n.historyEmptyBody,
+                icon: Icons.history_toggle_off_rounded,
+              ),
             )
         else
-          _DayGroupedList(
-            items: items,
-            hasMore: hasMore,
-            pageKey: pageKey,
-            onLoadMore: onLoadMore,
+          Expanded(
+            child: _DayGroupedList(
+              items: items,
+              hasMore: hasMore,
+              pageKey: pageKey,
+              onLoadMore: onLoadMore,
+            ),
           ),
-        const SizedBox(height: DesignTokens.spaceSection),
       ],
     );
   }
@@ -520,8 +534,8 @@ class _DayGroupedList extends ConsumerWidget {
     // Nomor urut global (bukan per hari): cocok dengan subjudul "#N".
     var number = 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
         for (var i = 0; i < groups.length; i++) ...[
           _DayHeader(

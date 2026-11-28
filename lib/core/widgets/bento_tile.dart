@@ -8,10 +8,10 @@ import '../theme/design_tokens.dart';
 /// berubah. Varian [BentoTile.tall] untuk tile tinggi (mis. Menunggu +
 /// tombol Periksa), [BentoTile.small] untuk tile ringkas sebaris.
 ///
-/// Tone `surfaceContainer` (satu langkah di atas kartu biasa
-/// `surfaceContainerLow`): di atas scaffold terang `#F6F6FB`, tone Low nyaris
-/// menyatu dengan halaman sehingga Beranda terbaca "putih rata". Hairline
-/// `outlineVariant` tetap dipakai — identitas v3 kartu tonal tanpa shadow.
+/// v3.1: ubin ringkasan memakai `surfaceContainerLowest` + soft shadow tipis
+/// agar terangkat dari scaffold lavender, sementara hairline `outlineVariant`
+/// tetap menjaga batas kartu. Shadow sengaja hanya di kartu ringkasan; kartu
+/// seksi dan baris daftar tetap tonal tanpa shadow.
 class BentoTile extends StatelessWidget {
   const BentoTile({
     required this.label,
@@ -22,6 +22,7 @@ class BentoTile extends StatelessWidget {
     this.footer,
     this.icon,
     this.iconColor,
+    this.iconBadgeLarge = false,
   });
 
   /// Tile ringkas: label + nilai sebaris.
@@ -34,6 +35,7 @@ class BentoTile extends StatelessWidget {
     this.footer,
     this.icon,
     this.iconColor,
+    this.iconBadgeLarge = false,
   }) : child = _SmallValue(value: value);
 
   final String label;
@@ -51,17 +53,24 @@ class BentoTile extends StatelessWidget {
   final IconData? icon;
   final Color? iconColor;
 
+  /// Badge 40 dp bernada untuk KPI utama. Tile kecil memakai badge 22 dp
+  /// supaya dua tile sejajar tetap sama tinggi.
+  final bool iconBadgeLarge;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final badgeSize = iconBadgeLarge ? DesignTokens.kpiBadgeSize : 22.0;
+    final badgeColor = iconColor ?? colorScheme.onSurfaceVariant;
 
     final tile = Container(
       padding: const EdgeInsets.all(DesignTokens.spaceLg),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
+        color: colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
         border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: DesignTokens.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,18 +80,15 @@ class BentoTile extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(DesignTokens.spaceXs),
-                  // Highest, bukan High: bubble harus tetap 2 tingkat di atas
-                  // tone tile (`surfaceContainer`) agar lingkarannya terbaca.
+                  width: badgeSize,
+                  height: badgeSize,
+                  // Latar bernada mengikuti warna ikon: badge KPI terbaca
+                  // sebagai identitas status, bukan lingkaran abu generik.
                   decoration: ShapeDecoration(
-                    color: colorScheme.surfaceContainerHighest,
+                    color: badgeColor.withValues(alpha: 0.12),
                     shape: const CircleBorder(),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 14,
-                    color: iconColor ?? colorScheme.onSurfaceVariant,
-                  ),
+                  child: Icon(icon, size: badgeSize * 0.5, color: badgeColor),
                 ),
                 const SizedBox(width: DesignTokens.spaceSm),
               ],

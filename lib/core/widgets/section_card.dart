@@ -4,10 +4,14 @@ import '../theme/design_tokens.dart';
 
 /// Kartu seksi tonal: satu wadah untuk sekelompok baris yang saling terkait.
 ///
-/// Warna `surfaceContainerLow` + hairline `outlineVariant` (bukan shadow)
-/// mengikuti identitas v3. [divide] menambahkan divider inset 16 dp di antara
-/// anak agar baris tetap terbaca sebagai satu kelompok, bukan tumpukan kartu
-/// terpisah. Semua jarak baris diserahkan kepada anak (12/16 dp).
+/// Warna `surfaceContainerLow` + hairline `outlineVariant` mengikuti identitas
+/// v3. [divide] menambahkan divider inset 16 dp di antara anak agar baris tetap
+/// terbaca sebagai satu kelompok, bukan tumpukan kartu terpisah. Semua jarak
+/// baris diserahkan kepada anak (12/16 dp).
+///
+/// [elevated] hanya dipakai untuk kartu ringkasan (mis. tren Beranda) yang
+/// perlu terangkat dari scaffold lavender. Kartu seksi/daftar biasa tetap
+/// memakai hairline tanpa shadow agar hierarki visual tidak rata.
 class SectionCard extends StatelessWidget {
   const SectionCard({
     required this.children,
@@ -16,6 +20,7 @@ class SectionCard extends StatelessWidget {
     this.divide = false,
     this.dividerIndent = DesignTokens.spaceLg,
     this.backgroundColor,
+    this.elevated = false,
   });
 
   final List<Widget> children;
@@ -23,13 +28,14 @@ class SectionCard extends StatelessWidget {
   final bool divide;
   final double dividerIndent;
   final Color? backgroundColor;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final borderRadius = BorderRadius.circular(DesignTokens.radiusCard);
 
-    return Material(
+    final card = Material(
       color: backgroundColor ?? colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
@@ -56,6 +62,15 @@ class SectionCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (!elevated) return card;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: DesignTokens.softShadow,
+      ),
+      child: card,
     );
   }
 }

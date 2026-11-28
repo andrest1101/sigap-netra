@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigap_netra_app/core/constants/app_constants.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/theme/design_tokens.dart';
 import 'package:sigap_netra_app/core/time/now_provider.dart';
-import 'package:sigap_netra_app/core/widgets/lens_ring.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/devices/domain/entities/device.dart';
@@ -19,6 +20,8 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/fake_app_graph.dart';
 import '../../../helpers/golden_clock.dart';
 import '../../../helpers/precache_logo.dart';
+
+/// Beranda v4 memakai aset produk SIGAP-NETRA [kHeroGlassesAsset] sebagai hero.
 
 /// Repository tiruan: satu perangkat online, baterai 82.
 class _FakeDeviceRepository implements DeviceRepository {
@@ -56,13 +59,18 @@ void main() {
   setUp(() => repository = _FakeDeviceRepository());
   tearDown(() => repository.close());
 
-  Future<void> pumpHome(WidgetTester tester) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
     // Golden ponsel: 390x844 adalah ukuran acuan Android, bukan kanvas
     // 800x600 yang menyembunyikan masalah kepadatan.
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    // Hero memuat mark merek (aset) — precache agar golden menampilkan logo.
+    // Hero memuat mark merek + foto kacamata — precache agar golden menampilkan
+    // aset nyata, bukan kotak kosong dari dekode di luar fake-async.
     await precacheLogoMark(tester);
+    await precacheAsset(tester, kHeroGlassesAsset);
     final graph = FakeAppGraph(now: goldenNow);
     await tester.pumpWidget(
       ProviderScope(
@@ -101,7 +109,7 @@ void main() {
   );
 
   group('Golden tab Beranda', () {
-    testWidgets('light: render aktual + ring baterai konsisten', (
+    testWidgets('light: render aktual v4 (header + KPI + hero kacamata)', (
       tester,
     ) async {
       await pumpHome(tester);
@@ -109,25 +117,36 @@ void main() {
       await pumpFrames(tester);
 
       expect(tester.takeException(), isNull);
-      // Nama muncul 2x: subjudul app bar + Hero.
-      expect(find.text('Kacamata Cerdas'), findsWidgets);
-      // Hero baru: strip stats menampilkan persen (tanpa ring besar).
+      // Kartu status ringkas: nama perangkat + label koneksi nyata.
+      expect(find.text('Kacamata Cerdas'), findsOneWidget);
+      expect(find.text('Perangkat Terhubung'), findsOneWidget);
+      // Kartu status menampilkan persen baterai ringkas.
       expect(find.text('82%'), findsOneWidget);
-
-      // Satu-satunya ring besar di Beranda = akurasi bento (78).
-      // Ring baterai besar hanya di tab Perangkat — tidak ada dua
-      // signature yang bersaing.
-      final lensRings = tester.widgetList<LensRing>(find.byType(LensRing));
-      final diameters = lensRings.map((r) => r.diameter).toSet();
-      expect(diameters, equals({78}));
-
-      // Bento informatif: jam absolut + breakdown kategori + footer akurasi.
-      expect(find.textContaining('·'), findsWidgets);
-      expect(find.textContaining('uang ·'), findsOneWidget);
+      // v4: tiga KPI + hero ilustrasi menggantikan ring akurasi besar.
+      expect(find.text('Kecocokan'), findsOneWidget);
+      expect(find.text('Selamat Datang!'), findsOneWidget);
 
       await expectLater(
         find.byType(HomeScreen),
         matchesGoldenFile('../goldens/home_tab_light.png'),
+      );
+    });
+
+    testWidgets('tablet: konten dibatasi maxContentWidth', (tester) async {
+      await pumpHome(tester, size: const Size(800, 1280));
+      repository.emit([device()]);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      // Satu kolom terbaca, bukan melebar mengikuti lebar tablet.
+      expect(
+        tester.getSize(find.byType(DeviceHeroCard)).width,
+        lessThanOrEqualTo(DesignTokens.maxContentWidth),
+      );
+
+      await expectLater(
+        find.byType(HomeScreen),
+        matchesGoldenFile('../goldens/home_tablet_light.png'),
       );
     });
   });

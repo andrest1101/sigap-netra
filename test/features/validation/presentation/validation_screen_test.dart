@@ -320,20 +320,22 @@ void main() {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      // `FilledButton.icon` merender subclass privat `FilledButton`, jadi
-      // pencarian memakai predicate `w is FilledButton`.
-      final matchButton = tester.widget<FilledButton>(
+      // Tombol keputusan v4 adalah `Material` bernada `ok.container` dengan
+      // ikon centang berwarna `ok.solid`; bukan lagi FilledButton polos.
+      final matchMaterial = tester.widget<Material>(
         find
             .ancestor(
               of: find.text('Cocok'),
-              matching: find.byWidgetPredicate((w) => w is FilledButton),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Material && w.color == StatusColors.light.ok.container,
+              ),
             )
             .first,
       );
-      expect(
-        matchButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-        StatusColors.light.ok.solid,
-      );
+      expect(matchMaterial.color, StatusColors.light.ok.container);
+      expect(find.text('Hasil sesuai'), findsOneWidget);
+      expect(find.text('Hasil tidak sesuai'), findsOneWidget);
     });
 
     testWidgets('teks 1,3x tetap tanpa overflow di viewport ponsel', (

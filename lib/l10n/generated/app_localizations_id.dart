@@ -221,6 +221,46 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeTitle => 'Beranda';
 
   @override
+  String get homeHeaderTagline =>
+      'Pendamping Cerdas, untuk Akses yang Lebih Inklusif';
+
+  @override
+  String get homeGreetingEyebrow => 'SIGAP-NETRA';
+
+  @override
+  String get homeGreetingTitle => 'Selamat Datang!';
+
+  @override
+  String get homeGreetingBody =>
+      'Pantau perangkat SIGAP-NETRA secara real-time dari mana saja.';
+
+  @override
+  String get homeDeviceConnected => 'Perangkat Terhubung';
+
+  @override
+  String get homeDeviceDisconnected => 'Perangkat Terputus';
+
+  @override
+  String get homeDeviceUnknown => 'Status perangkat belum diketahui';
+
+  @override
+  String get homeStatusBannerOnline => 'Perangkat berjalan normal';
+
+  @override
+  String get homeStatusBannerOffline => 'Perangkat sedang terputus';
+
+  @override
+  String homeLastActiveBanner(Object time) {
+    return 'Terakhir aktif $time';
+  }
+
+  @override
+  String get homeActivityMoneyTitle => 'Uang Terdeteksi';
+
+  @override
+  String get homeActivityTextTitle => 'Teks Terbaca';
+
+  @override
   String get homeSyncNow => 'Sinkronkan sekarang';
 
   @override
@@ -238,6 +278,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get homeAccuracyLabel => 'Akurasi';
+
+  @override
+  String get homeKpiTotal => 'Total';
+
+  @override
+  String get homeKpiSample => 'dari sampel terbaru';
+
+  @override
+  String get homeKpiAccuracy => 'Kecocokan';
 
   @override
   String get homePendingLabel => 'Menunggu';
@@ -290,6 +339,31 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationTitle => 'Validasi';
 
   @override
+  String get validationHeaderSubtitle => 'Pastikan hasil deteksi sesuai';
+
+  @override
+  String get validationReadingTitle => 'Hasil Pembacaan';
+
+  @override
+  String get validationConfidenceLabel => 'Keyakinan';
+
+  @override
+  String get validationDistanceLabel => 'Jarak';
+
+  @override
+  String get validationReadAtLabel => 'Dibaca';
+
+  @override
+  String get validationMatchCaption => 'Hasil sesuai';
+
+  @override
+  String get validationMismatchCaption => 'Hasil tidak sesuai';
+
+  @override
+  String get validationInfoNote =>
+      'Validasi tersimpan di riwayat untuk analisis lanjut.';
+
+  @override
   String get validationMarkMatch => 'Cocok';
 
   @override
@@ -316,6 +390,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyTitle => 'Riwayat';
+
+  @override
+  String get historyHeaderSubtitle => 'Lihat semua hasil pembacaan';
 
   @override
   String get historyTypeMoney => 'Uang';
@@ -379,6 +456,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get devicesTitle => 'Perangkat';
+
+  @override
+  String get devicesHeaderSubtitle => 'Pantau koneksi dan kontrol perangkat';
 
   @override
   String get devicesEmptyTitle => 'Belum ada perangkat';
@@ -725,7 +805,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get homeSyncedLabel => 'Sinkron terakhir';
+  String get homeSyncedLabel => 'Terakhir aktif';
+
+  @override
+  String get homeStatusLabel => 'Status';
 
   @override
   String get homeTodayLabel => 'Hari ini';
@@ -733,6 +816,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String homeReadingsToday(int count) {
     return '$count pembacaan';
+  }
+
+  @override
+  String get homeTrendTitle => 'Aktivitas 7 hari';
+
+  @override
+  String get homeTrendUnit => 'pembacaan';
+
+  @override
+  String homeTrendCaption(int count) {
+    return 'Dari $count pembacaan terbaru';
+  }
+
+  @override
+  String get homeTrendEmpty => 'Belum ada pembacaan dalam 7 hari terakhir';
+
+  @override
+  String homeTrendSemantic(int count) {
+    return 'Aktivitas 7 hari: $count pembacaan';
   }
 
   @override

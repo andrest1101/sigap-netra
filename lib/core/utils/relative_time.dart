@@ -68,7 +68,7 @@ abstract final class RelativeTime {
 
   /// Format jam absolut saja untuk strip stat yang sempit.
   ///
-  /// Tanggal lengkap tetap tersedia di tile bento "Sinkron terakhir" agar
+  /// Tanggal lengkap tetap tersedia di tile bento "Terakhir aktif" agar
   /// informasi tidak hilang saat strip Hero hanya memuat jam.
   static String timeOnly(
     DateTime? timestamp, {
