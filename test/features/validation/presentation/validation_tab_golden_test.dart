@@ -15,16 +15,17 @@ import '../../../helpers/golden_clock.dart';
 
 /// Golden tab Validasi (terang-saja).
 ///
-/// Mengunci: tumpukan kartu + tepi dua kartu samar di belakang (tone
-/// `surfaceContainerHigh` + hairline), tombol "Tidak cocok" outlined `bad`
-/// / "Cocok" filled `ok` (ui_spec §5.2), progres "1 dari 2", dan baris
-/// `MetricChip`. Warna/palet dari `StatusColors` theme extension ikut
-/// terverifikasi lewat PNG — bukan hanya "tidak error".
+/// Mengunci: satu lembar kartu (foto + deskripsi bergeser bersama) dengan
+/// tepi kartu berikutnya mengintip, filter segmented dengan thumb meluncur,
+/// progres "1 dari 2" di chrome header, dan dock aksi ringkas: "Tidak cocok"
+/// outlined `bad` / "Cocok" filled `ok` (ui_spec §5.2). Warna/palet dari
+/// `StatusColors` theme extension ikut terverifikasi lewat PNG — bukan hanya
+/// "tidak error".
 void main() {
   setUpAll(loadAppFonts);
 
   Future<FakeAppGraph> pumpValidation(WidgetTester tester) async {
-    // Golden ponsel 390x844: kartu 4:3 + dua tombol aksi harus tetap utuh.
+    // Golden ponsel 390x844: kartu 4:3 + dock dua tombol aksi harus utuh.
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final graph = FakeAppGraph(now: goldenNow);
@@ -125,11 +126,12 @@ void main() {
       await settleThumbnails(tester, graph, find.byType(ValidationScreen));
 
       // Geser ke kiri untuk berpindah ke pembacaan berikutnya tanpa menilai.
-      await tester.drag(
-        find.byKey(const ValueKey('browse-det-money-100k')),
-        const Offset(-160, 0),
+      await tester.fling(
+        find.byKey(const ValueKey('validation-reading-carousel')),
+        const Offset(-320, 0),
+        1200,
       );
-      await pumpFrames(tester);
+      await tester.pumpAndSettle();
       expect(find.text('2 dari 2'), findsOneWidget);
       expect(find.text('Urungkan'), findsNothing);
 
