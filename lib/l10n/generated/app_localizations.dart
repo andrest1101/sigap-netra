@@ -748,18 +748,6 @@ abstract class AppLocalizations {
   /// **'Dibaca'**
   String get validationReadAtLabel;
 
-  /// No description provided for @validationMatchCaption.
-  ///
-  /// In id, this message translates to:
-  /// **'Hasil sesuai'**
-  String get validationMatchCaption;
-
-  /// No description provided for @validationMismatchCaption.
-  ///
-  /// In id, this message translates to:
-  /// **'Hasil tidak sesuai'**
-  String get validationMismatchCaption;
-
   /// No description provided for @validationInfoNote.
   ///
   /// In id, this message translates to:
@@ -1677,6 +1665,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Menu/Teks'**
   String get validationFilterText;
+
+  /// No description provided for @validationBrowseHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser kartu untuk melihat bacaan lain'**
+  String get validationBrowseHint;
 
   /// No description provided for @validationReadAs.
   ///

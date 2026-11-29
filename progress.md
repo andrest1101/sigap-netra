@@ -1,5 +1,45 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-11-29 — Validasi v5 (UI/UX modern, isi fitur tidak berubah)
+
+- **Progres keluar dari kartu:** subjudul "1 dari N" rata dengan judul di header
+  gradient + garis progres 3 dp full-bleed di tepi bawah header (opsional di
+  `LargeTitleScaffold`, default null untuk tab lain). Blok teks/bar 6 dp di badan
+  dihapus. Subjudul header kini rata kiri dengan judul di semua tab gradient.
+- **Filter segmented modern:** track stadium 48 dp, tiga segmen sama lebar,
+  ikon + label sebaris, thumb `surface` berbayang meluncur 250 ms ke segmen
+  aktif. Label memakai `FittedBox` agar utuh pada teks 1,3x.
+- **Satu lembar kartu:** foto 4:3 menyatu dengan panel "Hasil Pembacaan" + catatan
+  info di kaki kartu, jadi deskripsi ikut bergeser bersama foto. Carousel
+  `PageView.builder` `viewportFraction: 0.94`, `padEnds: false`, kartu dipusatkan
+  vertikal dan tepi kartu berikutnya mengintip sebagai isyarat swipe dua arah.
+  Hint swipe hanya dibacakan screen reader (`Semantics.hint`).
+- **Dock aksi ringkas:** dua pil 52 dp (Cocok filled `ok.solid`, Tidak cocok
+  outlined `bad.solid`) + hairline atas; caption tombol dihapus dan catatan info
+  dipindah ke kartu. Chrome tetap turun ~230 dp → ~88 dp, area kartu naik dari
+  ~214 dp ke ~390 dp. Swipe tetap murni navigasi, penilaian tetap eksplisit.
+- **Perbaikan 1,3x:** panel tanpa foto/gagal di `validation_photo.dart` memakai
+  4:3 sebagai tinggi minimum dan tumbuh mengikuti konten (sebelumnya meluap
+  76 px saat kartu mengecil). String caption tombol yang tidak dipakai dihapus
+  dari ARB + generated l10n.
+- **Dok & aset:** `docs/ui_spec.md` §5.2 diselaraskan; golden Validasi (2),
+  golden header Perangkat/Riwayat (4) diregenerasi.
+- **Verifikasi:** `dart format .` bersih, `flutter analyze` tanpa isu, seluruh
+  343 tes lulus (`flutter test`), APK debug berhasil dibangun.
+
+## 2026-11-28 — Penyegaran UI Validasi
+
+- Header tab Validasi memakai konfigurasi ringkas yang sama dengan Beranda.
+- Filter Gabungan/Uang/Menu-Teks kini tiga segmen selebar sama, ikon dan label
+  rata serta state aktif indigo.
+- Kartu antrean menjadi carousel `PageView.builder` lazy dengan maksimal 20
+  bacaan pending terbaru. Swipe hanya menelusuri bacaan, bukan mengirim validasi;
+  keputusan tetap eksplisit lewat tombol Cocok/Tidak cocok.
+- Tes Validasi terkait lulus setelah golden diperbarui; `flutter analyze` bersih.
+- Verifikasi penuh: `dart format .` bersih, `flutter analyze` tanpa isu,
+  seluruh 343 tes lulus (`flutter test`), dan APK debug berhasil dibangun
+  (`flutter build apk --debug`).
+
 ## 2026-11-28 Perbaikan UI v4 lanjutan — Beranda / Validasi / header tab
 
 - **Polish header & ilustrasi Beranda:** header Beranda diringkas menjadi judul

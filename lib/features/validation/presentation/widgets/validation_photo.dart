@@ -10,10 +10,10 @@ import '../../../../core/widgets/photo_viewer.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../media/presentation/providers/media_providers.dart';
 
-/// Foto hasil bacaan untuk kartu Validasi (rasio 16:9, ketuk → detail).
+/// Foto hasil bacaan untuk kartu Validasi (rasio 4:3, ketuk → detail).
 ///
 /// Empat state eksplisit: tanpa-ID (panel "tidak diunggah"), memuat
-/// (skeleton 16:9), gagal (panel + "Coba lagi"), dan gambar (Hero 16:9).
+/// (skeleton 4:3), gagal (panel + "Coba lagi"), dan gambar (Hero 4:3).
 /// Gambar tidak pernah menjadi syarat validasi — tombol Cocok/Tidak cocok
 /// selalu tersedia di bawah kartu apa pun state foto.
 class ValidationPhoto extends ConsumerWidget {
@@ -40,13 +40,28 @@ class ValidationPhoto extends ConsumerWidget {
 
     Widget frame(Widget child) {
       return AspectRatio(
-        aspectRatio: 16 / 9,
+        // ui_spec §5.2: thumbnail dimuat dengan rasio 4:3.
+        aspectRatio: 4 / 3,
         child: Container(color: colorScheme.surfaceContainerHigh, child: child),
       );
     }
 
+    /// Panel teks (tanpa foto / gagal) memakai 4:3 sebagai tinggi **minimum**
+    /// agar tetap tumbuh saat teks sistem 1,3x — bukan memaksa konten ke dalam
+    /// kotak tetap yang membuat `RenderFlex` meluap.
+    Widget panelFrame(Widget child) {
+      return LayoutBuilder(
+        builder: (context, constraints) => Container(
+          width: double.infinity,
+          constraints: BoxConstraints(minHeight: constraints.maxWidth * 3 / 4),
+          color: colorScheme.surfaceContainerHigh,
+          child: child,
+        ),
+      );
+    }
+
     if (id == null || id.isEmpty) {
-      return frame(
+      return panelFrame(
         _NoPhotoPanel(
           title: l10n.validationNoImageTitle,
           body: l10n.validationNoImageBody,
@@ -70,7 +85,7 @@ class ValidationPhoto extends ConsumerWidget {
           ),
         ),
       ),
-      error: (error, _) => frame(
+      error: (error, _) => panelFrame(
         _NoPhotoPanel(
           title: l10n.validationNoImageTitle,
           body: _messageFor(context, error),
@@ -88,7 +103,7 @@ class ValidationPhoto extends ConsumerWidget {
       data: (thumbnail) {
         final bytes = thumbnail?.imageBytes;
         if (bytes == null || bytes.isEmpty) {
-          return frame(
+          return panelFrame(
             _NoPhotoPanel(
               title: l10n.validationNoImageTitle,
               body: l10n.validationNoImageBody,

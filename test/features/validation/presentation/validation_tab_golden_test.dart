@@ -15,16 +15,17 @@ import '../../../helpers/golden_clock.dart';
 
 /// Golden tab Validasi (terang-saja).
 ///
-/// Mengunci: tumpukan kartu + tepi dua kartu samar di belakang (tone
-/// `surfaceContainerHigh` + hairline), tombol "Tidak cocok" outlined `bad`
-/// / "Cocok" filled `ok` (ui_spec §5.2), progres "1 dari 2", dan baris
-/// `MetricChip`. Warna/palet dari `StatusColors` theme extension ikut
-/// terverifikasi lewat PNG — bukan hanya "tidak error".
+/// Mengunci: satu lembar kartu (foto + deskripsi bergeser bersama) dengan
+/// tepi kartu berikutnya mengintip, filter segmented dengan thumb meluncur,
+/// progres "1 dari 2" di chrome header, dan dock aksi ringkas: "Tidak cocok"
+/// outlined `bad` / "Cocok" filled `ok` (ui_spec §5.2). Warna/palet dari
+/// `StatusColors` theme extension ikut terverifikasi lewat PNG — bukan hanya
+/// "tidak error".
 void main() {
   setUpAll(loadAppFonts);
 
   Future<FakeAppGraph> pumpValidation(WidgetTester tester) async {
-    // Golden ponsel 390x844: kartu 4:3 + dua tombol aksi harus tetap utuh.
+    // Golden ponsel 390x844: kartu 4:3 + dock dua tombol aksi harus utuh.
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final graph = FakeAppGraph(now: goldenNow);
@@ -117,39 +118,27 @@ void main() {
       );
     });
 
-    testWidgets('light: petunjuk geser "Tidak cocok" mengambang di atas kartu', (
+    testWidgets('light: petunjuk geser kartu untuk meninjau bacaan', (
       tester,
     ) async {
       final graph = await pumpValidation(tester);
       await pumpFrames(tester);
       await settleThumbnails(tester, graph, find.byType(ValidationScreen));
 
-      // Kartu memuat foto 4:3. Mulai dari area foto yang selalu on-screen agar
-      // gesture tidak bergantung pada teks nominal. Dua langkah: pertama untuk
-      // touch slop, kedua menggeser.
-      final gesture = await tester.startGesture(
-        tester.getTopLeft(find.byType(Dismissible).first) +
-            const Offset(200, 100),
+      // Geser ke kiri untuk berpindah ke pembacaan berikutnya tanpa menilai.
+      await tester.fling(
+        find.byKey(const ValueKey('validation-reading-carousel')),
+        const Offset(-320, 0),
+        1200,
       );
-      await gesture.moveBy(const Offset(80, 0));
-      await gesture.moveBy(const Offset(80, 0));
-      // Pump pertama membangun petunjuk, pump kedua memajukan fade-in-nya.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-
-      // Label "Tidak cocok" muncul dua kali: di tombol DAN di petunjuk
-      // mengambang — bukti label tidak tertutup kartu di viewport ponsel.
-      expect(find.text('Tidak cocok'), findsNWidgets(2));
+      await tester.pumpAndSettle();
+      expect(find.text('2 dari 2'), findsOneWidget);
+      expect(find.text('Urungkan'), findsNothing);
 
       await expectLater(
         find.byType(ValidationScreen),
         matchesGoldenFile('../goldens/validation_swipe_light.png'),
       );
-
-      // Lepas di bawah ambang dismiss → kartu kembali, tidak ada keputusan.
-      await gesture.up();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Urungkan'), findsNothing);
     });
   });
 }

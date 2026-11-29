@@ -354,12 +354,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationReadAtLabel => 'Dibaca';
 
   @override
-  String get validationMatchCaption => 'Hasil sesuai';
-
-  @override
-  String get validationMismatchCaption => 'Hasil tidak sesuai';
-
-  @override
   String get validationInfoNote =>
       'Validasi tersimpan di riwayat untuk analisis lanjut.';
 
@@ -871,6 +865,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get validationFilterText => 'Menu/Teks';
+
+  @override
+  String get validationBrowseHint => 'Geser kartu untuk melihat bacaan lain';
 
   @override
   String get validationReadAs => 'TERBACA SEBAGAI';

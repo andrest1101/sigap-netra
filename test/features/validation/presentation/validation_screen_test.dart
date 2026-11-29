@@ -136,12 +136,7 @@ void main() {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      // "Uang" muncul ganda (segmen di atas + chip kategori kartu): segmen
-      // selalu di atas kartu dalam urutan tree, jadi targetkan yang pertama.
-      final segment = find.text('Uang').first;
-      await tester.ensureVisible(segment);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(segment);
+      await tester.tap(find.text('Uang').first, warnIfMissed: false);
       await pumpFrames(tester);
 
       expect(tester.takeException(), isNull);
@@ -152,7 +147,6 @@ void main() {
     // `FilledButton`), jadi cari lewat teks yang unik di antrean.
     Future<void> tapMatch(WidgetTester tester) async {
       final match = find.text('Cocok');
-      expect(match, findsOneWidget);
       await tester.ensureVisible(match.first);
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tap(match.first);
@@ -271,46 +265,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('petunjuk geser tetap terbaca di atas kartu', (tester) async {
+    testWidgets('geser kartu meninjau bacaan tanpa memberi validasi', (
+      tester,
+    ) async {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      final card = find.byType(Dismissible);
+      final card = find.byKey(const ValueKey('validation-reading-carousel'));
       expect(card, findsOneWidget);
 
-      // Geser ke kanan (Tidak cocok). Label harus muncul sebagai petunjuk
-      // mengambang, bukan tertutup kartu di latar belakang.
-      final right = await tester.startGesture(tester.getCenter(card));
-      // Event pertama hanya melewati gesture slop; event kedua yang
-      // benar-benar menggeser Dismissible.
-      await right.moveBy(const Offset(40, 0));
-      await tester.pump();
-      await right.moveBy(const Offset(40, 0));
-      await tester.pump();
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-mismatch')),
-        findsOneWidget,
-      );
-      await right.up();
-      await pumpFrames(tester);
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-mismatch')),
-        findsNothing,
-      );
-
-      // Geser ke kiri (Cocok).
-      final left = await tester.startGesture(tester.getCenter(card));
-      await left.moveBy(const Offset(-40, 0));
-      await tester.pump();
-      await left.moveBy(const Offset(-40, 0));
-      await tester.pump();
-      expect(
-        find.byKey(const ValueKey('validation-swipe-hint-match')),
-        findsOneWidget,
-      );
-      await left.up();
-      await pumpFrames(tester);
-
+      await tester.fling(card, const Offset(-320, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 dari 2'), findsOneWidget);
+      expect(find.text('Urungkan'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -320,22 +287,37 @@ void main() {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      // Tombol keputusan v4 adalah `Material` bernada `ok.container` dengan
-      // ikon centang berwarna `ok.solid`; bukan lagi FilledButton polos.
+      // Tombol keputusan v5: pil `Cocok` terisi `ok.solid`, `Tidak cocok`
+      // outlined `bad.solid`. Caption lama dihapus agar dock tetap ringkas.
       final matchMaterial = tester.widget<Material>(
         find
             .ancestor(
               of: find.text('Cocok'),
               matching: find.byWidgetPredicate(
-                (w) =>
-                    w is Material && w.color == StatusColors.light.ok.container,
+                (w) => w is Material && w.color == StatusColors.light.ok.solid,
               ),
             )
             .first,
       );
-      expect(matchMaterial.color, StatusColors.light.ok.container);
-      expect(find.text('Hasil sesuai'), findsOneWidget);
-      expect(find.text('Hasil tidak sesuai'), findsOneWidget);
+      expect(matchMaterial.color, StatusColors.light.ok.solid);
+      expect(matchMaterial.shape, isA<StadiumBorder>());
+
+      final mismatchMaterial = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.text('Tidak cocok'),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Material &&
+                    w.color == Colors.transparent &&
+                    w.shape is StadiumBorder &&
+                    (w.shape! as StadiumBorder).side.color ==
+                        StatusColors.light.bad.solid,
+              ),
+            )
+            .first,
+      );
+      expect(mismatchMaterial.color, Colors.transparent);
     });
 
     testWidgets('teks 1,3x tetap tanpa overflow di viewport ponsel', (

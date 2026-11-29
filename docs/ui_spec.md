@@ -1,4 +1,4 @@
-# Spesifikasi UI — SIGAP-NETRA App (v4.0: identitas visual "Lensa", tema mockup)
+# Spesifikasi UI — SIGAP-NETRA App (v4.1: identitas visual "Lensa", tema mockup)
 
 Dokumen ini adalah **sumber kebenaran sisi antarmuka (UI)**. Versi lama (tema teal) sudah dihapus; riwayat git tetap menyimpannya bila perlu dirujuk.
 
@@ -7,6 +7,13 @@ Dokumen ini adalah **sumber kebenaran sisi antarmuka (UI)**. Versi lama (tema te
 **v3.2 (27 Nov 2026):** penyempurnaan lanjutan atas persetujuan owner desain. Latar lavender sedikit lebih berwarna, gradient lembut dipakai pada banner salam & hero Beranda, dekorasi lensa divariasikan (tiga busur + blade diafragma + sapuan radial + busur tandingan), badge ikon KPI diperbesar, dan batang tren dirampingkan. **Fitur, data, skema, jumlah tab, dan Bahasa Indonesia tidak berubah.** Mockup menjadi acuan tema/komposisi, bukan spesifikasi literal — dekorasi sengaja dibedakan agar tetap identik dengan SIGAP-NETRA.
 
 **v4.0 (28 Nov 2026):** owner meminta **~90% mirror mockup** dan secara eksplisit melonggarkan `ui_spec.md`/`PRD.md` untuk refactor ini. Prioritas: layout, style, tema, dan dekorasi mengikuti mockup; fitur & isi data tetap sama. Beranda memakai header gradient, status perangkat, hero kacamata, tiga KPI dan aktivitas. Validasi memakai header gradient, foto 16:9, kartu hasil bacaan, confidence/jarak/waktu hanya dari data yang tersedia, tombol keputusan Cocok/Tidak cocok, dan catatan info. Riwayat/Perangkat memakai header gradient yang sama. Yang **tidak** diambil dari mockup: bell, klaim `Live Preview`, `Waktu Proses`, delta `+12%/-1%`, tombol `Simpan Hasil`, dan ikon scan — semuanya tidak punya sumber data/fitur nyata. Keputusan ini menggantikan bagian dari v3 yang bertentangan; bagian lain tetap berlaku.
+
+**v4.1 (29 Nov 2026):** penyempurnaan khusus tab Validasi tanpa mengubah fitur,
+data, atau skema. Progres antrean pindah ke chrome header (subjudul + garis
+3 dp); filter menjadi segmented 48 dp dengan thumb meluncur; kartu menjadi satu
+lembar utuh (foto **4:3**, menggantikan sebutan 16:9 di catatan v4.0) yang
+mengintip di carousel; dock aksi dipangkas menjadi dua pil 52 dp. Swipe tetap
+hanya navigasi. Detail di §5.2 menggantikan deskripsi Validasi versi sebelumnya.
 
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
@@ -152,10 +159,46 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 
 ### 5.2 Validasi
 
-- **App bar:** "Validasi", subjudul progres "1 dari N" (muncul bersama antrean; disembunyikan saat memuat / tanpa perangkat / antrean kosong); di bawahnya `SegmentedButton`: Gabungan · Uang · Menu/Teks + indikator progres linear tipis 6 dp.
-- **Tumpukan kartu:** kartu teratas menampilkan area gambar (panel informatif "Gambar tidak diunggah" bila tanpa gambar; thumbnail rasio 4:3 saat media dimuat — tap foto → detail via Hero `detection-{id}`, tombol zoom di sudut membuka **penampil foto layar penuh** `PhotoViewerScreen`: cubit/geser + ketuk dua kali beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa paket tambahan), kategori sebagai chip + nama perangkat, label kecil **TERBACA AS** + nilai besar (maks 4 baris), lalu baris `MetricChip`: keyakinan · jarak · waktu. Kartu di belakang **terlihat tepinya** sebagai tumpukan: terdorong 12 px ke bawah + menyempit 12 px per lapis, tone `surfaceContainerHigh` + hairline, samar (opacity bertingkat).
-- **Aksi:** bar bawah dua tombol besar sejajar: **Tidak cocok** (outlined `bad.solid`) dan **Cocok** (filled `ok.solid`, teks `surface`). **Geser kartu** kiri/kanan = pintasan yang sama - hanya kartu yang bergeser (tombol & kerangka tetap diam). Latar yang terbuka memakai warna status (`bad.container` kiri, `ok.container` kanan) dengan ikon; label **"Tidak cocok"/"Cocok"** tampil sebagai pil mengambang di atas tepi atas kartu selama geseran, jadi tidak pernah tertutup kartu pada geseran awal. Setelah memilih: kartu berikutnya naik dengan animasi fade + slide 250 ms + snackbar **Urungkan** (5 dtk).
-- **Tanpa gambar** (unggah gambar dimatikan): area gambar menjadi panel informatif "Gambar tidak diunggah" + ajakan membuka pengaturan privasi; validasi tetap bisa.
+Validasi memakai header gradient ringkas yang sama tingginya dengan Beranda.
+Progres antrean menjadi bagian dari chrome header, bukan dekorasi kartu.
+Filter Gabungan/Uang/Menu-Teks berupa tiga segmen selebar sama dengan ikon +
+label sebaris dan thumb aktif indigo. Kartu pembacaan adalah carousel horizontal
+(satu lembar, maksimal 20 pending terbaru, lazy page builder); geser kiri/kanan
+hanya menjelajahi antrean tanpa menyimpan hasil. Tombol Cocok dan Tidak cocok
+tetap satu-satunya aksi yang mengirim validasi.
+
+- **App bar:** "Validasi" + subjudul progres "1 dari N" yang rata dengan judul,
+  dan garis progres 3 dp full-bleed di tepi bawah header gradient. Keduanya
+  muncul bersama antrean; disembunyikan saat memuat / tanpa perangkat / antrean
+  kosong.
+- **Filter:** segmented track 48 dp ber-radius stadium dengan `surfaceContainerHigh`,
+  tiga segmen sama lebar, thumb `surface` berbayang yang meluncur (250 ms,
+  `Curves.easeOutCubic`) ke segmen aktif. Ikon 16 dp + label sebaris; warna
+  depan `primary` saat aktif, `onSurfaceVariant` saat tidak. FittedBox menjaga
+  label utuh pada teks sistem 1,3x.
+- **Satu lembar kartu:** foto 4:3 menyatu dengan panel "Hasil Pembacaan" dalam
+  satu kontainer radius 20 + hairline, kategori + nama perangkat, nilai besar
+  dengan kotak keyakinan, divider, metrik jarak/waktu baca, lalu catatan info
+  di kaki kartu. Tap foto → detail via Hero `detection-{id}`, tombol zoom di
+  sudut membuka **penampil foto layar penuh** `PhotoViewerScreen`: cubit/geser +
+  ketuk dua kali beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa
+  paket tambahan. Tanpa foto, panel informatif memakai 4:3 sebagai tinggi
+  minimum dan tumbuh bila teks 1,3x (tidak memaksa konten meluap).
+- **Carousel:** `PageView.builder` lazy dengan `viewportFraction: 0.94` dan
+  `padEnds: false`; tepi kartu berikutnya mengintip sebagai isyarat geser dua
+  arah. Petunjuk swipe tidak dirender di layar (ruang dipakai kartu), tetapi
+  tetap dibacakan lewat `Semantics.hint` untuk screen reader. Kartu pendek
+  dipusatkan vertikal, kartu tinggi tetap bisa digulir.
+- **Aksi:** dock bawah ber-surface dengan hairline atas, dua pil 52 dp:
+  **Cocok** (filled `ok.solid`, kiri) dan **Tidak cocok** (outlined `bad.solid`,
+  kanan). Caption tombol dihapus supaya dock tidak mendominasi layar; catatan
+  jujur pindah ke kaki kartu. **Geser kartu kiri/kanan bukan pintasan penilaian**
+  — hanya berpindah antrean; tombol tetap satu-satunya jalan mengirim
+  validasi. Setelah memilih: snackbar **Urungkan** (5 dtk) dan kartu berikutnya
+  masuk dengan fade + slide 250 ms.
+- **Tanpa gambar** (unggah gambar dimatikan): area gambar menjadi panel
+  informatif "Gambar tidak diunggah" + ajakan membuka pengaturan privasi;
+  validasi tetap bisa.
 - **Empty state (3 kasus, jujur):** ① belum ada perangkat → "Belum ada perangkat terhubung" + "Buka Perangkat"; ② antrean habis → "Semua pembacaan sudah diperiksa" + "Buka Riwayat"; ③ filter aktif kosong padahal kategori lain masih menunggu → "Tidak ada antrean di filter ini" + jumlah yang menunggu + "Tampilkan semua" (reset filter ke Gabungan).
 
 ### 5.3 Riwayat
