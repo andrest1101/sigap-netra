@@ -748,18 +748,6 @@ abstract class AppLocalizations {
   /// **'Dibaca'**
   String get validationReadAtLabel;
 
-  /// No description provided for @validationMatchCaption.
-  ///
-  /// In id, this message translates to:
-  /// **'Hasil sesuai'**
-  String get validationMatchCaption;
-
-  /// No description provided for @validationMismatchCaption.
-  ///
-  /// In id, this message translates to:
-  /// **'Hasil tidak sesuai'**
-  String get validationMismatchCaption;
-
   /// No description provided for @validationInfoNote.
   ///
   /// In id, this message translates to:

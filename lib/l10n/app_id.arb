@@ -129,8 +129,6 @@
   "validationConfidenceLabel": "Keyakinan",
   "validationDistanceLabel": "Jarak",
   "validationReadAtLabel": "Dibaca",
-  "validationMatchCaption": "Hasil sesuai",
-  "validationMismatchCaption": "Hasil tidak sesuai",
   "validationInfoNote": "Validasi tersimpan di riwayat untuk analisis lanjut.",
   "validationMarkMatch": "Cocok",
   "validationMarkMismatch": "Tidak cocok",

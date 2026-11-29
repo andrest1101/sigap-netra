@@ -23,11 +23,13 @@ import '../../../settings/presentation/widgets/simulation_badge.dart';
 import '../providers/validation_providers.dart';
 import '../widgets/validation_photo.dart';
 
-/// Antrean validasi — header ringkas, filter kategori, dan kartu review
-/// horizontal. Swipe hanya menavigasi antrean; keputusan validasi hanya
-/// dikirim lewat tombol Cocok/Tidak cocok yang eksplisit.
-/// [DesignTokens.animationMedium]), dan area antrean punya tiga empty state
-/// jujur: belum ada perangkat, antrean habis, atau filter sedang kosong.
+/// Antrean validasi — header ringkas dengan progres di chrome, filter
+/// kategori bergaya segmented modern, dan kartu review horizontal yang
+/// mengintip ke samping. Swipe hanya menavigasi antrean; keputusan validasi
+/// hanya dikirim lewat tombol Cocok/Tidak cocok yang eksplisit.
+///
+/// Area antrean punya tiga empty state jujur: belum ada perangkat, antrean
+/// habis, atau filter sedang kosong.
 enum _ValidationFilter { all, money, text }
 
 class ValidationScreen extends ConsumerStatefulWidget {
@@ -51,14 +53,17 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
         : ref.watch(pendingDetectionsProvider(deviceId));
     final pending = pendingAsync.value ?? const <Detection>[];
     final filtered = _applyFilter(pending);
-    final clamped = filtered.isEmpty ? 0 : _index.clamp(0, filtered.length - 1);
+    final visibleQueue = filtered.take(20).toList(growable: false);
+    final clamped = visibleQueue.isEmpty
+        ? 0
+        : _index.clamp(0, visibleQueue.length - 1);
     // Urutan state: loading/error dulu (data belum pasti), lalu "belum ada
     // perangkat", baru antrean — supaya pesan "semua selesai" tidak pernah
     // muncul sebelum data termuat atau saat perangkat belum terhubung.
     final hasData = pendingAsync.hasValue;
 
     return LargeTitleScaffold(
-      title: l10n.homeTitle,
+      title: l10n.validationTitle,
       headerTitle: Text(
         l10n.validationTitle,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -66,10 +71,19 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
+      // Progres antrean tinggal di chrome header (subjudul "1 dari N" + garis
+      // tipis di tepi bawah), bukan menempel di kartu. Disembunyikan saat
+      // antrean kosong agar tidak ada klaim angka yang menyesatkan.
+      subtitle: visibleQueue.isEmpty
+          ? null
+          : l10n.validationProgressValue(clamped + 1, visibleQueue.length),
+      headerProgress: visibleQueue.isEmpty
+          ? null
+          : (clamped + 1) / visibleQueue.length,
       gradientHeader: true,
       actions: const [SimulationBadge(), SettingsAvatarButton()],
-      // Body memakai `Expanded` (tumpukan kartu mengisi sisa layar), jadi
-      // wajib `fillRemaining` agar constraint vertikal terbatas.
+      // Body memakai `Expanded` (carousel mengisi sisa layar), jadi wajib
+      // `fillRemaining` agar constraint vertikal terbatas.
       fillRemaining: true,
       body: !hasData
           ? pendingAsync.hasError
@@ -99,47 +113,6 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
                     }),
                   ),
                 ),
-                if (filtered.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DesignTokens.spacePage,
-                      DesignTokens.spaceMd,
-                      DesignTokens.spacePage,
-                      0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            key: ValueKey('validation-progress-$clamped'),
-                            l10n.validationProgressValue(
-                              clamped + 1,
-                              filtered.length,
-                            ),
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(height: DesignTokens.spaceXs),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            DesignTokens.radiusBadge,
-                          ),
-                          child: LinearProgressIndicator(
-                            value: (clamped + 1) / filtered.length,
-                            minHeight: 6,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: DesignTokens.animationMedium,
@@ -158,7 +131,7 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
                     child: _buildQueue(
                       l10n: l10n,
                       pending: pending,
-                      filtered: filtered,
+                      filtered: visibleQueue,
                       clamped: clamped,
                     ),
                   ),
@@ -177,17 +150,14 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     required int clamped,
   }) {
     if (filtered.isNotEmpty) {
-      final detection = filtered[clamped];
-      return _ValidationStack(
-        key: ValueKey('review-${_filter.name}-${detection.id}'),
-        detection: detection,
-        canGoPrevious: clamped > 0,
-        canGoNext: clamped < filtered.length - 1,
-        onBrowse: (direction) => setState(() {
-          _index = (clamped + direction).clamp(0, filtered.length - 1);
-        }),
-        onMatch: () => _decide(detection, ValidationStatus.match),
-        onMismatch: () => _decide(detection, ValidationStatus.mismatch),
+      return _ValidationCarousel(
+        key: ValueKey('review-${_filter.name}'),
+        detections: filtered,
+        initialIndex: clamped,
+        onPageChanged: (index) => setState(() => _index = index),
+        onMatch: (detection) => _decide(detection, ValidationStatus.match),
+        onMismatch: (detection) =>
+            _decide(detection, ValidationStatus.mismatch),
       );
     }
     // Antrean benar-benar habis → ajakan melihat Riwayat.
@@ -288,6 +258,9 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
   }
 }
 
+/// Filter kategori bergaya segmented modern: satu track pil dengan thumb
+/// putih yang meluncur ke segmen aktif, ikon + label sebaris. Bukan chip
+/// mengambang dan bukan kotak bergaris, supaya terasa ringan seperti mockup.
 class _FilterSegmented extends StatelessWidget {
   const _FilterSegmented({required this.filter, required this.onChanged});
 
@@ -297,254 +270,278 @@ class _FilterSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Wrap(
-      spacing: DesignTokens.spaceSm,
-      children: [
-        _categoryChip(
-          context,
-          _ValidationFilter.all,
-          l10n.validationFilterAll,
-          Icons.grid_view_rounded,
-          filter,
-          onChanged,
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Stack(
+          fit: StackFit.expand,
+          children: [
+            AnimatedAlign(
+              alignment: switch (filter) {
+                _ValidationFilter.all => Alignment.centerLeft,
+                _ValidationFilter.money => Alignment.center,
+                _ValidationFilter.text => Alignment.centerRight,
+              },
+              duration: DesignTokens.animationMedium,
+              curve: DesignTokens.motionCurve,
+              child: Container(
+                width: constraints.maxWidth / 3,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: DesignTokens.softShadow,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                _segment(
+                  context,
+                  _ValidationFilter.all,
+                  l10n.validationFilterAll,
+                  Icons.grid_view_rounded,
+                ),
+                _segment(
+                  context,
+                  _ValidationFilter.money,
+                  l10n.validationFilterMoney,
+                  Icons.payments_rounded,
+                ),
+                _segment(
+                  context,
+                  _ValidationFilter.text,
+                  l10n.validationFilterText,
+                  Icons.text_snippet_rounded,
+                ),
+              ],
+            ),
+          ],
         ),
-        _categoryChip(
-          context,
-          _ValidationFilter.money,
-          l10n.validationFilterMoney,
-          Icons.payments_rounded,
-          filter,
-          onChanged,
-        ),
-        _categoryChip(
-          context,
-          _ValidationFilter.text,
-          l10n.validationFilterText,
-          Icons.text_snippet_rounded,
-          filter,
-          onChanged,
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _categoryChip(
+  Widget _segment(
     BuildContext context,
     _ValidationFilter value,
     String label,
     IconData icon,
-    _ValidationFilter selected,
-    ValueChanged<_ValidationFilter> onChanged,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    final active = selected == value;
-    return ChoiceChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      selected: active,
-      onSelected: (_) => onChanged(value),
-      showCheckmark: false,
-      labelStyle: TextStyle(
-        color: active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+    final active = filter == value;
+    final foreground = active ? scheme.primary : scheme.onSurfaceVariant;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: active,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => onChanged(value),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.spaceXs,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 16, color: foreground),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    // Label tetap utuh saat teks sistem 1,3x: mengecil
+                    // proporsional, bukan terpotong elipsis.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: foreground,
+                              fontWeight: active
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-      backgroundColor: scheme.surfaceContainerLow,
-      selectedColor: scheme.primaryContainer,
-      side: BorderSide(
-        color: active
-            ? scheme.primary.withValues(alpha: 0.45)
-            : scheme.outlineVariant,
-      ),
-      shape: const StadiumBorder(),
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceXs),
     );
   }
 }
 
-/// Kartu review antrean; swipe horizontal hanya untuk meninjau bacaan.
-class _ValidationStack extends StatefulWidget {
-  const _ValidationStack({
-    required this.detection,
-    required this.canGoPrevious,
-    required this.canGoNext,
-    required this.onBrowse,
+class _ValidationCarousel extends StatefulWidget {
+  const _ValidationCarousel({
+    required this.detections,
+    required this.initialIndex,
+    required this.onPageChanged,
     required this.onMatch,
     required this.onMismatch,
     super.key,
   });
 
-  final Detection detection;
-  final bool canGoPrevious;
-  final bool canGoNext;
-  final ValueChanged<int> onBrowse;
-  final VoidCallback onMatch;
-  final VoidCallback onMismatch;
+  final List<Detection> detections;
+  final int initialIndex;
+  final ValueChanged<int> onPageChanged;
+  final ValueChanged<Detection> onMatch;
+  final ValueChanged<Detection> onMismatch;
 
   @override
-  State<_ValidationStack> createState() => _ValidationStackState();
+  State<_ValidationCarousel> createState() => _ValidationCarouselState();
 }
 
-class _ValidationStackState extends State<_ValidationStack> {
+class _ValidationCarouselState extends State<_ValidationCarousel> {
+  late final PageController _controller = PageController(
+    initialPage: widget.initialIndex,
+    // < 1 supaya tepi kartu berikutnya mengintip dan swipe dua arah terbaca
+    // tanpa baris petunjuk tambahan.
+    viewportFraction: 0.94,
+  );
+  late int _currentIndex = widget.initialIndex;
+
+  @override
+  void didUpdateWidget(covariant _ValidationCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final lastIndex = widget.detections.length - 1;
+    final safeCurrent = _currentIndex.clamp(0, lastIndex);
+    if (safeCurrent != _currentIndex) {
+      _currentIndex = safeCurrent;
+    }
+    if (oldWidget.initialIndex != widget.initialIndex &&
+        _controller.hasClients) {
+      final page = _controller.page?.round() ?? -1;
+      if (page != widget.initialIndex) {
+        _controller.jumpToPage(widget.initialIndex);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = StatusColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final statusColors = StatusColors.of(context);
-    final detection = widget.detection;
-    final canGoPrevious = widget.canGoPrevious;
-    final canGoNext = widget.canGoNext;
-    final onBrowse = widget.onBrowse;
-    final onMatch = widget.onMatch;
-    final onMismatch = widget.onMismatch;
-
-    // Gesture pada kartu menavigasi antrean saja; penilaian tetap memerlukan
-    // tombol keputusan eksplisit di bawah.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
+    final scheme = Theme.of(context).colorScheme;
+    final active = widget.detections[_currentIndex];
+    return Column(
+      children: [
+        Expanded(
+          child: Semantics(
+            // Petunjuk geser untuk screen reader; pengguna visual mendapat
+            // isyarat yang sama dari tepi kartu berikutnya yang mengintip.
+            hint: l10n.validationBrowseHint,
+            child: Padding(
+              // Kartu pertama rata dengan filter (20 dp); sisa lebar viewport
+              // dipakai agar tepi kartu berikutnya terlihat.
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.spaceLg,
+              ),
+              child: PageView.builder(
+                key: const ValueKey('validation-reading-carousel'),
+                controller: _controller,
+                itemCount: widget.detections.length,
+                padEnds: false,
+                onPageChanged: (index) {
+                  setState(() => _currentIndex = index);
+                  widget.onPageChanged(index);
+                },
+                physics: const PageScrollPhysics(),
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DesignTokens.spaceXs,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: DesignTokens.spaceMd,
+                      ),
+                      child: ConstrainedBox(
+                        // Kartu pendek duduk di tengah area antrean; kartu
+                        // tinggi (teks 1,3x) tetap bisa digulir.
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 24).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                        child: Center(
+                          child: _ValidationCard(
+                            key: ValueKey(
+                              'validation-card-${widget.detections[index].id}',
+                            ),
+                            detection: widget.detections[index],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Dock keputusan ringkas: dua pil 52 dp, bukan kartu besar yang
+        // memakan separuh layar. Catatan info pindah ke kaki kartu.
+        Container(
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            border: Border(top: BorderSide(color: scheme.outlineVariant)),
+          ),
           padding: const EdgeInsets.fromLTRB(
             DesignTokens.spacePage,
             DesignTokens.spaceMd,
             DesignTokens.spacePage,
             DesignTokens.spacePage,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: constraints.maxHeight - DesignTokens.spacePage * 2,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    _BrowseableValidationCard(
-                      detection: detection,
-                      canGoPrevious: canGoPrevious,
-                      canGoNext: canGoNext,
-                      onBrowse: onBrowse,
-                    ),
-                  ],
+          child: Row(
+            children: [
+              Expanded(
+                child: _DecisionButton(
+                  tone: colors.ok,
+                  filled: true,
+                  icon: Icons.check_rounded,
+                  label: l10n.validationMarkMatch,
+                  onPressed: () => widget.onMatch(active),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(top: DesignTokens.spaceMd),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.swipe_rounded,
-                        size: 16,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: DesignTokens.spaceXs),
-                      Flexible(
-                        child: Text(
-                          l10n.validationBrowseHint,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
+              ),
+              const SizedBox(width: DesignTokens.spaceMd),
+              Expanded(
+                child: _DecisionButton(
+                  tone: colors.bad,
+                  filled: false,
+                  icon: Icons.close_rounded,
+                  label: l10n.validationMarkMismatch,
+                  onPressed: () => widget.onMismatch(active),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: DesignTokens.spaceSection,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _DecisionButton(
-                                tone: statusColors.ok,
-                                icon: Icons.check_rounded,
-                                title: l10n.validationMarkMatch,
-                                caption: l10n.validationMatchCaption,
-                                onPressed: onMatch,
-                              ),
-                            ),
-                            const SizedBox(width: DesignTokens.spaceMd),
-                            Expanded(
-                              child: _DecisionButton(
-                                tone: statusColors.bad,
-                                icon: Icons.close_rounded,
-                                title: l10n.validationMarkMismatch,
-                                caption: l10n.validationMismatchCaption,
-                                onPressed: onMismatch,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: DesignTokens.spaceMd),
-                      _ValidationInfoNote(l10n: l10n),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }
 
-class _BrowseableValidationCard extends StatefulWidget {
-  const _BrowseableValidationCard({
-    required this.detection,
-    required this.canGoPrevious,
-    required this.canGoNext,
-    required this.onBrowse,
-  });
-
-  final Detection detection;
-  final bool canGoPrevious;
-  final bool canGoNext;
-  final ValueChanged<int> onBrowse;
-
-  @override
-  State<_BrowseableValidationCard> createState() =>
-      _BrowseableValidationCardState();
-}
-
-class _BrowseableValidationCardState extends State<_BrowseableValidationCard> {
-  double? _pointerStartX;
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    key: ValueKey('browse-${widget.detection.id}'),
-    behavior: HitTestBehavior.opaque,
-    onPointerDown: (event) => _pointerStartX = event.position.dx,
-    onPointerUp: (event) {
-      final start = _pointerStartX;
-      if (start == null) return;
-      final distance = event.position.dx - start;
-      if (distance.abs() >= 48) {
-        if (distance < 0 && widget.canGoNext) {
-          widget.onBrowse(1);
-        } else if (distance > 0 && widget.canGoPrevious) {
-          widget.onBrowse(-1);
-        }
-      }
-      _pointerStartX = null;
-    },
-    child: _ValidationCard(detection: widget.detection),
-  );
-}
-
 class _ValidationCard extends ConsumerWidget {
-  const _ValidationCard({required this.detection});
+  const _ValidationCard({required this.detection, super.key});
 
   final Detection detection;
 
@@ -559,137 +556,131 @@ class _ValidationCard extends ConsumerWidget {
 
     return Semantics(
       label: '${detection.displayLabel}, ${l10n.statusPending}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Foto terpisah dari kartu hasil, seperti mockup: kartu foto di atas,
-          // kartu "Hasil Pembacaan" di bawahnya.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLow,
-              borderRadius: radius,
-              border: Border.all(color: colorScheme.outlineVariant),
+      child: Container(
+        // Satu lembar kartu: foto + deskripsi bergeser bersama saat swipe.
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(color: colorScheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ValidationPhoto(
+              deviceId: detection.deviceId,
+              thumbnailId: detection.thumbnailId,
+              detectionId: detection.id,
+              semanticsLabel: detection.displayLabel,
+              onOpenDetail: () => HistoryDetailPath(detection.id).push(context),
             ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: ValidationPhoto(
-                deviceId: detection.deviceId,
-                thumbnailId: detection.thumbnailId,
-                detectionId: detection.id,
-                semanticsLabel: detection.displayLabel,
-                onOpenDetail: () =>
-                    HistoryDetailPath(detection.id).push(context),
-              ),
-            ),
-          ),
-          const SizedBox(height: DesignTokens.spaceMd),
-          Container(
-            padding: const EdgeInsets.all(DesignTokens.spaceLg),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLowest,
-              borderRadius: radius,
-              border: Border.all(color: colorScheme.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: ShapeDecoration(
-                        color: colorScheme.secondaryContainer,
-                        shape: const CircleBorder(),
+            Padding(
+              padding: const EdgeInsets.all(DesignTokens.spaceLg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: ShapeDecoration(
+                          color: colorScheme.secondaryContainer,
+                          shape: const CircleBorder(),
+                        ),
+                        child: Icon(
+                          isMoney
+                              ? Icons.payments_rounded
+                              : Icons.document_scanner_rounded,
+                          size: 16,
+                          color: colorScheme.onSecondaryContainer,
+                        ),
                       ),
-                      child: Icon(
-                        isMoney
-                            ? Icons.payments_rounded
-                            : Icons.document_scanner_rounded,
-                        size: 16,
-                        color: colorScheme.onSecondaryContainer,
+                      const SizedBox(width: DesignTokens.spaceSm),
+                      Expanded(
+                        child: Text(
+                          l10n.validationReadingTitle,
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: DesignTokens.spaceSm),
-                    Expanded(
-                      child: Text(
-                        l10n.validationReadingTitle,
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Text(
+                        detection.deviceName,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    Text(
-                      detection.deviceName,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: DesignTokens.spaceMd),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        detection.displayLabel,
-                        style: textTheme.headlineSmall?.copyWith(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
+                    ],
+                  ),
+                  const SizedBox(height: DesignTokens.spaceMd),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          detection.displayLabel,
+                          style: textTheme.headlineSmall?.copyWith(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(width: DesignTokens.spaceSm),
-                    _ConfidenceBox(
-                      label: l10n.validationConfidenceLabel,
-                      value: detection.confidence == null
-                          ? '–'
-                          : NumberFormatId.percentWithSign(
-                              detection.confidence! * 100,
-                            ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: DesignTokens.spaceMd),
-                Divider(height: 1, color: colorScheme.outlineVariant),
-                const SizedBox(height: DesignTokens.spaceMd),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ReadingMetric(
-                        icon: Icons.straighten_rounded,
-                        label: l10n.validationDistanceLabel,
-                        value: detection.distanceCm == null
+                      const SizedBox(width: DesignTokens.spaceSm),
+                      _ConfidenceBox(
+                        label: l10n.validationConfidenceLabel,
+                        value: detection.confidence == null
                             ? '–'
-                            : '${detection.distanceCm} cm',
+                            : NumberFormatId.percentWithSign(
+                                detection.confidence! * 100,
+                              ),
                       ),
-                    ),
-                    const SizedBox(width: DesignTokens.spaceMd),
-                    Expanded(
-                      child: _ReadingMetric(
-                        icon: Icons.schedule_rounded,
-                        label: l10n.validationReadAtLabel,
-                        value: RelativeTime.format(
-                          detection.createdAt,
-                          now,
-                          l10n: l10n,
+                    ],
+                  ),
+                  const SizedBox(height: DesignTokens.spaceMd),
+                  Divider(height: 1, color: colorScheme.outlineVariant),
+                  const SizedBox(height: DesignTokens.spaceMd),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ReadingMetric(
+                          icon: Icons.straighten_rounded,
+                          label: l10n.validationDistanceLabel,
+                          value: detection.distanceCm == null
+                              ? '–'
+                              : '${detection.distanceCm} cm',
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: DesignTokens.spaceMd),
+                      Expanded(
+                        child: _ReadingMetric(
+                          icon: Icons.schedule_rounded,
+                          label: l10n.validationReadAtLabel,
+                          value: RelativeTime.format(
+                            detection.createdAt,
+                            now,
+                            l10n: l10n,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: DesignTokens.spaceMd),
+                  // Catatan jujur ikut kartu (bukan chrome tetap): validasi
+                  // hanya menyimpan status, tidak mengunggah data baru.
+                  _ValidationInfoNote(l10n: l10n),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -787,72 +778,65 @@ class _ReadingMetric extends StatelessWidget {
   }
 }
 
-/// Tombol keputusan besar ala mockup: lingkaran ikon + judul + caption.
+/// Tombol keputusan ringkas: pil 52 dp, ikon + label sebaris.
+///
+/// Varian `filled` dipakai untuk "Cocok" (`ok.solid`), varian outlined untuk
+/// "Tidak cocok" (`bad.solid`). Tinggi sengaja dijaga 52 dp supaya dock aksi
+/// tidak mendominasi layar seperti kartu besar versi sebelumnya.
 class _DecisionButton extends StatelessWidget {
   const _DecisionButton({
     required this.tone,
     required this.icon,
-    required this.title,
-    required this.caption,
+    required this.label,
+    required this.filled,
     required this.onPressed,
   });
 
   final StatusPalette tone;
   final IconData icon;
-  final String title;
-  final String caption;
+  final String label;
+  final bool filled;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(DesignTokens.radiusCard);
+    final background = filled ? tone.solid : Colors.transparent;
+    final foreground = filled ? Colors.white : tone.solid;
+    final shape = StadiumBorder(
+      side: filled
+          ? BorderSide.none
+          : BorderSide(color: tone.solid, width: 1.5),
+    );
     return Semantics(
       button: true,
-      label: '$title, $caption',
+      label: label,
       excludeSemantics: true,
       child: Material(
-        color: tone.container,
-        borderRadius: radius,
+        color: background,
+        shape: shape,
         child: InkWell(
-          borderRadius: radius,
+          customBorder: const StadiumBorder(),
           onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.spaceSm,
-              vertical: DesignTokens.spaceMd,
-            ),
-            child: Column(
+          child: SizedBox(
+            height: 52,
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: ShapeDecoration(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    shape: const CircleBorder(),
+                Icon(icon, size: 20, color: foreground),
+                const SizedBox(width: DesignTokens.spaceSm),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                  child: Icon(icon, size: 26, color: tone.solid),
-                ),
-                const SizedBox(height: DesignTokens.spaceSm),
-                Text(
-                  title,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: tone.content,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  caption,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: tone.content.withValues(alpha: 0.82),
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -863,7 +847,7 @@ class _DecisionButton extends StatelessWidget {
   }
 }
 
-/// Catatan jujur di bawah tombol: validasi hanya menyimpan status, bukan
+/// Catatan jujur di kaki kartu: validasi hanya menyimpan status, bukan
 /// mengunggah ulang foto atau data baru.
 class _ValidationInfoNote extends StatelessWidget {
   const _ValidationInfoNote({required this.l10n});
@@ -874,30 +858,25 @@ class _ValidationInfoNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(DesignTokens.spaceMd),
-      decoration: BoxDecoration(
-        color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusInput),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.info_outline_rounded,
-            size: 18,
-            color: colorScheme.onSecondaryContainer,
-          ),
-          const SizedBox(width: DesignTokens.spaceSm),
-          Expanded(
-            child: Text(
-              l10n.validationInfoNote,
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSecondaryContainer,
-              ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.info_outline_rounded,
+          size: 14,
+          color: colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: DesignTokens.spaceSm),
+        Expanded(
+          child: Text(
+            l10n.validationInfoNote,
+            style: textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.35,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

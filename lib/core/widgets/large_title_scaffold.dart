@@ -31,6 +31,7 @@ class LargeTitleScaffold extends StatelessWidget {
     this.gradientHeader = false,
     this.headerTitle,
     this.tagline,
+    this.headerProgress,
   });
 
   final String title;
@@ -57,6 +58,12 @@ class LargeTitleScaffold extends StatelessWidget {
 
   /// Teks di bawah judul di dalam area gradient (tagline/subjudul).
   final String? tagline;
+
+  /// Progres 0..1 yang digambar sebagai garis tipis di tepi bawah header
+  /// gradient (bagian dari chrome, bukan dekorasi kartu konten).
+  ///
+  /// Dipakai tab Validasi untuk progres antrean. `null` = garis tidak tampil.
+  final double? headerProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -157,23 +164,36 @@ class LargeTitleScaffold extends StatelessWidget {
                 ),
                 if (caption != null) ...[
                   const SizedBox(height: DesignTokens.spaceSm),
-                  Padding(
-                    padding: const EdgeInsets.only(left: DesignTokens.spaceXxl),
-                    child: Text(
-                      caption,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.96),
-                        height: 1.25,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                  // Subjudul rata kiri dengan judul (bukan indent 32) supaya
+                  // hierarki judul → keterangan terbaca sebagai satu blok.
+                  Text(
+                    caption,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.96),
+                      height: 1.25,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ],
             ),
           ),
         ),
+        if (headerProgress != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: headerProgress!.clamp(0.0, 1.0),
+                minHeight: 3,
+                backgroundColor: Colors.white.withValues(alpha: 0.24),
+                color: Colors.white,
+              ),
+            ),
+          ),
       ],
     );
 
