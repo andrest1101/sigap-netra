@@ -990,6 +990,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String historyRowLabel(String type, String label) {
+    return '$type — $label';
+  }
+
+  @override
   String historyConfidenceValue(String value) {
     return 'Keyakinan $value';
   }

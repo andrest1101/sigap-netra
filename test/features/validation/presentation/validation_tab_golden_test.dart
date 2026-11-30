@@ -15,12 +15,12 @@ import '../../../helpers/golden_clock.dart';
 
 /// Golden tab Validasi (terang-saja).
 ///
-/// Mengunci: satu lembar kartu (foto + deskripsi bergeser bersama) dengan
-/// tepi kartu berikutnya mengintip, filter segmented dengan thumb meluncur,
-/// progres "1 dari 2" di chrome header, dan dock aksi ringkas: "Tidak cocok"
-/// outlined `bad` / "Cocok" filled `ok` (ui_spec §5.2). Warna/palet dari
-/// `StatusColors` theme extension ikut terverifikasi lewat PNG — bukan hanya
-/// "tidak error".
+/// Mengunci: satu lembar kartu (foto + deskripsi bergeser bersama) yang
+/// **dipusatkan horizontal**, panel tanpa foto yang ringkas, filter segmented
+/// dengan thumb meluncur, progres "1 dari 2" di chrome header, dan dock aksi
+/// ringkas: "Tidak cocok" outlined `bad` / "Cocok" filled `ok` (ui_spec §5.2).
+/// Warna/palet dari `StatusColors` theme extension ikut terverifikasi lewat
+/// PNG — bukan hanya "tidak error".
 void main() {
   setUpAll(loadAppFonts);
 

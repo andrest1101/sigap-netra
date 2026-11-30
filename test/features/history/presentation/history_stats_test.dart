@@ -222,10 +222,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Baris: nomor bacaan + jam, plus pil keyakinan & jarak.
+      // Kartu: nomor bacaan + jam, plus keyakinan & jarak sebagai teks.
       expect(find.textContaining('No. 1 · '), findsOneWidget);
-      expect(find.byIcon(Icons.center_focus_strong_rounded), findsWidgets);
-      expect(find.byIcon(Icons.straighten_rounded), findsWidgets);
+      expect(find.textContaining('95% · 30 cm'), findsWidgets);
     });
 
     testWidgets('grup terpotong ditandai "+" dan tanpa rincian jenis', (

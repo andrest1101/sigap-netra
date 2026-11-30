@@ -1882,6 +1882,12 @@ abstract class AppLocalizations {
   /// **'No. {number}'**
   String historyReadNumber(int number);
 
+  /// No description provided for @historyRowLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{type} — {label}'**
+  String historyRowLabel(String type, String label);
+
   /// No description provided for @historyConfidenceValue.
   ///
   /// In id, this message translates to:

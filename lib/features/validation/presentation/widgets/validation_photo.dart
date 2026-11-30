@@ -10,10 +10,17 @@ import '../../../../core/widgets/photo_viewer.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../media/presentation/providers/media_providers.dart';
 
-/// Foto hasil bacaan untuk kartu Validasi (rasio 4:3, ketuk → detail).
+/// Tinggi minimum panel "tanpa foto": ringkas, bukan mengikuti tinggi foto.
 ///
-/// Empat state eksplisit: tanpa-ID (panel "tidak diunggah"), memuat
-/// (skeleton 4:3), gagal (panel + "Coba lagi"), dan gambar (Hero 4:3).
+/// Panel ini hanya berisi ikon + dua baris teks. Memakai 4:3 foto akan
+/// menyisakan ruang kosong besar dan mendorong metrik ke bawah lipatan.
+/// Nilai ini tinggi minimum — teks sistem 1,3x tetap boleh menumbuhkannya.
+const double _noPhotoPanelMinHeight = 148;
+
+/// Foto hasil bacaan untuk kartu Validasi (foto 4:3, ketuk → detail).
+///
+/// Empat state eksplisit: tanpa-ID (panel ringkas "tidak diunggah"), memuat
+/// (skeleton 4:3), gagal (panel ringkas + "Coba lagi"), dan gambar (Hero 4:3).
 /// Gambar tidak pernah menjadi syarat validasi — tombol Cocok/Tidak cocok
 /// selalu tersedia di bawah kartu apa pun state foto.
 class ValidationPhoto extends ConsumerWidget {
@@ -46,17 +53,16 @@ class ValidationPhoto extends ConsumerWidget {
       );
     }
 
-    /// Panel teks (tanpa foto / gagal) memakai 4:3 sebagai tinggi **minimum**
-    /// agar tetap tumbuh saat teks sistem 1,3x — bukan memaksa konten ke dalam
-    /// kotak tetap yang membuat `RenderFlex` meluap.
+    /// Panel teks (tanpa foto / gagal) memakai tinggi **ringkas**, bukan 4:3
+    /// foto. Area kosong setinggi foto membuat kartu tanpa gambar terasa
+    /// melompong dan mendorong metrik ke bawah lipatan. Nilai ini tinggi
+    /// minimum — konten 1,3x tetap menumbuhkannya, jadi tidak ada overflow.
     Widget panelFrame(Widget child) {
-      return LayoutBuilder(
-        builder: (context, constraints) => Container(
-          width: double.infinity,
-          constraints: BoxConstraints(minHeight: constraints.maxWidth * 3 / 4),
-          color: colorScheme.surfaceContainerHigh,
-          child: child,
-        ),
+      return Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: _noPhotoPanelMinHeight),
+        color: colorScheme.surfaceContainerHigh,
+        child: child,
       );
     }
 

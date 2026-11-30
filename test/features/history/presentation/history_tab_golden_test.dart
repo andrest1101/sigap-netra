@@ -13,8 +13,9 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/fake_app_graph.dart';
 import '../../../helpers/golden_clock.dart';
 
-/// Golden tab Riwayat (terang): membuktikan label chip berwarna gelap
-/// terbaca di atas daftar terang — bukan putih yang menyatu dengan latar.
+/// Golden tab Riwayat (terang): mengunci kartu pembacaan per baris —
+/// thumbnail, label "Jenis — nilai", status berwarna, glyph status, dan
+/// chevron — di atas scaffold lavender tanpa label putih yang menyatu.
 void main() {
   setUpAll(loadAppFonts);
 

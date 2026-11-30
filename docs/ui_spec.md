@@ -1,4 +1,4 @@
-# Spesifikasi UI — SIGAP-NETRA App (v4.1: identitas visual "Lensa", tema mockup)
+# Spesifikasi UI — SIGAP-NETRA App (v4.3: identitas visual "Lensa", tema mockup)
 
 Dokumen ini adalah **sumber kebenaran sisi antarmuka (UI)**. Versi lama (tema teal) sudah dihapus; riwayat git tetap menyimpannya bila perlu dirujuk.
 
@@ -14,6 +14,22 @@ data, atau skema. Progres antrean pindah ke chrome header (subjudul + garis
 lembar utuh (foto **4:3**, menggantikan sebutan 16:9 di catatan v4.0) yang
 mengintip di carousel; dock aksi dipangkas menjadi dua pil 52 dp. Swipe tetap
 hanya navigasi. Detail di §5.2 menggantikan deskripsi Validasi versi sebelumnya.
+
+**v4.2 (30 Nov 2026):** penyegaran tab Riwayat agar mengikuti panel Riwayat
+mockup tanpa mengubah fitur, data, atau skema. Segmen **Daftar | Statistik**
+memakai track stadium dengan thumb meluncur (pola filter Validasi), dan daftar
+kini berupa **satu kartu per pembacaan**: thumbnail, label `{jenis} — {nilai}`,
+status berwarna, keyakinan/jarak sebagai teks tenang, nomor + jam, glyph status
+bulat, dan chevron. Filter, grup per hari, geser-hapus, paginasi, ekspor, dan
+detail tetap sama. Detail di §5.3.
+
+**v4.3 (30 Nov 2026):** perbaikan proporsi kartu Validasi. Kartu antrean kini
+**dipusatkan horizontal** (`padEnds: true`) sehingga jarak kiri/kanan sama di
+layar ponsel maupun jendela desktop; tepi kartu tetangga tetap mengintip sebagai
+isyarat geser. Panel "Gambar tidak diunggah" diganti menjadi **panel ringkas
+148 dp** (bukan tinggi foto 4:3) agar kartu tanpa foto tidak melompong dan
+metriknya tidak terdorong ke bawah lipatan. Foto asli tetap 4:3; fitur, data,
+dan skema tidak berubah. Detail di §5.2.
 
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
@@ -182,11 +198,13 @@ tetap satu-satunya aksi yang mengirim validasi.
   di kaki kartu. Tap foto → detail via Hero `detection-{id}`, tombol zoom di
   sudut membuka **penampil foto layar penuh** `PhotoViewerScreen`: cubit/geser +
   ketuk dua kali beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa
-  paket tambahan. Tanpa foto, panel informatif memakai 4:3 sebagai tinggi
-  minimum dan tumbuh bila teks 1,3x (tidak memaksa konten meluap).
+  paket tambahan. Tanpa foto, panel informatif memakai tinggi **ringkas
+  148 dp** (bukan 4:3 foto) dan tetap tumbuh bila teks 1,3x butuh ruang —
+  tidak memaksa konten meluap.
 - **Carousel:** `PageView.builder` lazy dengan `viewportFraction: 0.94` dan
-  `padEnds: false`; tepi kartu berikutnya mengintip sebagai isyarat geser dua
-  arah. Petunjuk swipe tidak dirender di layar (ruang dipakai kartu), tetapi
+  `padEnds: true`; kartu aktif **dipusatkan horizontal** dengan jarak kiri dan
+  kanan sama. Tepi kartu tetangga mengintip sebagai isyarat geser dua arah.
+  Petunjuk swipe tidak dirender di layar (ruang dipakai kartu), tetapi
   tetap dibacakan lewat `Semantics.hint` untuk screen reader. Kartu pendek
   dipusatkan vertikal, kartu tinggi tetap bisa digulir.
 - **Aksi:** dock bawah ber-surface dengan hairline atas, dua pil 52 dp:
@@ -204,9 +222,9 @@ tetap satu-satunya aksi yang mengirim validasi.
 ### 5.3 Riwayat
 
 - **App bar:** "Riwayat", subjudul jujur jumlah yang dimuat ("N pembacaan tersimpan"; "N+ pembacaan dimuat" bila masih ada halaman berikut), menu ⋯ (Reset status validasi…, Ekspor CSV, Bagikan ringkasan). **Ekspor CSV** membuka dialog persetujuan (teks OCR dapat memuat data pribadi) sebelum menulis berkas; isinya maksimal **500 pembacaan terbaru sesuai filter aktif** (kategori + status) sebagai CSV titik-koma + BOM UTF-8 (langsung rapi di Excel Indonesia); berkas dibuat di perangkat pengguna lalu dibuka lewat share sheet, dan bila filter memuat lebih banyak baris pengguna diberi tahu bahwa hasilnya terpotong.
-- **Segmen:** **Daftar | Statistik**.
+- **Segmen:** **Daftar | Statistik** sebagai track stadium 48 dp dengan thumb `surface` berbayang yang meluncur 250 ms (`Curves.easeOutCubic`) ke segmen aktif — pola yang sama dengan filter Validasi §5.2, bukan `SegmentedButton` kotak bergaris. Ikon 16 dp + label sebaris; `FittedBox` menjaga label utuh pada teks sistem 1,3x.
 - **Header panel Statistik:** "Pembacaan per hari", "Jenis pembacaan", dan "Status validasi" memakai `SectionHeader` halaman (16/SemiBold) yang sama dengan tab lain — bukan header privat.
-- **Daftar:** filter chip kategori (Semua · Uang · Menu/Teks) + chip Saring yang membuka sheet filter status (Semua · Belum · Cocok · Tidak cocok; tutup sheet tanpa memilih mempertahankan filter aktif — tidak me-reset diam-diam). **Dikelompokkan per hari** ("Hari ini", "Kemarin", tanggal) dengan nomor urut global. Header hari memuat ringkasan jujur di kanan: `{N} pembacaan · {uang} uang · {teks} teks` untuk grup yang sudah lengkap, dan `{N}+ pembacaan` **tanpa** rincian jenis untuk grup terakhir yang masih terpotong halaman berikut — jangan mengklaim angka yang belum diambil. Baris dua baris: thumbnail 56/radius 14 (`ThumbnailTile`: foto bila ada, **ikon kategori uang/teks** bila tanpa gambar — bukan ikon "gambar rusak" yang menyesatkan, skeleton saat memuat; tanpa unduh di query daftar — lazy per kartu via `media/{id}`) + titik status menempel (pola Aktivitas Beranda), label SemiBold, lalu baris meta `Wrap` rapat `No. N · HH.mm` + `MetricChip` keyakinan (dense) + `MetricChip` jarak (dense) + `StatusChip` dense, plus chevron di kanan. Chip status ikut di dalam `Wrap` (bukan dipaku di kanan) supaya di layar 360 dp isinya turun ke run berikutnya, bukan terpotong. Halaman berikutnya lewat tombol **Muat lagi** (`FilledButton.tonalIcon`); bila semua halaman sudah dimuat, muncul teks "Inilah seluruh riwayat.". **Geser untuk menghapus**: latar `bad.container`, konfirmasi SEBELUM hapus via `ConfirmSheet` (tanpa Undo — Firestore tak bisa undelete dan app dilarang membuat ulang deteksi, skema §1). Ketuk → detail (foto besar Hero bila ada thumbnail — ketuk foto atau tombol zoom di sudutnya untuk membuka penampil layar penuh `PhotoViewerScreen` — panel informatif bila tanpa thumbnail, label, kartu OCR + Salin, MetricChip, "Divalidasi oleh UID · waktu", tombol Cocok `ok.solid` / Tidak cocok `outlined bad.solid` sama seperti Validasi §5.2, Bagikan + Hapus di app bar).
+- **Daftar:** filter chip kategori (Semua · Uang · Menu/Teks) + chip Saring yang membuka sheet filter status (Semua · Belum · Cocok · Tidak cocok; tutup sheet tanpa memilih mempertahankan filter aktif — tidak me-reset diam-diam). **Dikelompokkan per hari** ("Hari ini", "Kemarin", tanggal) dengan nomor urut global. Header hari memuat ringkasan jujur di kanan: `{N} pembacaan · {uang} uang · {teks} teks` untuk grup yang sudah lengkap, dan `{N}+ pembacaan` **tanpa** rincian jenis untuk grup terakhir yang masih terpotong halaman berikut — jangan mengklaim angka yang belum diambil. **Satu kartu per pembacaan** mengikuti panel "Detail Riwayat" mockup: kontainer radius 20, `surfaceContainerLowest` + hairline `outlineVariant`, padding 12, diapit 4 dp agar terbaca sebagai tumpukan kartu. Isi kartu: thumbnail 56/radius 14 (`ThumbnailTile`: foto bila ada, **ikon kategori uang/teks** bila tanpa gambar — bukan ikon "gambar rusak" yang menyesatkan, skeleton saat memuat; tanpa unduh di query daftar — lazy per kartu via `media/{id}`); label satu baris `{jenis} — {nilai}` (mis. "Uang — Rp 100.000") SemiBold; status validasi sebagai **teks berwarna** `ok/bad/warn.content` dan keyakinan + jarak sebagai teks tenang (`95% · 30 cm`, jarak dihilangkan bila tidak dikirim); baris `No. N · HH.mm`; lalu glyph status bulat 32 (`container` + `content`, ikon check/close/schedule — bukan warna saja) dan chevron 18. Status & metrik berada dalam `Wrap` supaya di layar 360 dp turun ke run berikutnya, bukan terpotong. Halaman berikutnya lewat tombol **Muat lagi** (`FilledButton.tonalIcon`); bila semua halaman sudah dimuat, muncul teks "Inilah seluruh riwayat.". **Geser untuk menghapus**: latar `bad.container`, konfirmasi SEBELUM hapus via `ConfirmSheet` (tanpa Undo — Firestore tak bisa undelete dan app dilarang membuat ulang deteksi, skema §1). Ketuk → detail (foto besar Hero bila ada thumbnail — ketuk foto atau tombol zoom di sudutnya untuk membuka penampil layar penuh `PhotoViewerScreen` — panel informatif bila tanpa thumbnail, label, kartu OCR + Salin, MetricChip, "Divalidasi oleh UID · waktu", tombol Cocok `ok.solid` / Tidak cocok `outlined bad.solid` sama seperti Validasi §5.2, Bagikan + Hapus di app bar).
 - **Empty state (3 kasus, jujur — pola Validasi §5.2):** ① belum ada perangkat → "Belum ada perangkat terhubung" + "Buka Perangkat"; ② riwayat benar-benar kosong → "Belum ada pembacaan"; ③ filter aktif kosong → "Tidak ada hasil untuk filter ini" + "Tampilkan semua" (reset kategori + status sekaligus).
 - **Statistik (P1):** pemilih rentang **7 hari terakhir | 4 minggu terakhir** (ChoiceChip). Semua angka dari `count()` agregat — grafik **tidak pernah** mengunduh dokumen (skema §7.3 poin 3): 7 hari = 17 hitungan, 4 minggu = 11 hitungan, dijalankan paralel.
   - **Hero akurasi:** `LensRing` 92 dengan warna `ok.solid`, persen besar di tengah, judul "Akurasi bacaan", keterangan "dari {N} validasi" (hanya validasi manusia); bila belum ada validasi di rentang itu → ring tanpa nilai + "Belum ada validasi pada rentang ini". Akurasi = `cocok / (cocok + tidak cocok)`; **menunggu tidak pernah dihitung benar** (integritas validasi).

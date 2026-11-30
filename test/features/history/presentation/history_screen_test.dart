@@ -186,16 +186,61 @@ void main() {
       expect(find.textContaining('75.000'), findsWidgets);
     });
 
-    testWidgets('baris memakai ikon kategori + chip status', (tester) async {
+    testWidgets('setiap pembacaan tampil sebagai kartu dengan status', (
+      tester,
+    ) async {
       await pumpHistory(tester);
       await pumpFrames(tester);
 
       expect(tester.takeException(), isNull);
-      // Chip status validasi hadir (campuran pending/cocok/tidak).
-      expect(find.text('Menunggu'), findsWidgets);
-      expect(find.text('Cocok'), findsWidgets);
-      // Chevron tap ke detail hadir di tiap baris.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsWidgets);
+      // Satu kartu per pembacaan (bukan baris polos), dengan key stabil.
+      final card = find.byKey(const ValueKey('history-card-det-money-100k'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Menunggu')),
+        findsOneWidget,
+      );
+      // Glyph status bulat (warna + ikon) dan chevron detail hadir.
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byIcon(Icons.schedule_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byIcon(Icons.chevron_right_rounded),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('360x640 @1,3x: kartu riwayat tidak meluap', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpHistory(tester);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      final card = find.byKey(const ValueKey('history-card-det-money-100k'));
+      expect(card, findsOneWidget);
+      await tester.ensureVisible(card);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('ikon hapus geser memakai warna status bad', (tester) async {
@@ -224,8 +269,9 @@ void main() {
             )
             .first,
       );
-      // Latar hapus memakai `color` langsung (bukan decoration).
-      expect(container.color, bad);
+      // Latar hapus memakai `decoration` (ikut radius kartu).
+      final decoration = container.decoration! as BoxDecoration;
+      expect(decoration.color, bad);
     });
 
     testWidgets('hapus baris menghilangkan baris + snackbar berlabel', (
