@@ -427,6 +427,7 @@
   "historyFilterPending": "Belum",
   "historyYesterday": "Kemarin",
   "historyReadNumber": "No. {number}",
+  "historyRowLabel": "{type} — {label}",
   "historyConfidenceValue": "Keyakinan {value}",
   "historyDistanceValue": "{value} cm",
   "historyStatsRange7": "7 hari terakhir",
@@ -515,6 +516,12 @@
   "@historyReadNumber": {
     "placeholders": {
       "number": { "type": "int" }
+    }
+  },
+  "@historyRowLabel": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "label": { "type": "String" }
     }
   },
   "@historyConfidenceValue": {

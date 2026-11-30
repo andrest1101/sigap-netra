@@ -17,7 +17,6 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/skeleton.dart';
-import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/thumbnail_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -33,12 +32,13 @@ import '../../domain/usecases/build_detections_csv.dart';
 import '../providers/history_providers.dart';
 import '../widgets/history_stats_view.dart';
 
-/// Riwayat — identitas visual v3.
+/// Riwayat — identitas visual "Lensa".
 ///
 /// Segmen **Daftar | Statistik**:
 /// - Daftar: chip kategori + sheet filter status, grup per hari dengan
-///   ringkasan jenis bacaan, baris thumbnail 48/radius 14 dengan pil
-///   keyakinan & jarak, geser-hapus + konfirmasi, menu ⋯ (Reset…, Ekspor CSV,
+///   ringkasan jenis bacaan, dan satu **kartu per pembacaan** mengikuti mockup
+///   (thumbnail, label jenis, status berwarna, metrik, nomor/jam, glyph status
+///   + chevron), geser-hapus + konfirmasi, menu ⋯ (Reset…, Ekspor CSV,
 ///   Bagikan).
 /// - Statistik: agregat jendela 7 hari/4 minggu dari `count()` server —
 ///   ring akurasi, grafik batang per hari/minggu, komposisi jenis & status
@@ -113,29 +113,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               DesignTokens.spacePage,
               0,
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<_HistoryTab>(
-                segments: [
-                  ButtonSegment(
-                    value: _HistoryTab.list,
-                    label: Text(l10n.historyListTab),
-                    icon: const Icon(Icons.list_rounded, size: 18),
-                  ),
-                  ButtonSegment(
-                    value: _HistoryTab.stats,
-                    label: Text(l10n.historyStatsTab),
-                    icon: const Icon(Icons.bar_chart_rounded, size: 18),
-                  ),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (selected) =>
-                    setState(() => _tab = selected.single),
-                showSelectedIcon: false,
-                style: const ButtonStyle(
-                  shape: WidgetStatePropertyAll(StadiumBorder()),
-                ),
-              ),
+            child: _HistoryTabSelector(
+              tab: _tab,
+              onChanged: (tab) => setState(() => _tab = tab),
             ),
           ),
           if (deviceId == null)
@@ -401,6 +381,124 @@ String _statusLabel(ValidationStatus status, AppLocalizations l10n) {
   };
 }
 
+/// Segmen **Daftar | Statistik** bergaya track stadium dengan thumb meluncur.
+///
+/// Sama seperti filter Validasi §5.2 — bukan `SegmentedButton` kotak bergaris —
+/// supaya chrome Riwayat memakai bahasa bentuk yang sama dengan tab lain.
+class _HistoryTabSelector extends StatelessWidget {
+  const _HistoryTabSelector({required this.tab, required this.onChanged});
+
+  final _HistoryTab tab;
+  final ValueChanged<_HistoryTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(DesignTokens.spaceXs),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Stack(
+          fit: StackFit.expand,
+          children: [
+            AnimatedAlign(
+              alignment: tab == _HistoryTab.list
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              duration: DesignTokens.animationMedium,
+              curve: DesignTokens.motionCurve,
+              child: Container(
+                width: constraints.maxWidth / 2,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: DesignTokens.softShadow,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                _segment(
+                  context,
+                  _HistoryTab.list,
+                  l10n.historyListTab,
+                  Icons.list_rounded,
+                ),
+                _segment(
+                  context,
+                  _HistoryTab.stats,
+                  l10n.historyStatsTab,
+                  Icons.bar_chart_rounded,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _segment(
+    BuildContext context,
+    _HistoryTab value,
+    String label,
+    IconData icon,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final active = tab == value;
+    final foreground = active ? scheme.primary : scheme.onSurfaceVariant;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: active,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => onChanged(value),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.spaceXs,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 16, color: foreground),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    // Label tetap utuh pada teks sistem 1,3x: mengecil
+                    // proporsional, bukan terpotong elipsis.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: foreground,
+                              fontWeight: active
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Daftar riwayat: chip kategori + tombol filter + grup per hari.
 class _HistoryList extends StatelessWidget {
   const _HistoryList({
@@ -552,7 +650,8 @@ class _DayGroupedList extends ConsumerWidget {
             partial: hasMore && i == groups.length - 1,
           ),
           for (final detection in groups[i].items)
-            _HistoryRow(
+            _HistoryCard(
+              key: ValueKey('history-card-${detection.id}'),
               detection: detection,
               number: ++number,
               onDelete: () => _delete(context, ref, detection),
@@ -752,11 +851,18 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({
+/// Satu kartu pembacaan mengikuti panel "Detail Riwayat" mockup.
+///
+/// Susunan: thumbnail 56 + label "Jenis — nilai" + status berwarna (dengan
+/// keyakinan/jarak sebagai teks tenang) + nomor/jam, lalu glyph status bulat
+/// dan chevron. Geser ke kiri tetap menghapus lewat `ConfirmSheet`; ketuk kartu
+/// membuka detail. Warna tidak berdiri sendiri — selalu ada teks status.
+class _HistoryCard extends StatelessWidget {
+  const _HistoryCard({
     required this.detection,
     required this.number,
     required this.onDelete,
+    super.key,
   });
 
   final Detection detection;
@@ -767,119 +873,148 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final statusColors = StatusColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final palette = StatusColors.of(context);
     final tone = switch (detection.validationStatus) {
       ValidationStatus.pending => AppStatusTone.warn,
       ValidationStatus.match => AppStatusTone.ok,
       ValidationStatus.mismatch => AppStatusTone.bad,
     };
-    // Pil keyakinan: angka pendek (±95%), makna lengkap ada di semantik.
+    final statusPalette = switch (tone) {
+      AppStatusTone.ok => palette.ok,
+      AppStatusTone.bad => palette.bad,
+      _ => palette.warn,
+    };
+    final status = switch (detection.validationStatus) {
+      ValidationStatus.pending => l10n.statusPending,
+      ValidationStatus.match => l10n.statusMatch,
+      ValidationStatus.mismatch => l10n.statusMismatch,
+    };
+    final isMoney = detection.type == DetectionType.money;
+    final title = l10n.historyRowLabel(
+      isMoney ? l10n.historyTypeMoney : l10n.historyTypeText,
+      detection.displayLabel,
+    );
+    // Angka pendek saja; makna lengkap tetap tersedia lewat label semantik
+    // pada teks status. Jarak tidak dikarang bila perangkat tidak mengirim.
     final confidenceValue = detection.confidence;
     final confidence = confidenceValue == null
         ? null
         : NumberFormatId.percentWithSign(confidenceValue * 100);
+    final metrics = [
+      if (confidence != null) confidence,
+      if (detection.distanceCm != null)
+        l10n.historyDistanceValue(detection.distanceCm!),
+    ];
+    final radius = BorderRadius.circular(DesignTokens.radiusCard);
 
-    return Dismissible(
-      key: ValueKey('history-${detection.id}'),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: DesignTokens.spacePage),
-        color: statusColors.bad.container,
-        child: Icon(
-          Icons.delete_outline_rounded,
-          color: statusColors.bad.content,
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spacePage,
+        vertical: DesignTokens.spaceXs,
       ),
-      confirmDismiss: (_) async {
-        onDelete();
-        return false;
-      },
-      child: InkWell(
-        onTap: () => HistoryDetailPath(detection.id).push(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DesignTokens.spacePage,
-            vertical: DesignTokens.spaceSm,
+      child: Dismissible(
+        key: ValueKey('history-${detection.id}'),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: DesignTokens.spacePage),
+          decoration: BoxDecoration(
+            color: palette.bad.container,
+            borderRadius: radius,
           ),
-          child: Row(
-            children: [
-              // Thumbnail 48: foto asli bila ada, ikon kategori bila tanpa
-              // gambar (opt-in mati / belum diunggah). Titik status menempel
-              // — pola yang sama dengan aktivitas Beranda.
-              _RowThumb(detection: detection, tone: tone),
-              const SizedBox(width: DesignTokens.spaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      detection.displayLabel,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    // Baris meta: nomor & jam sebagai teks tenang, lalu pil
-                    // keyakinan, jarak, dan status validasi. Semua ditaruh di
-                    // dalam satu `Wrap` (bukan chip status yang dipaku di
-                    // kanan) supaya di layar 360 dp isinya turun ke run
-                    // berikutnya dengan rapi — tidak ada yang terpotong.
-                    Wrap(
-                      spacing: DesignTokens.spaceSm,
-                      runSpacing: DesignTokens.spaceXs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+          child: Icon(Icons.delete_outline_rounded, color: palette.bad.content),
+        ),
+        confirmDismiss: (_) async {
+          onDelete();
+          return false;
+        },
+        child: Material(
+          // Putih bersih di atas scaffold lavender + hairline, pola yang sama
+          // dengan kartu hasil pembacaan Validasi.
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => HistoryDetailPath(detection.id).push(context),
+            child: Padding(
+              padding: const EdgeInsets.all(DesignTokens.spaceMd),
+              child: Row(
+                children: [
+                  _RowThumb(detection: detection),
+                  const SizedBox(width: DesignTokens.spaceMd),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
+                        Text(
+                          title,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        // Status + metrik dalam satu `Wrap`: di layar 360 dp
+                        // metrik turun ke run berikutnya, bukan terpotong.
+                        Wrap(
+                          spacing: DesignTokens.spaceSm,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Semantics(
+                              label: status,
+                              excludeSemantics: true,
+                              child: Text(
+                                status,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: statusPalette.content,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (metrics.isNotEmpty)
+                              Text(
+                                metrics.join(' · '),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
                         Text(
                           '${l10n.historyReadNumber(number)} · '
                           '${_rowTimeFormat.format(detection.createdAt)}',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        if (confidence != null)
-                          Semantics(
-                            label: l10n.historyConfidenceValue(confidence),
-                            excludeSemantics: true,
-                            child: MetricChip(
-                              icon: Icons.center_focus_strong_rounded,
-                              label: confidence,
-                              isDense: true,
-                            ),
-                          ),
-                        if (detection.distanceCm != null)
-                          MetricChip(
-                            icon: Icons.straighten_rounded,
-                            label: l10n.historyDistanceValue(
-                              detection.distanceCm!,
-                            ),
-                            isDense: true,
-                          ),
-                        StatusChip(
-                          label: switch (detection.validationStatus) {
-                            ValidationStatus.pending => l10n.statusPending,
-                            ValidationStatus.match => l10n.statusMatch,
-                            ValidationStatus.mismatch => l10n.statusMismatch,
-                          },
-                          tone: tone,
-                          isDense: true,
-                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: DesignTokens.spaceSm),
+                  _StatusGlyph(tone: tone),
+                  const SizedBox(width: DesignTokens.spaceXs),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
               ),
-              const SizedBox(width: DesignTokens.spaceXs),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -887,12 +1022,53 @@ class _HistoryRow extends StatelessWidget {
   }
 }
 
-/// Thumbnail 48 baris riwayat: foto bila ada, ikon kategori bila tanpa gambar.
+/// Glyph status bulat di kanan kartu: warna + ikon, bukan warna saja.
+class _StatusGlyph extends StatelessWidget {
+  const _StatusGlyph({required this.tone});
+
+  final AppStatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = StatusColors.of(context);
+    final (container, content, icon) = switch (tone) {
+      AppStatusTone.ok => (
+        palette.ok.container,
+        palette.ok.content,
+        Icons.check_rounded,
+      ),
+      AppStatusTone.bad => (
+        palette.bad.container,
+        palette.bad.content,
+        Icons.close_rounded,
+      ),
+      AppStatusTone.warn => (
+        palette.warn.container,
+        palette.warn.content,
+        Icons.schedule_rounded,
+      ),
+      _ => (
+        palette.neutral.container,
+        palette.neutral.content,
+        Icons.remove_rounded,
+      ),
+    };
+    return ExcludeSemantics(
+      child: Container(
+        width: DesignTokens.statusPillHeight,
+        height: DesignTokens.statusPillHeight,
+        decoration: BoxDecoration(color: container, shape: BoxShape.circle),
+        child: Icon(icon, size: 17, color: content),
+      ),
+    );
+  }
+}
+
+/// Thumbnail 56 kartu riwayat: foto bila ada, ikon kategori bila tanpa gambar.
 class _RowThumb extends ConsumerWidget {
-  const _RowThumb({required this.detection, required this.tone});
+  const _RowThumb({required this.detection});
 
   final Detection detection;
-  final AppStatusTone tone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -907,50 +1083,37 @@ class _RowThumb extends ConsumerWidget {
         '${RelativeTime.format(detection.createdAt, now, l10n: l10n)}';
     final id = detection.thumbnailId;
 
-    Widget thumb;
     if (id == null || id.isEmpty) {
-      thumb = ThumbnailTile.unavailable(
+      return ThumbnailTile.unavailable(
         semanticsLabel: semantics,
         icon: placeholderIcon,
       );
-    } else {
-      final async = ref.watch(
-        thumbnailProvider(
-          ThumbnailQuery(deviceId: detection.deviceId, thumbnailId: id),
-        ),
-      );
-      thumb = async.when(
-        loading: () => const ThumbnailTile.loading(),
-        error: (_, _) => ThumbnailTile.unavailable(
-          semanticsLabel: semantics,
-          icon: placeholderIcon,
-        ),
-        data: (thumbnail) {
-          final bytes = thumbnail?.imageBytes;
-          if (bytes == null || bytes.isEmpty) {
-            return ThumbnailTile.unavailable(
-              semanticsLabel: semantics,
-              icon: placeholderIcon,
-            );
-          }
-          return ThumbnailTile.image(
-            imageBytes: bytes,
-            semanticsLabel: semantics,
-            heroTag: 'detection-${detection.id}',
-          );
-        },
-      );
     }
-
-    return Stack(
-      children: [
-        thumb,
-        Positioned(
-          right: 2,
-          bottom: 2,
-          child: ExcludeSemantics(child: StatusDot(tone: tone, size: 12)),
-        ),
-      ],
+    final async = ref.watch(
+      thumbnailProvider(
+        ThumbnailQuery(deviceId: detection.deviceId, thumbnailId: id),
+      ),
+    );
+    return async.when(
+      loading: () => const ThumbnailTile.loading(),
+      error: (_, _) => ThumbnailTile.unavailable(
+        semanticsLabel: semantics,
+        icon: placeholderIcon,
+      ),
+      data: (thumbnail) {
+        final bytes = thumbnail?.imageBytes;
+        if (bytes == null || bytes.isEmpty) {
+          return ThumbnailTile.unavailable(
+            semanticsLabel: semantics,
+            icon: placeholderIcon,
+          );
+        }
+        return ThumbnailTile.image(
+          imageBytes: bytes,
+          semanticsLabel: semantics,
+          heroTag: 'detection-${detection.id}',
+        );
+      },
     );
   }
 }
