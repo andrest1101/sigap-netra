@@ -12,6 +12,7 @@ import 'package:sigap_netra_app/features/devices/presentation/providers/devices_
 import 'package:sigap_netra_app/features/monitoring/data/datasources/fake_detection_data_source.dart';
 import 'package:sigap_netra_app/features/monitoring/domain/entities/detection.dart';
 import 'package:sigap_netra_app/features/validation/presentation/screens/validation_screen.dart';
+import 'package:sigap_netra_app/features/validation/presentation/widgets/validation_photo.dart';
 import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/fake_app_graph.dart';
@@ -130,6 +131,43 @@ void main() {
       expect(find.text('Cocok'), findsOneWidget);
       expect(find.text('Tidak cocok'), findsOneWidget);
       expect(find.text('Gabungan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('kartu aktif dipusatkan horizontal, bukan rata kiri', (
+      tester,
+    ) async {
+      await pumpValidation(tester);
+      await pumpFrames(tester);
+
+      final screenWidth = tester.getSize(find.byType(MaterialApp)).width;
+      final card = tester.getRect(
+        find.byKey(const ValueKey('validation-card-det-money-100k')),
+      );
+      // Jarak kiri dan kanan harus sama (toleransi 1 dp untuk pembulatan).
+      expect((card.center.dx - screenWidth / 2).abs(), lessThan(1.0));
+      expect((card.left - (screenWidth - card.right)).abs(), lessThan(1.0));
+    });
+
+    testWidgets('kartu tanpa foto memakai panel ringkas, bukan tinggi foto', (
+      tester,
+    ) async {
+      await pumpValidation(tester);
+      await pumpFrames(tester);
+
+      // Kartu kedua sampel demo adalah teks tanpa thumbnail.
+      final card = find.byKey(
+        const ValueKey('validation-card-det-text-sampul'),
+      );
+      expect(card, findsOneWidget);
+      final panel = tester.getSize(
+        find.descendant(of: card, matching: find.byType(ValidationPhoto)),
+      );
+      // Panel "Gambar tidak diunggah" tidak boleh setinggi foto 4:3
+      // (di viewport uji 800 dp, 4:3 akan ±580 dp).
+      expect(panel.height, lessThan(240));
+      expect(find.text('Gambar tidak diunggah'), findsWidgets);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('filter Uang menyembunyikan sampel teks', (tester) async {

@@ -449,8 +449,9 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
             // isyarat yang sama dari tepi kartu berikutnya yang mengintip.
             hint: l10n.validationBrowseHint,
             child: Padding(
-              // Kartu pertama rata dengan filter (20 dp); sisa lebar viewport
-              // dipakai agar tepi kartu berikutnya terlihat.
+              // Kartu aktif **dipusatkan**: sisa viewport dibagi rata di kiri
+              // dan kanan (padEnds: true), jadi di layar lebar pun kartu tidak
+              // menempel ke tepi kiri seperti sebelumnya.
               padding: const EdgeInsets.symmetric(
                 horizontal: DesignTokens.spaceLg,
               ),
@@ -458,7 +459,7 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
                 key: const ValueKey('validation-reading-carousel'),
                 controller: _controller,
                 itemCount: widget.detections.length,
-                padEnds: false,
+                padEnds: true,
                 onPageChanged: (index) {
                   setState(() => _currentIndex = index);
                   widget.onPageChanged(index);
