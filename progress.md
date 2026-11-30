@@ -1,5 +1,38 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-11-30 — Validasi v5.1 (kartu dipusatkan, panel tanpa foto ringkas)
+
+- Kartu antrean Validasi kini **dipusatkan horizontal** (`padEnds: true`):
+  jarak kiri/kanan sama di ponsel maupun jendela desktop, bukan rata kiri.
+  Tepi kartu tetangga tetap mengintip tipis sebagai isyarat geser.
+- Panel "Gambar tidak diunggah" / gagal memakai **tinggi ringkas 148 dp**
+  (bukan 4:3 foto), sehingga kartu tanpa foto tidak melompong dan metrik
+  jarak/waktu tidak terdorong ke bawah lipatan. Foto asli tetap 4:3 dan
+  panel tetap tumbuh saat teks 1,3x.
+- Tes baru: kartu aktif berpusat horizontal + panel tanpa foto < 240 dp.
+  Golden Validasi (`validation_tab_light`, `validation_swipe_light`)
+  diregenerasi.
+- Verifikasi: `dart format .` bersih, `flutter analyze` tanpa isu, seluruh tes
+  lulus, dan `flutter build apk --debug` berhasil.
+
+## 2026-11-30 — Riwayat v4.2 (kartu pembacaan + segmented modern)
+
+- Tab **Riwayat → Daftar** kini menampilkan **satu kartu per pembacaan**
+  mengikuti panel Riwayat mockup: kontainer radius 20 putih + hairline,
+  thumbnail 56, label `{jenis} — {nilai}`, status validasi sebagai teks
+  berwarna, keyakinan/jarak sebagai teks tenang, `No. N · HH.mm`, glyph status
+  bulat 32, dan chevron. Titik status menempel di thumbnail dihapus karena
+  status sudah dibawa teks + glyph.
+- Segmen **Daftar | Statistik** diganti track stadium 48 dp dengan thumb
+  meluncur (pola filter Validasi §5.2), bukan `SegmentedButton` bergaris.
+- Data & fungsi tidak berubah: filter kategori/status, grup per hari, ringkasan
+  harian, geser-hapus + konfirmasi, Muat lagi, ekspor CSV, dan buka detail.
+- ARB: string baru `historyRowLabel`. Tes kartu + glyph status diperbarui,
+  regresi 360x640 @1,3x ditambah; golden Daftar dan Statistik Riwayat
+  diregenerasi.
+- Verifikasi: `dart format .` bersih, `flutter analyze` tanpa isu, seluruh tes
+  lulus, dan `flutter build apk --debug` berhasil.
+
 ## 2026-11-29 — Validasi v5 (UI/UX modern, isi fitur tidak berubah)
 
 - **Progres keluar dari kartu:** subjudul "1 dari N" rata dengan judul di header
