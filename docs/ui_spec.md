@@ -1,4 +1,4 @@
-# Spesifikasi UI — SIGAP-NETRA App (v4.3: identitas visual "Lensa", tema mockup)
+# Spesifikasi UI — SIGAP-NETRA App (v4.4: identitas visual "Lensa", alur masuk aurora)
 
 Dokumen ini adalah **sumber kebenaran sisi antarmuka (UI)**. Versi lama (tema teal) sudah dihapus; riwayat git tetap menyimpannya bila perlu dirujuk.
 
@@ -30,6 +30,16 @@ isyarat geser. Panel "Gambar tidak diunggah" diganti menjadi **panel ringkas
 148 dp** (bukan tinggi foto 4:3) agar kartu tanpa foto tidak melompong dan
 metriknya tidak terdorong ke bawah lipatan. Foto asli tetap 4:3; fitur, data,
 dan skema tidak berubah. Detail di §5.2.
+
+**v4.4 (1 Des 2026):** alur masuk disegarkan mengikuti mockup owner tanpa
+mengubah fungsi, data, atau skema. Login mendapat latar **aurora lavender**
+(`SoftAuroraBackdrop`), foto device yang dilebur ke tema (`AuthDeviceHero`),
+kartu tiga janji produk, field pil putih, CTA gradien (`GradientPillButton`),
+baris **Ingat saya** (prefill email) + **Lupa kata sandi?**, bonus halaman
+**`/lupa-sandi`** yang berfungsi penuh lewat Firebase Auth
+`sendPasswordResetEmail`, dan **onboarding 3 halaman** (`/onboarding`) yang
+tampil sekali per instalasi sebelum login. Tab utama tetap "Lensa" datar;
+gradien/glow hanya dipakai di alur masuk. Detail di §5.7 dan §5.8.
 
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
@@ -139,6 +149,8 @@ Data simulasi **tidak boleh** bisa tertukar dengan perangkat nyata. Sumber keben
 **Pengaturan bukan tab:** dibuka lewat **avatar** di kanan app bar semua tab (`/settings`). Fitur baru (statistik, kontrol jarak jauh, ekspor, share) selalu bersarang di dalam tab ini — **tidak boleh menambah tab kelima.** Badge angka kecil (warna `warn`) hanya pada tab Validasi (batas "99+").
 
 > Jika tim lebih suka tab "Pengaturan" seperti aplikasi lama, cukup tukar tab **Perangkat** ↔ **Pengaturan** di `app_router.dart`; isi layar tidak berubah.
+
+**Alur masuk (di luar tab):** Splash → (belum pernah onboarding) **Onboarding 3 halaman** → Login → shell 4 tab. Pengguna yang sudah onboarding langsung ke Login; pengguna dengan sesi aktif langsung ke Beranda dan **tidak pernah** melihat onboarding/login. Status onboarding disimpan lokal (`onboarding_completed` di `shared_preferences`), sekali per instalasi. Login punya layar anak **`/lupa-sandi`** yang tetap dapat diakses tanpa sesi.
 
 ## 4. Tabel Kesetaraan Fungsi (lama → baru)
 
@@ -270,19 +282,35 @@ Header langkah kustom 3 langkah (bukan `Stepper` Material): penanda 1-2-3 dengan
 - **Akun & Tentang:** akun (email, keluar) ada di hero; **Tentang** hanya versi aplikasi.
 - **Batas bawah aman:** isi Pengaturan dibungkus `SafeArea` bawah + padding gulir 24 dp. Pada Android edge-to-edge, baris **Tentang / versi** tidak boleh tertutup navigation bar dan harus masih punya ruang gulir setelah kartu terakhir.
 
-### 5.7 Splash & Login
+### 5.7 Splash, Login & Lupa Kata Sandi
 
-Splash: logo lensa dengan animasi cincin "memfokus". Login: Email/Password dan Google, bahasa ramah, error jelas. Saat aplikasi memakai simulasi, blok **Mode simulasi aktif** tampil di bawah hero — sebelum pengguna memasukkan kredensial — dengan alasan dan catatan bahwa akun apa pun hanya tersimpan di perangkat.
+Splash: logo lensa dengan animasi cincin "memfokus".
 
-**Layar masuk responsif:** hero ringkas dipakai saat tinggi < 900 dp atau text scale > 1,15× (cincin 64, jarak dan padding kartu poin dipadatkan). Hero, form, CTA, tautan daftar, dan catatan privasi berada dalam satu `SingleChildScrollView` dengan padding bawah 32 dp di dalam `SafeArea`; footer memakai `Wrap` agar "Belum punya akun? / Daftar" tetap utuh di 360 dp @1,3×. Tautan daftar tidak boleh menempel atau tertutup navigation bar.
+**Login v4.4 (aurora):** komposisi mengikuti mockup owner — latar lavender bergelombang (`SoftAuroraBackdrop`), lockup `LogoMark` + **SIGAP-NETRA**, foto device yang dilebur ke latar (`AuthDeviceHero`, tepi di-mask gradient agar tidak terlihat sebagai kotak tempel), kartu tiga janji produk ("Bacaan uang & teks", "Validasi oleh pendamping", "Tanpa video, audio, GPS"), field pil putih (`AuthTextField`), baris **Ingat saya** + **Lupa kata sandi?**, CTA gradien indigo 52 dp (`GradientPillButton`), divider "atau", tombol **Masuk dengan Google** outlined putih, **Lanjutkan sebagai tamu**, dan footer "Belum punya akun? Daftar" + catatan privasi. Error tampil sebagai `AuthMessageCard` (ikon dalam lingkaran), bukan kotak polos. Blok **Mode simulasi aktif** tetap muncul sebelum form saat build memakai simulasi.
+
+**"Ingat saya" bermakna prefill email** — bukan pengatur sesi. Firebase di Android selalu mempertahankan sesi (`setPersistence` hanya untuk web); checkbox ini menyimpan email setelah login berhasil dan mengisinya otomatis pada login berikutnya. Email salah tidak pernah diingat.
+
+**Lupa kata sandi (`/lupa-sandi`):** layar anak top-level yang dapat diakses tanpa sesi, menerima `extra` email dari login agar terisi otomatis. Isi: tombol kembali bulat, ilustrasi amplop + badge kunci (komposisi Flutter, bukan aset), judul, subjudul, field email, CTA **Kirim tautan reset**, kartu info, dan tautan **Kembali ke login**. Fungsional penuh lewat `FirebaseAuth.sendPasswordResetEmail` (Spark-safe, tanpa Cloud Functions). Setelah berhasil, form diganti panel sukses berisi email tujuan + **Kirim ulang tautan**. Error dipetakan jujur: `invalid-email`, `user-not-found` ("Email ini belum terdaftar"), `too-many-requests`, dan jaringan.
+
+**Layar masuk responsif:** hero ringkas dipakai saat tinggi < 900 dp atau text scale > 1,15× (foto lebih pendek, jarak dan padding kartu poin dipadatkan). Hero, form, CTA, tautan daftar, dan catatan privasi berada dalam satu `SingleChildScrollView` dengan padding bawah 32 dp di dalam `SafeArea`; footer memakai `Wrap` agar "Belum punya akun? / Daftar" tetap utuh di 360 dp @1,3×. Tautan daftar tidak boleh menempel atau tertutup navigation bar.
 
 **Cangkang native:** splash OS berlatar `#F6F6FB` + cakram logo (senada splash dalam-app, transisi tanpa kedip); ikon launcher adaptive (Android) & penuh (iOS/legacy) dari mark; label perangkat **SIGAP-NETRA**; status bar ikon gelap + latar transparan dipasang di akar `lib/app.dart`. Aset di `assets/branding/` (dihasilkan `tool/generate_branding_icons.ps1`), konfigurasi tool di `pubspec.yaml`.
 
+### 5.8 Onboarding (`/onboarding`, 3 halaman)
+
+Tampil **sekali per instalasi**, hanya untuk pengguna yang belum onboarding dan belum masuk. Komposisi: lockup merek kecil di kiri atas, **Lewati** di kanan atas (halaman 1–2), ilustrasi full-width radius 28, judul 24/700, subjudul 14, indikator titik (titik aktif memanjang), nomor `1/3`, dan tombol panah bulat 56 dp. Halaman terakhir memakai CTA penuh **Mulai sekarang**, dan "Lewati" disembunyikan (opacity 0 + `IgnorePointer`) agar dua ajakan tidak bersaing.
+
+- Halaman 1 — **Kontrol Perangkat, Kapan Saja, di Mana Saja** (`onboarding_control.jpg`).
+- Halaman 2 — **Pantau Status secara Real-Time** (`onboarding_status.jpg`).
+- Halaman 3 — **Validasi & Kelola Lebih Lengkap** (`onboarding_validation.jpg`).
+
+Halaman dapat digeser; tombol Android kembali di halaman 2/3 mundur satu halaman (`PopScope`), bukan keluar aplikasi. "Lewati" dan "Mulai sekarang" sama-sama menulis `onboarding_completed=true`; router (bukan layar) yang mengalihkan ke Login. Titik indikator dibacakan screen reader sebagai "Halaman N dari 3"; ilustrasi `ExcludeSemantics`; animasi menghormati `MotionPolicy`. Ilustrasi dioptimalkan ke 1280 px JPEG (total < 1 MB, bukan ±6,6 MB aset mentah); aset mockup di `assets/ui_refactor/` tidak pernah dibundel.
+
 ## 6. Inventaris Widget Bersama (`lib/core/widgets/`)
 
-`BackAppBar` · `LargeTitleScaffold` · `LensRing` · `BatteryRing` · `StatusDot` · `StatusChip` · `MetricChip` · `BentoTile` · `BentoNumber` · `SectionHeader` · `SectionCard` (termasuk `elevated` untuk kartu ringkasan) · `ActionTile` · `FilterChipRow` · `ThumbnailTile` · `PhotoViewerScreen` + `PhotoZoomButton` · `ConfirmSheet` · `ConsentSheet` · `EmptyView` · `LoadingView` · `ErrorView` · `Skeleton`/`SkeletonList` · `OfflineBanner` · `LogoMark` · `FadeThroughBranchContainer` · `ApertureBackdrop` · `StatusAura` · `AnimatedNumber` · `StaggeredIn` · `TrendSparkline`.
+`BackAppBar` · `LargeTitleScaffold` · `LensRing` · `BatteryRing` · `StatusDot` · `StatusChip` · `MetricChip` · `BentoTile` · `BentoNumber` · `SectionHeader` · `SectionCard` (termasuk `elevated` untuk kartu ringkasan) · `ActionTile` · `FilterChipRow` · `ThumbnailTile` · `PhotoViewerScreen` + `PhotoZoomButton` · `ConfirmSheet` · `ConsentSheet` · `EmptyView` · `LoadingView` · `ErrorView` · `Skeleton`/`SkeletonList` · `OfflineBanner` · `LogoMark` · `FadeThroughBranchContainer` · `ApertureBackdrop` · `StatusAura` · `AnimatedNumber` · `StaggeredIn` · `TrendSparkline` · `SoftAuroraBackdrop` · `GradientPillButton`.
 
-`DeviceHeroCard` khusus Beranda (`features/home/presentation/home_screen.dart`). Grup harian, tumpukan kartu geser, dan snackbar Urungkan bukan widget bersama; implementasinya privat di layar Riwayat, Validasi, dan detail Riwayat.
+`DeviceHeroCard` khusus Beranda (`features/home/presentation/home_screen.dart`). Grup harian, tumpukan kartu geser, dan snackbar Urungkan bukan widget bersama; implementasinya privat di layar Riwayat, Validasi, dan detail Riwayat. Alur masuk punya widget privat fitur: `LoginHero`, `AuthDeviceHero`, `AuthTextField`, `AuthMessageCard` (`features/auth/presentation/widgets/`), dan `OnboardingScreen` (`features/onboarding/presentation/screens/`).
 
 Semua widget menerima data lewat parameter; tidak ada akses Firebase di dalamnya.
 
@@ -294,7 +322,7 @@ Loading (skeleton) · kosong · error + coba lagi · data dari cache ("data mung
 
 ## 8. Aksesibilitas
 
-`Semantics` label untuk Lens Ring ("Kecocokan 96 persen"), tombol ikon, status chip; urutan fokus logis; target ≥ 48 dp; tidak mengandalkan warna saja; teks ≥ 14 sp; dukung TalkBack/VoiceOver; aksi geser selalu punya tombol setara.
+`Semantics` label untuk Lens Ring ("Kecocokan 96 persen"), tombol ikon, status chip, dan indikator onboarding ("Halaman N dari 3"); urutan fokus logis; target ≥ 48 dp; tidak mengandalkan warna saja; teks ≥ 14 sp; dukung TalkBack/VoiceOver; aksi geser selalu punya tombol setara. Ilustrasi onboarding dan foto device auth murni dekoratif (`ExcludeSemantics`).
 
 ## 9. Checklist Anti-Salinan (agent WAJIB menghindari tampilan lama)
 
