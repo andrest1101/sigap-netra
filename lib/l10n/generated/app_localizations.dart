@@ -304,11 +304,41 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get loginEmailLabel;
 
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan email Anda'**
+  String get loginEmailHint;
+
   /// No description provided for @loginPasswordLabel.
   ///
   /// In id, this message translates to:
   /// **'Kata sandi'**
   String get loginPasswordLabel;
+
+  /// No description provided for @loginPasswordHintLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kata sandi'**
+  String get loginPasswordHintLogin;
+
+  /// No description provided for @loginRememberMe.
+  ///
+  /// In id, this message translates to:
+  /// **'Ingat saya'**
+  String get loginRememberMe;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa kata sandi?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginEmailNotRegistered.
+  ///
+  /// In id, this message translates to:
+  /// **'Email ini belum terdaftar.'**
+  String get loginEmailNotRegistered;
 
   /// No description provided for @loginSignInWithEmail.
   ///
@@ -495,6 +525,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sembunyikan kata sandi'**
   String get loginHidePassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa Kata Sandi?'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan email Anda, dan kami akan mengirimkan tautan untuk mereset kata sandi.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @forgotPasswordSend.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim tautan reset'**
+  String get forgotPasswordSend;
+
+  /// No description provided for @forgotPasswordBack.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke login'**
+  String get forgotPasswordBack;
+
+  /// No description provided for @forgotPasswordInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Pastikan email yang Anda masukkan sudah terdaftar di SIGAP-NETRA.'**
+  String get forgotPasswordInfo;
+
+  /// No description provided for @forgotPasswordSentTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan reset dikirim'**
+  String get forgotPasswordSentTitle;
+
+  /// No description provided for @forgotPasswordSentBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami mengirim tautan reset ke {email}. Periksa kotak masuk atau folder spam Anda.'**
+  String forgotPasswordSentBody(Object email);
+
+  /// No description provided for @forgotPasswordResend.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang tautan'**
+  String get forgotPasswordResend;
+
+  /// No description provided for @forgotPasswordResendDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan reset dikirim ulang.'**
+  String get forgotPasswordResendDone;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai sekarang'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingPageIndicator.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman {current} dari {total}'**
+  String onboardingPageIndicator(Object current, Object total);
+
+  /// No description provided for @onboardingSlide1Title.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontrol Perangkat, Kapan Saja, di Mana Saja'**
+  String get onboardingSlide1Title;
+
+  /// No description provided for @onboardingSlide1Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau dan kendalikan kacamata SIGAP-NETRA melalui aplikasi dengan mudah.'**
+  String get onboardingSlide1Body;
+
+  /// No description provided for @onboardingSlide2Title.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau Status secara Real-Time'**
+  String get onboardingSlide2Title;
+
+  /// No description provided for @onboardingSlide2Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat status perangkat, level baterai, dan aktivitas terbaru secara langsung.'**
+  String get onboardingSlide2Body;
+
+  /// No description provided for @onboardingSlide3Title.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi & Kelola Lebih Lengkap'**
+  String get onboardingSlide3Title;
+
+  /// No description provided for @onboardingSlide3Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek hasil pembacaan, kelola pengaturan, dan lihat riwayat aktivitas perangkat.'**
+  String get onboardingSlide3Body;
 
   /// No description provided for @homeTitle.
   ///

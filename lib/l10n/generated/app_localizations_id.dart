@@ -118,7 +118,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get loginEmailLabel => 'Email';
 
   @override
+  String get loginEmailHint => 'Masukkan email Anda';
+
+  @override
   String get loginPasswordLabel => 'Kata sandi';
+
+  @override
+  String get loginPasswordHintLogin => 'Masukkan kata sandi';
+
+  @override
+  String get loginRememberMe => 'Ingat saya';
+
+  @override
+  String get loginForgotPassword => 'Lupa kata sandi?';
+
+  @override
+  String get loginEmailNotRegistered => 'Email ini belum terdaftar.';
 
   @override
   String get loginSignInWithEmail => 'Masuk dengan email';
@@ -216,6 +231,73 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loginHidePassword => 'Sembunyikan kata sandi';
+
+  @override
+  String get forgotPasswordTitle => 'Lupa Kata Sandi?';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Masukkan email Anda, dan kami akan mengirimkan tautan untuk mereset kata sandi.';
+
+  @override
+  String get forgotPasswordSend => 'Kirim tautan reset';
+
+  @override
+  String get forgotPasswordBack => 'Kembali ke login';
+
+  @override
+  String get forgotPasswordInfo =>
+      'Pastikan email yang Anda masukkan sudah terdaftar di SIGAP-NETRA.';
+
+  @override
+  String get forgotPasswordSentTitle => 'Tautan reset dikirim';
+
+  @override
+  String forgotPasswordSentBody(Object email) {
+    return 'Kami mengirim tautan reset ke $email. Periksa kotak masuk atau folder spam Anda.';
+  }
+
+  @override
+  String get forgotPasswordResend => 'Kirim ulang tautan';
+
+  @override
+  String get forgotPasswordResendDone => 'Tautan reset dikirim ulang.';
+
+  @override
+  String get onboardingSkip => 'Lewati';
+
+  @override
+  String get onboardingNext => 'Berikutnya';
+
+  @override
+  String get onboardingStart => 'Mulai sekarang';
+
+  @override
+  String onboardingPageIndicator(Object current, Object total) {
+    return 'Halaman $current dari $total';
+  }
+
+  @override
+  String get onboardingSlide1Title =>
+      'Kontrol Perangkat, Kapan Saja, di Mana Saja';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Pantau dan kendalikan kacamata SIGAP-NETRA melalui aplikasi dengan mudah.';
+
+  @override
+  String get onboardingSlide2Title => 'Pantau Status secara Real-Time';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Lihat status perangkat, level baterai, dan aktivitas terbaru secara langsung.';
+
+  @override
+  String get onboardingSlide3Title => 'Validasi & Kelola Lebih Lengkap';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Cek hasil pembacaan, kelola pengaturan, dan lihat riwayat aktivitas perangkat.';
 
   @override
   String get homeTitle => 'Beranda';

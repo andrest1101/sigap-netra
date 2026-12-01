@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/failure_message.dart';
+import '../../../../core/widgets/gradient_pill_button.dart';
+import '../../../../core/widgets/soft_aurora_backdrop.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../onboarding/presentation/providers/onboarding_providers.dart';
 import '../../../settings/presentation/widgets/simulation_badge.dart';
 import '../providers/auth_providers.dart';
+import 'forgot_password_screen.dart';
+import '../widgets/auth_message_card.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/login_hero.dart';
 import '../widgets/sign_up_sheet.dart';
 
-/// Layar masuk — identitas visual v3.
+/// Layar masuk — identitas visual v5 "aurora".
 ///
-/// Alur profesional: hero brand + 3 poin nilai, form email + kata sandi
-/// (validasi format langsung), tombol Masuk penuh, divider "atau", tombol
-/// Google outlined, lanjutkan sebagai tamu, dan link daftar yang membuka
-/// [SignUpSheet]. Widget ini tidak pernah menyentuh Firebase secara
-/// langsung; semua melalui use case.
+/// Komposisi mengikuti mockup owner: latar lavender bergelombang, lockup
+/// merek, foto device yang menyatu dengan tema, kartu tiga janji produk,
+/// field pil, CTA gradien, divider "atau", Google, tamu, dan tautan lupa
+/// sandi/daftar. Widget ini tidak pernah menyentuh Firebase langsung; semua
+/// melalui use case.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -35,6 +42,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   _BusyMode _busy = _BusyMode.none;
   String? _emailError;
   String? _errorMessage;
+  bool _rememberMe = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // "Ingat saya" bermakna prefill email — bukan pengatur sesi. Firebase di
+    // Android selalu mempertahankan sesi; checkbox ini hanya menghemat ketik.
+    final remembered = ref.read(rememberedLoginEmailProvider);
+    if (remembered != null) {
+      _emailController.text = remembered;
+    }
+  }
 
   @override
   void dispose() {
@@ -91,12 +110,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_isBusy || !_validateLogin(l10n)) return;
     setState(() => _busy = _BusyMode.email);
     try {
+      final email = _emailController.text.trim();
       await ref
           .read(signInWithEmailProvider)
-          .call(
-            email: _emailController.text,
-            password: _passwordController.text,
-          );
+          .call(email: email, password: _passwordController.text);
+      // Simpan hanya setelah kredensial benar, supaya email salah tidak
+      // diingat sebagai preferensi.
+      await ref
+          .read(rememberedLoginEmailProvider.notifier)
+          .remember(_rememberMe ? email : null);
     } on Object catch (error) {
       _fail(l10n, error, l10n.stateErrorUnknown);
     } finally {
@@ -130,6 +152,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _openForgotPassword() {
+    final email = _emailController.text.trim();
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(
+        AppRoutes.forgotPassword,
+        extra: email.isEmpty ? null : email,
+      );
+      return;
+    }
+    // Fallback untuk widget test/preview yang merender layar tanpa router.
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ForgotPasswordScreen(initialEmail: email.isEmpty ? null : email),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -137,196 +178,242 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: SafeArea(
-        bottom: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // Tinggi pendek atau teks besar memakai hero ringkas. Ambang 900
-            // dp sengaja lebih tinggi dari ponsel 390x844: form lengkap
-            // (hero + 3 cara masuk + tautan daftar) harus muat tanpa
-            // menempel di navigation bar.
-            final textScale = MediaQuery.textScalerOf(context).scale(1);
-            final compact = constraints.maxHeight < 900 || textScale > 1.15;
-            final pagePadding = compact
-                ? DesignTokens.spaceLg
-                : DesignTokens.spaceXl;
+      backgroundColor: BrandColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const SoftAuroraBackdrop(),
+          SafeArea(
+            bottom: true,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Tinggi pendek atau teks besar memakai hero ringkas. Form
+                // lengkap (hero + 3 cara masuk + tautan daftar) harus muat
+                // tanpa menempel di navigation bar.
+                final textScale = MediaQuery.textScalerOf(context).scale(1);
+                final compact = constraints.maxHeight < 900 || textScale > 1.15;
+                final pagePadding = compact
+                    ? DesignTokens.spaceLg
+                    : DesignTokens.spaceXl;
 
-            return Center(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                // Padding bawah 32 dp memberi ruang gulir nyata setelah
-                // catatan privasi, sehingga tautan "Daftar" tidak pernah
-                // berhenti tepat di tepi navigation bar.
-                padding: EdgeInsets.fromLTRB(
-                  pagePadding,
-                  compact ? DesignTokens.spaceMd : DesignTokens.spaceXl,
-                  pagePadding,
-                  DesignTokens.spaceXxl,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: DesignTokens.maxContentWidth,
-                  ),
-                  child: AutofillGroup(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        LoginHero(compact: compact),
-                        const SimulationNotice(
-                          margin: EdgeInsets.only(top: DesignTokens.spaceLg),
-                          showLoginHint: true,
-                        ),
-                        const SizedBox(height: DesignTokens.spaceLg),
-                        AuthTextField(
-                          controller: _emailController,
-                          label: l10n.loginEmailLabel,
-                          errorText: _emailError,
-                          prefixIcon: Icons.mail_outline_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          enabled: !_isBusy,
-                          onSubmitted: (_) => _submitEmail(),
-                        ),
-                        const SizedBox(height: DesignTokens.spaceMd),
-                        AuthTextField(
-                          controller: _passwordController,
-                          label: l10n.loginPasswordLabel,
-                          hint: l10n.loginPasswordHint,
-                          prefixIcon: Icons.lock_outline_rounded,
-                          obscureText: true,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.password],
-                          enabled: !_isBusy,
-                          onSubmitted: (_) => _submitEmail(),
-                        ),
-                        const SizedBox(height: DesignTokens.spaceLg),
-                        FilledButton(
-                          onPressed: _isBusy ? null : _submitEmail,
-                          child: _busy == _BusyMode.email
-                              ? const SizedBox.square(
-                                  dimension: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(l10n.loginSignInWithEmail),
-                        ),
-                        const SizedBox(height: DesignTokens.spaceMd),
-                        const OrDivider(),
-                        const SizedBox(height: DesignTokens.spaceMd),
-                        OutlinedButton.icon(
-                          onPressed: _isBusy ? null : _submitGoogle,
-                          icon: _busy == _BusyMode.google
-                              ? const SizedBox.square(
-                                  dimension: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Image.asset(
-                                  kGoogleLogoAsset,
-                                  width: 20,
-                                  height: 20,
-                                  // Aset sudah kecil (96 px); tanpa batas dekode.
-                                  semanticLabel: l10n.loginSignInWithGoogle,
-                                ),
-                          label: Text(
-                            l10n.loginSignInWithGoogle,
-                            style: textTheme.labelLarge,
-                          ),
-                        ),
-                        const SizedBox(height: DesignTokens.spaceSm),
-                        TextButton.icon(
-                          onPressed: _isBusy ? null : _submitGuest,
-                          icon: _busy == _BusyMode.guest
-                              ? const SizedBox.square(
-                                  dimension: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.person_outline_rounded,
-                                  size: 18,
-                                ),
-                          label: Text(l10n.loginContinueAsGuest),
-                        ),
-                        if (_errorMessage != null) ...[
-                          const SizedBox(height: DesignTokens.spaceMd),
-                          Semantics(
-                            liveRegion: true,
-                            child: Container(
-                              padding: const EdgeInsets.all(
-                                DesignTokens.spaceMd,
+                return Center(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      pagePadding,
+                      compact ? DesignTokens.spaceMd : DesignTokens.spaceLg,
+                      pagePadding,
+                      DesignTokens.spaceXxl,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: DesignTokens.maxContentWidth,
+                      ),
+                      child: AutofillGroup(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            LoginHero(compact: compact),
+                            const SimulationNotice(
+                              margin: EdgeInsets.only(
+                                top: DesignTokens.spaceLg,
                               ),
-                              decoration: BoxDecoration(
-                                color: colorScheme.errorContainer,
-                                borderRadius: BorderRadius.circular(
-                                  DesignTokens.radiusButton,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.error_outline,
-                                    size: 20,
-                                    color: colorScheme.onErrorContainer,
-                                  ),
-                                  const SizedBox(width: DesignTokens.spaceSm),
-                                  Expanded(
-                                    child: Text(
-                                      _errorMessage!,
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: colorScheme.onErrorContainer,
+                              showLoginHint: true,
+                            ),
+                            const SizedBox(height: DesignTokens.spaceLg),
+                            AuthTextField(
+                              controller: _emailController,
+                              label: l10n.loginEmailLabel,
+                              hint: l10n.loginEmailHint,
+                              errorText: _emailError,
+                              prefixIcon: Icons.mail_outline_rounded,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.email],
+                              enabled: !_isBusy,
+                              onSubmitted: (_) => _submitEmail(),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceMd),
+                            AuthTextField(
+                              controller: _passwordController,
+                              label: l10n.loginPasswordLabel,
+                              hint: l10n.loginPasswordHintLogin,
+                              prefixIcon: Icons.lock_outline_rounded,
+                              obscureText: true,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              enabled: !_isBusy,
+                              onSubmitted: (_) => _submitEmail(),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceSm),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(
+                                      DesignTokens.radiusButton,
+                                    ),
+                                    onTap: _isBusy
+                                        ? null
+                                        : () => setState(
+                                            () => _rememberMe = !_rememberMe,
+                                          ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: DesignTokens.spaceXs,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: Checkbox(
+                                              value: _rememberMe,
+                                              onChanged: _isBusy
+                                                  ? null
+                                                  : (value) => setState(
+                                                      () => _rememberMe =
+                                                          value ?? false,
+                                                    ),
+                                              side: BorderSide(
+                                                color:
+                                                    colorScheme.outlineVariant,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: DesignTokens.spaceSm,
+                                          ),
+                                          Flexible(
+                                            child: Text(
+                                              l10n.loginRememberMe,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.bodySmall,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
+                                TextButton(
+                                  onPressed: _isBusy
+                                      ? null
+                                      : _openForgotPassword,
+                                  child: Text(l10n.loginForgotPassword),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: DesignTokens.spaceSm),
+                            GradientPillButton(
+                              label: l10n.loginSignInWithEmail,
+                              icon: Icons.arrow_forward_rounded,
+                              loading: _busy == _BusyMode.email,
+                              onPressed: _isBusy ? null : _submitEmail,
+                            ),
+                            if (_errorMessage != null) ...[
+                              const SizedBox(height: DesignTokens.spaceMd),
+                              AuthMessageCard(
+                                message: _errorMessage!,
+                                tone: AuthMessageTone.error,
+                              ),
+                            ],
+                            const SizedBox(height: DesignTokens.spaceMd),
+                            const OrDivider(),
+                            const SizedBox(height: DesignTokens.spaceMd),
+                            SizedBox(
+                              height: 52,
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: colorScheme
+                                      .surfaceContainerLowest
+                                      .withValues(alpha: 0.9),
+                                  foregroundColor: colorScheme.onSurface,
+                                  side: BorderSide(
+                                    color: colorScheme.outlineVariant,
+                                  ),
+                                  shape: const StadiumBorder(),
+                                ),
+                                onPressed: _isBusy ? null : _submitGoogle,
+                                icon: _busy == _BusyMode.google
+                                    ? const SizedBox.square(
+                                        dimension: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        kGoogleLogoAsset,
+                                        width: 20,
+                                        height: 20,
+                                        semanticLabel:
+                                            l10n.loginSignInWithGoogle,
+                                      ),
+                                label: Text(
+                                  l10n.loginSignInWithGoogle,
+                                  style: textTheme.labelLarge,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                        const SizedBox(height: DesignTokens.spaceLg),
-                        // Wrap, bukan Row: pada 360 dp + teks 1,3x label
-                        // "Belum punya akun?" dan tombol Daftar tetap utuh
-                        // tanpa overflow horizontal.
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
+                            const SizedBox(height: DesignTokens.spaceXs),
+                            TextButton.icon(
+                              onPressed: _isBusy ? null : _submitGuest,
+                              icon: _busy == _BusyMode.guest
+                                  ? const SizedBox.square(
+                                      dimension: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.person_outline_rounded,
+                                      size: 18,
+                                    ),
+                              label: Text(l10n.loginContinueAsGuest),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceLg),
+                            // Wrap, bukan Row: pada 360 dp + teks 1,3x label
+                            // "Belum punya akun?" dan tombol Daftar tetap utuh
+                            // tanpa overflow horizontal.
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.loginNoAccount,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _isBusy
+                                      ? null
+                                      : () => SignUpSheet.show(context),
+                                  child: Text(l10n.loginSignUpLink),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: DesignTokens.spaceSm),
                             Text(
-                              l10n.loginNoAccount,
-                              style: textTheme.bodyMedium?.copyWith(
+                              l10n.loginPrivacyNote,
+                              style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
-                            ),
-                            TextButton(
-                              onPressed: _isBusy
-                                  ? null
-                                  : () => SignUpSheet.show(context),
-                              child: Text(l10n.loginSignUpLink),
+                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                        const SizedBox(height: DesignTokens.spaceSm),
-                        Text(
-                          l10n.loginPrivacyNote,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

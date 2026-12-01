@@ -94,6 +94,12 @@ flutter:
     # Ilustrasi produk resmi di hero Beranda.
     - assets/images/hero_glasses.png
     - assets/images/design_kacamata_beranda_trim.png
+    # Foto device pada hero layar masuk (v5, dioptimalkan dari mockup owner).
+    - assets/images/auth/auth_device_hero.jpg
+    # Tiga ilustrasi onboarding (v5, dioptimalkan dari mockup owner).
+    - assets/images/onboarding/onboarding_control.jpg
+    - assets/images/onboarding/onboarding_status.jpg
+    - assets/images/onboarding/onboarding_validation.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

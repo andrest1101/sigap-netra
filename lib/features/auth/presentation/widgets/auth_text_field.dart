@@ -8,7 +8,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 /// Beda dengan `TextField(labelText: ...)` inline: label selalu terlihat
 /// (tidak hilang saat fokus/terisi), error validasi tampil sebagai
 /// `helperText` merah di bawah field, dan field kata sandi punya toggle
-/// intip. Bentuk pil mengikuti `radiusInput` identitas v3.
+/// intip. Bentuk pil mengikuti `radiusInput` identitas v3, dengan permukaan
+/// putih + hairline agar menyatu dengan latar aurora mockup auth.
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
     required this.controller,
@@ -74,10 +75,31 @@ class _AuthTextFieldState extends State<AuthTextField> {
           onSubmitted: widget.onSubmitted,
           decoration: InputDecoration(
             hintText: widget.hint,
+            hintStyle: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
+            ),
             errorText: widget.errorText,
+            filled: true,
+            fillColor: colorScheme.surfaceContainerLowest,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spaceLg,
+              vertical: DesignTokens.spaceLg,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(DesignTokens.radiusInput),
+              borderSide: BorderSide(color: colorScheme.outlineVariant),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(DesignTokens.radiusInput),
+              borderSide: BorderSide(color: colorScheme.outlineVariant),
+            ),
             prefixIcon: widget.prefixIcon == null
                 ? null
-                : Icon(widget.prefixIcon),
+                : Icon(
+                    widget.prefixIcon,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
             suffixIcon: showToggle
                 ? IconButton(
                     onPressed: () => setState(() => _obscured = !_obscured),
@@ -85,6 +107,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                       _obscured
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
+                      size: 20,
                     ),
                     tooltip: _obscured
                         ? l10n.loginShowPassword

@@ -60,6 +60,28 @@ extension FirebaseAuthErrorMapper on FirebaseAuthException {
   }
 }
 
+/// Pemetaan error untuk alur **lupa kata sandi**.
+///
+/// Berbeda dari login: `user-not-found` di sini berarti email memang belum
+/// terdaftar, bukan "kata sandi salah". Alur login tetap memakai pemetaan
+/// gabungan di atas agar tidak membocorkan keberadaan akun.
+extension FirebaseAuthPasswordResetErrorMapper on FirebaseAuthException {
+  AppFailure toPasswordResetFailure() {
+    switch (code) {
+      case 'invalid-email':
+        return const ValidationFailure('loginInvalidEmail');
+      case 'user-not-found':
+        return const ValidationFailure('loginEmailNotRegistered');
+      case 'too-many-requests':
+        return const ValidationFailure('loginTooManyAttempts');
+      case 'network-request-failed':
+        return const NetworkUnavailableFailure();
+      default:
+        return const UnknownFailure();
+    }
+  }
+}
+
 /// Memetakan error Firebase yang dipancarkan setelah stream dibuat.
 ///
 /// `try/catch` di sekitar pembuatan stream Firestore tidak menangkap error

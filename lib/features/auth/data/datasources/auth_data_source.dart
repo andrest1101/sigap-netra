@@ -68,6 +68,13 @@ class FirebaseAuthDataSource {
   /// repository agar presentation menampilkan pesan ramah.
   Future<UserCredential> signInAnonymously() => _auth.signInAnonymously();
 
+  /// Mengirim tautan reset kata sandi memakai template Firebase bawaan.
+  ///
+  /// Tidak butuh Cloud Functions/Blaze. Pengiriman email ditangani Firebase
+  /// Auth; aplikasi hanya menerima status berhasil/gagal.
+  Future<void> sendPasswordResetEmail(String email) =>
+      _auth.sendPasswordResetEmail(email: email);
+
   Future<void> signOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();
@@ -75,6 +82,19 @@ class FirebaseAuthDataSource {
 
   AppFailure mapError(Object error) {
     if (error is FirebaseAuthException) return error.toAppFailure();
+    if (error is FirebaseException) return error.toAppFailure();
+    return const UnknownFailure();
+  }
+
+  /// Pemetaan khusus alur lupa kata sandi.
+  ///
+  /// `user-not-found` sengaja berbeda dari login: di layar masuk pesan itu
+  /// digabung menjadi "email atau kata sandi salah" (anti-enumerasi), sedangkan
+  /// di layar lupa sandi pengguna perlu tahu bahwa email belum terdaftar.
+  AppFailure mapPasswordResetError(Object error) {
+    if (error is FirebaseAuthException) {
+      return error.toPasswordResetFailure();
+    }
     if (error is FirebaseException) return error.toAppFailure();
     return const UnknownFailure();
   }

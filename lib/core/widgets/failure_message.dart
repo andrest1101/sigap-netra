@@ -16,6 +16,7 @@ extension AppLocalizationsLookup on AppLocalizations {
     'loginEmailInUse' => loginEmailInUse,
     'loginWeakPassword' => loginWeakPassword,
     'loginRequiredField' => loginRequiredField,
+    'loginEmailNotRegistered' => loginEmailNotRegistered,
     'provisioningInvalidSsid' => provisioningInvalidSsid,
     'provisioningPasswordTooShort' => provisioningPasswordTooShort,
     'stateErrorUnknown' => stateErrorUnknown,

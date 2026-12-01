@@ -108,6 +108,30 @@ const String kLogoMarkAsset = 'assets/images/logo_mark.png';
 const String kHeroGlassesAsset =
     'assets/images/design_kacamata_beranda_trim.png';
 
+/// Foto device pada hero layar masuk (v5).
+///
+/// Dioptimalkan dari `assets/ui_refactor/device_auth (1).png` (1280 px, JPEG)
+/// agar menyatu dengan latar lavender tema tanpa membebani APK. Dekoratif —
+/// bukan bukti kamera aktif atau perangkat terhubung.
+const String kAuthDeviceHeroAsset = 'assets/images/auth/auth_device_hero.jpg';
+
+/// Tiga ilustrasi halaman onboarding (v5), dioptimalkan dari mockup owner.
+///
+/// Halaman 1 = kontrol perangkat, 2 = pantau status, 3 = validasi & kelola.
+/// Ukuran asli ±2500 px dipangkas ke 1280 px (JPEG q84) agar total aset
+/// onboarding tetap di bawah 1 MB.
+const List<String> kOnboardingIllustrationAssets = [
+  'assets/images/onboarding/onboarding_control.jpg',
+  'assets/images/onboarding/onboarding_status.jpg',
+  'assets/images/onboarding/onboarding_validation.jpg',
+];
+
+/// Kunci penyimpanan lokal status onboarding selesai/dilewati.
+const String kOnboardingCompletedPrefsKey = 'onboarding_completed';
+
+/// Kunci penyimpanan lokal email yang diingat dari layar masuk.
+const String kRememberedLoginEmailPrefsKey = 'remembered_login_email';
+
 /// Minimum panjang kata sandi Wi-Fi yang diterima.
 const int kMinWifiPasswordLength = 8;
 
