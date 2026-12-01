@@ -31,7 +31,7 @@ class DailyReadingsChart extends StatelessWidget {
   final HistoryInsights insights;
 
   /// Tinggi area batang (tanpa ruang angka di atas batang).
-  static const double _plotHeight = 140;
+  static const double _plotHeight = 156;
 
   /// Ruang angka total di atas setiap batang.
   static const double _valueLabelHeight = 16;
@@ -74,7 +74,7 @@ class DailyReadingsChart extends StatelessWidget {
 
     final axis = _axisFor(peak);
     final isDaily = insights.window.isDaily;
-    final barWidth = isDaily ? 20.0 : 36.0;
+    final barWidth = isDaily ? 22.0 : 40.0;
     final ticks = [
       for (var value = axis.interval; value <= axis.max; value += axis.interval)
         value,
@@ -243,7 +243,7 @@ class _Bar extends StatelessWidget {
           width: width,
           height: height,
           child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
             child: Column(
               // `stretch`: `ColoredBox` tanpa anak menyusut jadi nol pada
               // sumbu lintang yang longgar — batang akan tak terlihat.

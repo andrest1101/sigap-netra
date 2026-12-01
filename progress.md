@@ -1,5 +1,18 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Polesan profesional Statistik Riwayat
+
+- Pemilih 7 hari/4 minggu memakai `SegmentedTrack` bersama, dengan ikon
+  kalender dan target sentuh penuh yang konsisten dengan Riwayat/Validasi.
+- Hero akurasi kini punya eyebrow periode dan gradien lembut; KPI dilengkapi
+  ikon untuk pemindaian cepat. Header grafik mendapat badge konteks, grafik
+  diperbesar dengan batang lebih tegas, dan struktur kartu tetap konsisten.
+- Angka, rumus akurasi, sumber `count()` agregat, biaya query, serta state
+  loading/kosong/error tidak berubah. Tidak ada tren rekaan atau metrik baru.
+- Golden Statistik diperbarui. Verifikasi: `dart format` bersih,
+  `flutter analyze` tanpa isu, dan seluruh **378 tes** lulus (`flutter test`),
+  termasuk tes responsif dan golden Statistik.
+
 ## 2026-12-01 — Perangkat v4.5 + area sentuh segmented penuh
 
 - **Riwayat / Validasi:** ekstrak widget reusable `SegmentedTrack<T>`.

@@ -9,6 +9,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/lens_ring.dart';
+import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -90,8 +91,6 @@ class _WindowSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DesignTokens.spacePage,
@@ -99,18 +98,19 @@ class _WindowSelector extends StatelessWidget {
         DesignTokens.spacePage,
         0,
       ),
-      child: Wrap(
-        spacing: DesignTokens.spaceSm,
-        children: [
-          ChoiceChip(
-            label: Text(l10n.historyStatsRange7),
-            selected: window == HistoryWindow.week,
-            onSelected: (_) => onChanged(HistoryWindow.week),
+      child: SegmentedTrack<HistoryWindow>(
+        selected: window,
+        onChanged: onChanged,
+        options: [
+          SegmentedTrackOption(
+            value: HistoryWindow.week,
+            label: AppLocalizations.of(context).historyStatsRange7,
+            icon: Icons.calendar_view_day_rounded,
           ),
-          ChoiceChip(
-            label: Text(l10n.historyStatsRange4Weeks),
-            selected: window == HistoryWindow.month,
-            onSelected: (_) => onChanged(HistoryWindow.month),
+          SegmentedTrackOption(
+            value: HistoryWindow.month,
+            label: AppLocalizations.of(context).historyStatsRange4Weeks,
+            icon: Icons.calendar_view_week_rounded,
           ),
         ],
       ),
@@ -144,6 +144,10 @@ class _StatsBody extends StatelessWidget {
           title: insights.window.isDaily
               ? l10n.historyStatsChartDaily
               : l10n.historyStatsChartWeekly,
+          action: _SectionBadge(
+            icon: Icons.insights_rounded,
+            label: l10n.historyStatsAnalysisBadge,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(
@@ -230,13 +234,40 @@ class _AccuracyHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(DesignTokens.spaceLg),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colorScheme.primaryContainer,
+            Color.lerp(
+              colorScheme.primaryContainer,
+              colorScheme.surface,
+              0.22,
+            )!,
+          ],
+        ),
         borderRadius: BorderRadius.circular(DesignTokens.radiusHero),
         border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: DesignTokens.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            children: [
+              Icon(Icons.auto_graph_rounded, color: onHero, size: 18),
+              const SizedBox(width: DesignTokens.spaceXs),
+              Text(
+                l10n.historyStatsOverview,
+                style: textTheme.labelLarge?.copyWith(
+                  color: onHero.withValues(alpha: 0.82),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DesignTokens.spaceMd),
           Row(
             children: [
               LensRing(
@@ -292,6 +323,7 @@ class _AccuracyHero extends StatelessWidget {
                     value: NumberFormatId.integer(insights.total),
                     label: l10n.historyStatsTotalLabel,
                     color: onHero,
+                    icon: Icons.analytics_rounded,
                   ),
                 ),
                 Container(
@@ -305,6 +337,7 @@ class _AccuracyHero extends StatelessWidget {
                         '≈${NumberFormatId.integer(insights.averagePerDay.round())}',
                     label: l10n.historyStatsPerDayLabel,
                     color: onHero,
+                    icon: Icons.calendar_today_rounded,
                   ),
                 ),
                 Container(
@@ -317,6 +350,7 @@ class _AccuracyHero extends StatelessWidget {
                     value: NumberFormatId.integer(insights.pending),
                     label: l10n.historyStatsPendingLabel,
                     color: StatusColors.of(context).warn.content,
+                    icon: Icons.pending_actions_rounded,
                   ),
                 ),
               ],
@@ -334,11 +368,13 @@ class _MiniStat extends StatelessWidget {
     required this.value,
     required this.label,
     required this.color,
+    required this.icon,
   });
 
   final String value;
   final String label;
   final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -347,6 +383,8 @@ class _MiniStat extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(height: DesignTokens.spaceXs),
         Text(
           value,
           style: textTheme.titleLarge?.copyWith(
@@ -513,6 +551,44 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Ringkasan kecil di kanan header agar seksi mudah dipindai.
+class _SectionBadge extends StatelessWidget {
+  const _SectionBadge({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spaceSm,
+        vertical: DesignTokens.spaceXs,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: scheme.primary),
+          const SizedBox(width: DesignTokens.spaceXs),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -458,6 +458,8 @@
   "historyDistanceValue": "{value} cm",
   "historyStatsRange7": "7 hari terakhir",
   "historyStatsRange4Weeks": "4 minggu terakhir",
+  "historyStatsOverview": "RINGKASAN PERIODE",
+  "historyStatsAnalysisBadge": "RINCIAN",
   "historyStatsChartDaily": "Pembacaan per hari",
   "historyStatsChartWeekly": "Pembacaan per minggu",
   "historyStatsChartSemantics": "Grafik pembacaan: {total} pembacaan dalam {days} hari terakhir",

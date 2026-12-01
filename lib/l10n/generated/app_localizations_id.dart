@@ -1093,6 +1093,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyStatsRange4Weeks => '4 minggu terakhir';
 
   @override
+  String get historyStatsOverview => 'RINGKASAN PERIODE';
+
+  @override
+  String get historyStatsAnalysisBadge => 'RINCIAN';
+
+  @override
   String get historyStatsChartDaily => 'Pembacaan per hari';
 
   @override
