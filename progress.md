@@ -1,5 +1,41 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Alur masuk v4.4 (aurora login, onboarding, lupa kata sandi)
+
+- **Login dirombak** mengikuti mockup owner: latar `SoftAuroraBackdrop`,
+  lockup `LogoMark` + nama aplikasi, foto device `AuthDeviceHero` yang dilebur
+  ke tema lewat mask gradient, kartu tiga janji produk, field pil putih,
+  CTA gradien `GradientPillButton`, kartu error `AuthMessageCard`, tombol
+  Google outlined putih, tamu, dan footer daftar/privasi. Fitur, data, dan
+  skema tidak berubah.
+- **"Ingat saya" bermakna prefill email**, bukan pengatur sesi (Firebase
+  Android selalu mempertahankan sesi). Email disimpan hanya setelah login
+  berhasil lewat preferensi lokal; email salah tidak diingat.
+- **Lupa kata sandi (`/lupa-sandi`) baru dan berfungsi penuh** memakai
+  `FirebaseAuth.sendPasswordResetEmail` (Spark-safe, tanpa Cloud Functions):
+  domain `SendPasswordResetEmail`, data source + repository, pemetaan error
+  khusus (`user-not-found` = belum terdaftar), layar dengan panel sukses dan
+  kirim ulang. Tautan dari login membawa email yang sudah diketik.
+- **Onboarding 3 halaman (`/onboarding`)** tampil sekali per instalasi sebelum
+  login: ilustrasi mockup (dioptimalkan 1280 px JPEG, total < 1 MB), "Lewati",
+  dot indicator berlabel screen reader, panah bundar / CTA "Mulai sekarang",
+  geser halaman, dan `PopScope` untuk kembali satu halaman. Status disimpan di
+  `shared_preferences` (`onboarding_completed`); router memperluas
+  `redirectFor` dan memantau provider tanpa membangun ulang `GoRouter`.
+- **Aset:** `assets/images/auth/auth_device_hero.jpg` dan tiga
+  `assets/images/onboarding/*.jpg` (dari ±6,6 MB mentah menjadi ±343 KB);
+  mockup di `assets/ui_refactor/` tetap tidak dibundel dan tidak di-stage.
+- **Tes:** unit `SendPasswordResetEmail`; widget login (prefill email + buka
+  layar reset), lupa sandi (validasi, sukses, 360×640 @1,3×), onboarding
+  (navigasi, lewati/mulai menyimpan pref, semantics, 360×640 @1,3×), dan
+  matriks redirect onboarding. Golden baru `forgot_password_light` dan
+  `onboarding_light`; `login_light` diregenerasi.
+- **Dok:** `docs/ui_spec.md` v4.4 (§3 alur masuk, §5.7, §5.8, inventaris widget,
+  aksesibilitas) dan `AGENTS.md` (baris fitur `auth`/`onboarding`).
+- **Verifikasi:** `dart format .` bersih, `flutter analyze` tanpa isu, seluruh
+  **370 tes** lulus (`flutter test`), dan `flutter build apk --debug` berhasil
+  (exit code PowerShell 1 hanya dari peringatan Android x86).
+
 ## 2026-11-30 — Validasi v5.1 (kartu dipusatkan, panel tanpa foto ringkas)
 
 - Kartu antrean Validasi kini **dipusatkan horizontal** (`padEnds: true`):

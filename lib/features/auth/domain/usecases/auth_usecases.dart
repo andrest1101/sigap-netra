@@ -102,6 +102,27 @@ class SignInWithGoogle {
   Future<AppUser> call() => _repository.signInWithGoogle();
 }
 
+/// Mengirim tautan reset kata sandi ke email terdaftar.
+///
+/// Validasi format dilakukan di domain agar layar tidak pernah mengirim email
+/// kosong/rusak ke Firebase. Pesan memakai kunci l10n yang sama dengan login.
+class SendPasswordResetEmail {
+  const SendPasswordResetEmail(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<void> call({required String email}) {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty) {
+      throw ArgumentError('loginRequiredField');
+    }
+    if (!isValidEmail(trimmedEmail)) {
+      throw ArgumentError('loginInvalidEmail');
+    }
+    return _repository.sendPasswordResetEmail(email: trimmedEmail);
+  }
+}
+
 /// Keluar dari akun.
 class SignOut {
   const SignOut(this._repository);

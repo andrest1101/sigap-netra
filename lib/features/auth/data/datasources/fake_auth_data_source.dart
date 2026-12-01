@@ -21,6 +21,9 @@ class FakeAuthDataSource {
 
   AppUser? _currentUser;
 
+  /// Email terakhir yang diminta reset — dipakai test dan demo.
+  String? lastPasswordResetEmail;
+
   /// Mengemit status saat ini lalu setiap perubahan berikutnya.
   ///
   /// Berbeda dengan `Stream.broadcast` biasa, pendengar baru langsung
@@ -79,6 +82,17 @@ class FakeAuthDataSource {
     return user;
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('loginRequiredField');
+    }
+    if (!trimmed.contains('@') || !trimmed.contains('.')) {
+      throw const ValidationFailure('loginInvalidEmail');
+    }
+    lastPasswordResetEmail = trimmed;
+  }
+
   Future<void> signOut() async {
     _currentUser = null;
     _controller.add(const AuthSignedOut());
@@ -121,6 +135,10 @@ class FakeAuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AppUser> signInAnonymously() => _dataSource.signInAnonymously();
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) =>
+      _dataSource.sendPasswordResetEmail(email);
 
   @override
   Future<void> signOut() => _dataSource.signOut();

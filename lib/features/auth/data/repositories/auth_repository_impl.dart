@@ -115,5 +115,14 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _dataSource.sendPasswordResetEmail(email);
+    } on Object catch (error) {
+      throw _dataSource.mapPasswordResetError(error);
+    }
+  }
+
+  @override
   Future<void> signOut() => _dataSource.signOut();
 }

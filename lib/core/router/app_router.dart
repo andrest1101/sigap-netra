@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/commands/presentation/screens/commands_screen.dart';
 import '../../features/devices/presentation/providers/devices_providers.dart';
@@ -13,6 +14,8 @@ import '../../features/events/presentation/screens/connection_logs_screen.dart';
 import '../../features/history/presentation/screens/history_detail_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/onboarding/presentation/providers/onboarding_providers.dart';
+import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/provisioning/presentation/screens/wifi_provisioning_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/validation/presentation/providers/validation_providers.dart';
@@ -30,7 +33,9 @@ import '../widgets/logo_mark.dart';
 /// menavigasi tanpa harus tahu struktur router secara detail.
 abstract final class AppRoutes {
   static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
   static const String login = '/login';
+  static const String forgotPassword = '/lupa-sandi';
   static const String home = '/beranda';
   static const String validation = '/validasi';
   static const String history = '/riwayat';
@@ -87,22 +92,41 @@ class AppNavDestination {
   ];
 }
 
-/// Menentukan tujuan redirect berdasarkan status autentikasi dan lokasi saat ini.
+/// Menentukan tujuan redirect berdasarkan status autentikasi, lokasi saat ini,
+/// dan status onboarding.
 ///
 /// Fungsi murni supaya aturan redirect bisa diuji tanpa widget tree.
-String? redirectFor(AuthState authState, String location) {
-  final isAuthRoute =
-      location == AppRoutes.login || location == AppRoutes.splash;
+/// [onboardingCompleted] default `true` agar pemanggil lama (dan test lama)
+/// tidak berubah perilakunya; router produksi selalu mengirim nilai asli dari
+/// `shared_preferences`.
+String? redirectFor(
+  AuthState authState,
+  String location, {
+  bool onboardingCompleted = true,
+}) {
+  final isSplash = location == AppRoutes.splash;
+  final isOnboarding = location == AppRoutes.onboarding;
+  final isLogin = location == AppRoutes.login;
+  final isForgotPassword = location == AppRoutes.forgotPassword;
 
   return switch (authState) {
-    AuthUnknown() => isAuthRoute ? null : AppRoutes.splash,
-    AuthSignedOut() =>
-      location == AppRoutes.splash
-          ? AppRoutes.login
-          : isAuthRoute
-          ? null
-          : AppRoutes.login,
-    AuthSignedIn() => isAuthRoute ? AppRoutes.home : null,
+    AuthUnknown() => isSplash ? null : AppRoutes.splash,
+    AuthSignedOut() => switch ((onboardingCompleted, location)) {
+      // Pengguna baru: sambutan dulu, sekali per instalasi.
+      (false, _) when !isOnboarding => AppRoutes.onboarding,
+      (false, _) => null,
+      // Sudah onboarding: jangan pernah kembali ke sambutan.
+      (true, _) when isOnboarding => AppRoutes.login,
+      (true, _) when isSplash => AppRoutes.login,
+      // Lupa sandi tetap dapat diakses tanpa sesi.
+      (true, _) when isLogin || isForgotPassword => null,
+      (true, _) => AppRoutes.login,
+    },
+    // Pengguna yang sudah masuk tidak pernah melihat onboarding/login lagi.
+    AuthSignedIn() =>
+      isSplash || isOnboarding || isLogin || isForgotPassword
+          ? AppRoutes.home
+          : null,
   };
 }
 
@@ -300,21 +324,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     authRefresh.update(next.value ?? const AuthUnknown());
   }, fireImmediately: true);
 
+  // Onboarding selesai/dilewati juga memicu redirect (onboarding → login)
+  // tanpa membangun ulang GoRouter, sehingga state navigasi tetap utuh.
+  ref.listen(onboardingCompletedProvider, (previous, next) {
+    authRefresh.updateOnboarding(next);
+  }, fireImmediately: true);
+
   ref.onDispose(authRefresh.dispose);
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: authRefresh,
-    redirect: (context, state) =>
-        redirectFor(authRefresh.authState, state.matchedLocation),
+    redirect: (context, state) => redirectFor(
+      authRefresh.authState,
+      state.matchedLocation,
+      onboardingCompleted: authRefresh.onboardingCompleted,
+    ),
     routes: [
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => ForgotPasswordScreen(
+          initialEmail: state.extra is String ? state.extra as String : null,
+        ),
       ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>
@@ -466,13 +509,24 @@ class SplashScreen extends StatelessWidget {
 /// splash, login, dan beranda tanpa perlu push/replace manual.
 class _AuthRefreshNotifier extends ChangeNotifier {
   AuthState _authState = const AuthUnknown();
+  bool _onboardingCompleted = true;
 
   AuthState get authState => _authState;
+
+  /// Status onboarding terakhir yang diketahui router.
+  bool get onboardingCompleted => _onboardingCompleted;
 
   /// Memperbarui status dan memberi tahu pendengar bila berubah.
   void update(AuthState next) {
     if (next == _authState) return;
     _authState = next;
+    notifyListeners();
+  }
+
+  /// Memperbarui status onboarding dan memberi tahu pendengar bila berubah.
+  void updateOnboarding(bool next) {
+    if (next == _onboardingCompleted) return;
+    _onboardingCompleted = next;
     notifyListeners();
   }
 }

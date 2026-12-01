@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/design_tokens.dart';
-import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/logo_mark.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'auth_device_hero.dart';
 
-/// Kepala brand layar masuk: lensa + nama aplikasi + kartu 3 poin.
+/// Kepala layar masuk: lockup merek, foto device, dan kartu tiga janji produk.
 ///
-/// Menggantikan header polos (ikon + judul + satu baris subtitle): tiga poin
-/// menjelaskan apa yang dilakukan aplikasi sebelum pengguna memasukkan
-/// kredensial — pola aplikasi profesional (nilai dulu, form kemudian).
+/// Foto device sengaja dilebur ke latar aurora lewat [AuthDeviceHero] agar
+/// menyatu dengan tema, bukan terlihat sebagai gambar tempel. Tiga poin nilai
+/// tetap muncul sebelum form — pola "nilai dulu, kredensial kemudian".
 class LoginHero extends StatelessWidget {
   const LoginHero({super.key, this.compact = false});
 
-  /// Varian ringkas untuk layar pendek / teks 1,3x. Tetap mempertahankan
-  /// tiga janji produk, tetapi cincin, jarak, dan padding kartu mengecil agar
-  /// CTA dan tautan daftar tidak terdorong jauh ke bawah lipatan.
+  /// Varian ringkas untuk layar pendek / teks besar. Foto dan jarak mengecil
+  /// agar CTA serta tautan daftar tetap dapat dicapai tanpa gulir panjang.
   final bool compact;
 
   @override
@@ -28,45 +27,60 @@ class LoginHero extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Stack(
-            alignment: Alignment.center,
+          child: Column(
             children: [
-              LensRing(
-                diameter: compact ? 64 : 88,
-                mode: LensRingMode.focusing,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  LogoMark(size: compact ? 30 : 36),
+                  const SizedBox(width: DesignTokens.spaceSm),
+                  Flexible(
+                    child: Text(
+                      l10n.appTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          (compact
+                                  ? textTheme.titleLarge
+                                  : textTheme.headlineSmall)
+                              ?.copyWith(
+                                letterSpacing: DesignTokens.letterSpacingBrand,
+                                fontWeight: FontWeight.w700,
+                              ),
+                    ),
+                  ),
+                ],
               ),
-              // Mark merek di tengah cincin fokus — identitas SIGAP-NETRA,
-              // bukan ikon lensa generik.
-              LogoMark(size: compact ? 38 : 52),
+              SizedBox(
+                height: compact ? DesignTokens.spaceXs : DesignTokens.spaceSm,
+              ),
+              Text(
+                l10n.loginWelcomeSubtitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),
-        SizedBox(height: compact ? DesignTokens.spaceMd : DesignTokens.spaceLg),
-        Text(
-          l10n.appTitle,
-          style: textTheme.headlineSmall?.copyWith(
-            letterSpacing: DesignTokens.letterSpacingBrand,
-            fontWeight: FontWeight.w700,
-          ),
-          textAlign: TextAlign.center,
+        SizedBox(height: compact ? DesignTokens.spaceSm : DesignTokens.spaceMd),
+        AuthDeviceHero(
+          // Mockup memakai foto lebar; varian ringkas sedikit lebih pendek
+          // agar form tetap terlihat pada ponsel 640 dp.
+          aspectRatio: compact ? 16 / 7.4 : 16 / 8.6,
         ),
-        SizedBox(height: compact ? DesignTokens.spaceXs : DesignTokens.spaceSm),
-        Text(
-          l10n.loginWelcomeSubtitle,
-          style: textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: compact ? DesignTokens.spaceMd : DesignTokens.spaceLg),
+        SizedBox(height: compact ? DesignTokens.spaceSm : DesignTokens.spaceMd),
         Container(
-          padding: EdgeInsets.all(
-            compact ? DesignTokens.spaceMd : DesignTokens.spaceLg,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? DesignTokens.spaceMd : DesignTokens.spaceLg,
+            vertical: compact ? DesignTokens.spaceSm : DesignTokens.spaceMd,
           ),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerLow,
+            color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.86),
             borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-            border: Border.all(color: colorScheme.outlineVariant),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+            boxShadow: DesignTokens.softShadow,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -35,6 +35,13 @@ abstract interface class AuthRepository {
   /// source melempar `AppFailure` yang ditangani ramah di presentation.
   Future<AppUser> signInAnonymously();
 
+  /// Mengirim tautan reset kata sandi ke email terdaftar.
+  ///
+  /// Hanya alamat email; tidak ada data lain yang dikirim. Email dengan format
+  /// salah ditolak sebelum menyentuh jaringan. Error `user-not-found` dipetakan
+  /// ke pesan "email belum terdaftar" agar pengguna tahu penyebabnya.
+  Future<void> sendPasswordResetEmail({required String email});
+
   /// Keluar dari akun.
   Future<void> signOut();
 }

@@ -38,6 +38,10 @@ final signInAnonymouslyProvider = Provider<SignInAnonymously>(
   (ref) => SignInAnonymously(ref.watch(authRepositoryProvider)),
 );
 
+final sendPasswordResetEmailProvider = Provider<SendPasswordResetEmail>(
+  (ref) => SendPasswordResetEmail(ref.watch(authRepositoryProvider)),
+);
+
 final signOutProvider = Provider<SignOut>(
   (ref) => SignOut(ref.watch(authRepositoryProvider)),
 );
