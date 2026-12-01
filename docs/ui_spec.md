@@ -48,6 +48,14 @@ bahasa visual v4: kartu status hero dengan baterai, empat aksi cepat dalam grid,
 kartu volume terpisah, dan timeline aktivitas berpermukaan terang. Semua aksi,
 data, rute, dan kontrak cloud tetap sama. Detail di §5.2, §5.3, dan §5.4.
 
+**Motion v1 (1 Des 2026):** navigasi push antarlayar memakai transisi bersama
+fade + slide vertikal sangat ringan (8 dp, 250 ms, ease-out), menghormati
+preferensi Reduce Motion sistem. Perpindahan empat tab tetap memakai
+fade-through yang sudah ada; animasi khusus (Validasi, onboarding, QR, grafik,
+angka, foto, status) tetap menjadi pemilik transisinya sendiri. Jangan
+mengulang entrance pada setiap snapshot realtime dan jangan menganimasikan
+dekorasi tanpa fungsi. Detail kebijakan dan matriks cakupan di §2.1.
+
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
 Pengguna: **pendamping / keluarga / peneliti** (bukan penyandang tunanetra). Platform: Android (prioritas uji), iOS (kode lintas platform). Material 3, **terang-saja** (keputusan produk 2026-10-18: mode gelap dihapus). Semua teks Bahasa Indonesia lewat `lib/l10n/app_id.arb`.
@@ -67,6 +75,22 @@ Elemen khas (signature):
 - **Kartu tonal** (warna permukaan M3 bertingkat) untuk semua permukaan. **Soft shadow tipis hanya untuk kartu ringkasan** (hero, KPI/bento, tren) agar terangkat dari scaffold lavender; kartu seksi dan baris daftar tetap hairline tanpa shadow. Ini pengecualian sadar v3.1, bukan kembalinya "kartu putih bershadow".
 
 ## 2. Design Tokens
+
+### 2.1 Motion
+
+- Navigasi push: fade + slide 8 dp, 250 ms, `easeOutCubic`; balik memakai fade
+  dengan kurva masuk yang tenang. Route tab tidak memakai transisi ini karena
+  shell sudah mengelola fade-through.
+- Komponen: cepat 200 ms, standar 250 ms, penekanan maksimum 300 ms; kurva
+  standar `easeOutCubic`. Hindari bounce/overshoot dan gerakan berulang yang
+  tidak menyampaikan informasi.
+- Hormati `MediaQuery.disableAnimations`: durasi navigasi menjadi nol dan
+  motion non-esensial harus disederhanakan. Informasi/status tetap disampaikan
+  secara visual dan semantik tanpa bergantung pada animasi.
+- Entrance konten hanya saat masuk pertama, bukan pada setiap rebuild/snapshot.
+  Perubahan realtime cukup menganimasi nilai/indikator yang benar-benar berubah.
+- Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
+  tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 
 ### Warna
 

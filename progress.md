@@ -1,5 +1,17 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Motion sistematis v1
+
+- Transisi push lintas layar kini memakai helper `motionPage`: fade + slide
+  vertikal halus 8 dp/250 ms dengan kurva desain bersama. Diterapkan pada
+  login/onboarding, lupa sandi, pengaturan/log, detail riwayat/perangkat, QR,
+  dan perintah; perpindahan tab tetap memakai fade-through shell.
+- Durasi menjadi nol ketika OS meminta Reduce Motion. Tidak mengubah route,
+  isi data, aksi perangkat, atau animasi khusus yang sudah berjalan.
+- Tes helper memeriksa durasi standar dan Reduce Motion; tes router/back-nav
+  lulus. `dart format` bersih, `flutter analyze` tanpa isu, dan seluruh **380
+  tes** lulus (`flutter test`).
+
 ## 2026-12-01 — Polesan profesional Statistik Riwayat
 
 - Pemilih 7 hari/4 minggu memakai `SegmentedTrack` bersama, dengan ikon
