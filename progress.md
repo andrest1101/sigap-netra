@@ -1,5 +1,27 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Perangkat v4.5 + area sentuh segmented penuh
+
+- **Riwayat / Validasi:** ekstrak widget reusable `SegmentedTrack<T>`.
+  `InkWell` sekarang mengisi seluruh tinggi segmen; tap pada pojok atas/bawah
+  memilih opsi, bukan hanya tap tepat pada label. Semantics button/selected,
+  animasi thumb, tampilan, dan label 1,3× tetap terjaga.
+- **Perangkat:** kartu status hero lebih menonjol (status + Wi-Fi, nama, waktu,
+  model/firmware, `BatteryRing` bersama), empat aksi cepat 2×2, kartu Volume
+  tersendiri, dan timeline dengan permukaan serasi Beranda. Aksi tetap memakai
+  helper/rute yang sama; tidak ada perubahan query, skema, atau perilaku cloud.
+- **State/responsif:** skeleton mengikuti layout baru; empty/error dipertahankan;
+  catatan offline tampil sekali; konten tablet dibatasi 640 dp. Tidak mengubah
+  detail perangkat, autentikasi/onboarding, atau file aset mockup.
+- **Tes:** test `SegmentedTrack` memeriksa sudut area sentuh, tap label, semantics,
+  lebar/tinggi segmen, dan layar 360×640 @1,3×. Test Perangkat meliputi layout
+  360×640 @1,3×, status offline, dan aksi Sinkron/Volume. Golden Perangkat
+  diperbarui; Riwayat/Validasi tetap cocok tanpa perubahan golden.
+- **Verifikasi:** `dart format` bersih, `flutter analyze` tanpa isu, seluruh
+  **378 tes** lulus. `flutter build apk --debug` berhasil. Build Windows belum
+  dapat dituntaskan karena `sigap_netra_app.exe` sedang berjalan dan mengunci
+  berkas output (`LNK1168`); saya tidak menghentikan proses aplikasi pengguna.
+
 ## 2026-12-01 — Alur masuk v4.4 (aurora login, onboarding, lupa kata sandi)
 
 - **Login dirombak** mengikuti mockup owner: latar `SoftAuroraBackdrop`,
