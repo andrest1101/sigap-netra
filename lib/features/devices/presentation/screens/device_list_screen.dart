@@ -14,6 +14,7 @@ import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../commands/domain/entities/device_command.dart';
@@ -29,10 +30,11 @@ import '../../domain/entities/device.dart';
 import '../providers/devices_providers.dart';
 import '../widgets/device_connectivity_display.dart';
 
-/// Tab Perangkat — identitas visual v3.
+/// Tab Perangkat — identitas visual v4 (mockup SIGAP-NETRA).
 ///
-/// Hub gabungan: kepala ringkasan status + kartu Hubungkan (QR Wi-Fi) +
-/// Kontrol + timeline Aktivitas & error. Pengaturan pindah ke avatar.
+/// Komposisi: kartu status perangkat → aksi cepat 2×2 → volume → dua kartu
+/// aktivitas. Semua tombol benar-benar menjalankan aksi (perintah atau route),
+/// bukan pintasan palsu. Struktur & data Firestore tetap sama seperti v3.
 class DeviceListScreen extends ConsumerWidget {
   const DeviceListScreen({super.key});
 
@@ -73,32 +75,48 @@ class DeviceListScreen extends ConsumerWidget {
             );
           }
           final device = list.first;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (list.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceSm,
-                    DesignTokens.spacePage,
-                    0,
-                  ),
-                  child: _MultiDeviceNote(count: list.length),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceSm,
-                  DesignTokens.spacePage,
-                  0,
-                ),
-                child: _DeviceHead(device: device, now: now),
+          // Sama seperti Beranda: konten dibatasi agar tablet/landscape tidak
+          // memanjangkan kartu sampai sulit dibaca.
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: DesignTokens.maxContentWidth,
               ),
-              _ConnectCard(device: device),
-              _ControlCard(device: device),
-              _ActivityTimeline(deviceId: device.deviceId),
-            ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (list.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DesignTokens.spacePage,
+                        DesignTokens.spaceSm,
+                        DesignTokens.spacePage,
+                        0,
+                      ),
+                      child: _MultiDeviceNote(count: list.length),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceMd,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: StaggeredIn(
+                      child: _DeviceHeroCard(device: device, now: now),
+                    ),
+                  ),
+                  StaggeredIn(
+                    index: 1,
+                    child: _QuickActionsCard(device: device),
+                  ),
+                  StaggeredIn(index: 2, child: _VolumeCard(device: device)),
+                  _ActivityTimeline(deviceId: device.deviceId),
+                  const SizedBox(height: DesignTokens.spaceXxl),
+                ],
+              ),
+            ),
           );
         },
       ),
@@ -106,9 +124,13 @@ class DeviceListScreen extends ConsumerWidget {
   }
 }
 
-/// Kepala ringkasan: titik status, baterai, firmware/model, terakhir terlihat.
-class _DeviceHead extends StatelessWidget {
-  const _DeviceHead({required this.device, required this.now});
+/// Kartu status perangkat: permukaan melayang ala kartu status Beranda.
+///
+/// Baris atas = status + koneksi Wi-Fi, baris bawah = identitas + terakhir
+/// aktif + `BatteryRing` 56 yang sama dengan widget bersama Beranda.
+/// Seluruh kartu adalah satu pintu ke Detail (push agar bisa kembali).
+class _DeviceHeroCard extends StatelessWidget {
+  const _DeviceHeroCard({required this.device, required this.now});
 
   final Device device;
   final DateTime now;
@@ -116,95 +138,117 @@ class _DeviceHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final palette = StatusColors.of(context);
     final pill = device.connectivity.toPillData(l10n);
-    final battery = device.batteryPct;
+    final online = device.connectivity == DeviceConnectivity.online;
+    final statusColor = switch (pill.tone) {
+      AppStatusTone.ok => palette.ok.solid,
+      AppStatusTone.bad => palette.bad.solid,
+      AppStatusTone.warn => palette.warn.solid,
+      AppStatusTone.neutral => palette.neutral.solid,
+      AppStatusTone.info => scheme.tertiary,
+    };
+    final meta = [
+      if (device.model != null) l10n.deviceModelShort(device.model!),
+      if (device.firmwareVersion != null)
+        l10n.deviceFirmwareShort(device.firmwareVersion!),
+    ].join(' · ');
+    final radius = BorderRadius.circular(DesignTokens.radiusHero);
 
-    // Tap kepala perangkat membuka Detail (push agar bisa kembali).
-    // Seluruh konten kartu interaktif sekaligus: satu pintu ke detail.
-    final borderRadius = BorderRadius.circular(DesignTokens.radiusCard);
-    return Material(
-      color: colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: BorderSide(color: colorScheme.outlineVariant),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: radius,
+        border: Border.all(color: scheme.outlineVariant),
+        boxShadow: DesignTokens.softShadow,
       ),
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: () => DeviceDetailPath(device.deviceId).push(context),
-        child: Padding(
-          padding: const EdgeInsets.all(DesignTokens.spacePage),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => DeviceDetailPath(device.deviceId).push(context),
+          child: Padding(
+            padding: const EdgeInsets.all(DesignTokens.spaceLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        StatusDot(
-                          tone: device.connectivity == DeviceConnectivity.online
-                              ? AppStatusTone.ok
-                              : AppStatusTone.bad,
-                          size: 12,
-                        ),
-                        const SizedBox(width: DesignTokens.spaceSm),
-                        Expanded(
-                          child: Text(
-                            device.name,
-                            style: textTheme.titleLarge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: DesignTokens.spaceSm),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 20,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: DesignTokens.spaceXs),
-                    Text(
-                      '${l10n.deviceLastSeenLabel}: ${RelativeTime.format(device.lastSeen, now, l10n: l10n)}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (device.firmwareVersion != null ||
-                        device.model != null) ...[
-                      const SizedBox(height: DesignTokens.spaceXs),
-                      Text(
-                        [
-                          if (device.model != null)
-                            l10n.deviceModelShort(device.model!),
-                          if (device.firmwareVersion != null)
-                            l10n.deviceFirmwareShort(device.firmwareVersion!),
-                        ].join(' · '),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                    StatusDot(tone: pill.tone, size: 10),
+                    const SizedBox(width: DesignTokens.spaceSm),
+                    Expanded(
+                      child: Text(
+                        pill.label,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w700,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                    const SizedBox(height: DesignTokens.spaceSm),
-                    StatusChip(
-                      label: pill.label,
-                      tone: pill.tone,
-                      icon: pill.icon,
-                      isDense: true,
+                    ),
+                    const SizedBox(width: DesignTokens.spaceSm),
+                    Icon(
+                      online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                      size: 20,
+                      color: statusColor,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: DesignTokens.spaceMd),
-              // Widget bersama yang sama dengan Hero Beranda (ukuran
-              // default 56 di kedua tempat agar proporsinya identik).
-              BatteryRing(batteryPct: battery),
-            ],
+                const SizedBox(height: DesignTokens.spaceSm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            device.name,
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: DesignTokens.spaceXs),
+                          Text(
+                            '${l10n.deviceLastSeenLabel}: ${RelativeTime.format(device.lastSeen, now, l10n: l10n)}',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (meta.isNotEmpty) ...[
+                            const SizedBox(height: DesignTokens.spaceXs),
+                            Text(
+                              meta,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: DesignTokens.spaceMd),
+                    // Widget bersama yang sama dengan Beranda (56, tanpa
+                    // caption) supaya proporsinya identik di kedua tab.
+                    BatteryRing(batteryPct: device.batteryPct),
+                    const SizedBox(width: DesignTokens.spaceSm),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -229,10 +273,13 @@ class _MultiDeviceNote extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.all(DesignTokens.spaceMd),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spaceMd,
+        vertical: DesignTokens.spaceSm,
+      ),
+      decoration: ShapeDecoration(
+        color: colorScheme.secondaryContainer,
+        shape: const StadiumBorder(),
       ),
       child: Row(
         children: [
@@ -256,20 +303,27 @@ class _MultiDeviceNote extends StatelessWidget {
   }
 }
 
-/// Kartu Hubungkan: tombol QR Wi-Fi + bantuan singkat.
-class _ConnectCard extends StatelessWidget {
-  const _ConnectCard({required this.device});
+/// Aksi cepat 2×2: empat jalur yang benar-benar berfungsi.
+///
+/// Sinkron/Ucapkan/Mulai ulang memakai [command_actions.dart] (snackbar,
+/// konfirmasi, dan payload identik dengan layar Kontrol jarak jauh). QR Wi-Fi
+/// membuka layar provisi. Perintah tetap boleh dikirim saat alat offline.
+class _QuickActionsCard extends ConsumerWidget {
+  const _QuickActionsCard({required this.device});
 
   final Device device;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final deviceId = device.deviceId;
+    final online = device.connectivity == DeviceConnectivity.online;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: l10n.deviceConnectTitle),
+        SectionHeader(title: l10n.commandsQuickActions),
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: DesignTokens.spacePage,
@@ -277,29 +331,104 @@ class _ConnectCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(DesignTokens.spaceLg),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              color: scheme.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
+              border: Border.all(color: scheme.outlineVariant),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.deviceConnectBody,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: DesignTokens.spaceMd),
-                FilledButton.tonalIcon(
-                  onPressed: () =>
-                      DeviceWifiPath(device.deviceId).push(context),
-                  icon: const Icon(Icons.qr_code_rounded),
-                  label: Text(l10n.deviceShowQr),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final tileWidth =
+                    (constraints.maxWidth - DesignTokens.spaceMd) / 2;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: DesignTokens.spaceMd,
+                      runSpacing: DesignTokens.spaceMd,
+                      children: [
+                        SizedBox(
+                          width: tileWidth,
+                          child: _QuickActionTile(
+                            icon: Icons.sync_rounded,
+                            label: l10n.commandsSyncNow,
+                            subtitle: l10n.commandsSyncNowBody,
+                            background: scheme.primaryContainer,
+                            foreground: scheme.onPrimaryContainer,
+                            onTap: () => sendCommandAction(
+                              context,
+                              ref,
+                              deviceId: deviceId,
+                              type: CommandType.syncNow,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _QuickActionTile(
+                            icon: Icons.qr_code_rounded,
+                            label: l10n.deviceShowQr,
+                            subtitle: l10n.deviceQrActionBody,
+                            background: scheme.tertiaryContainer,
+                            foreground: scheme.onTertiaryContainer,
+                            onTap: () => DeviceWifiPath(deviceId).push(context),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _QuickActionTile(
+                            icon: Icons.record_voice_over_rounded,
+                            label: l10n.commandsSpeakText,
+                            subtitle: l10n.commandsSpeakTextBody,
+                            background: scheme.secondaryContainer,
+                            foreground: scheme.onSecondaryContainer,
+                            onTap: () => sendSpeakTextAction(
+                              context,
+                              ref,
+                              deviceId: deviceId,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _QuickActionTile(
+                            icon: Icons.restart_alt_rounded,
+                            label: l10n.commandsRestart,
+                            subtitle: l10n.commandsRestartBody,
+                            background: scheme.surfaceContainerHigh,
+                            foreground: scheme.onSurfaceVariant,
+                            onTap: () => sendRestartAction(
+                              context,
+                              ref,
+                              deviceId: deviceId,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!online) ...[
+                      const SizedBox(height: DesignTokens.spaceLg),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.cloud_off_rounded,
+                            size: 16,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: DesignTokens.spaceSm),
+                          Expanded(
+                            child: Text(
+                              l10n.deviceControlOfflineNote,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -308,34 +437,104 @@ class _ConnectCard extends StatelessWidget {
   }
 }
 
-/// Kartu Kontrol fungsional: volume, sinkron, ucapkan, mulai ulang.
+/// Satu ubin aksi: badge ikon 40 dp, judul dan keterangan singkat.
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.background,
+    required this.foreground,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final Color background;
+  final Color foreground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(DesignTokens.radiusCard);
+
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(DesignTokens.spaceMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: DesignTokens.kpiBadgeSize,
+                height: DesignTokens.kpiBadgeSize,
+                decoration: ShapeDecoration(
+                  color: background,
+                  shape: const CircleBorder(),
+                ),
+                child: Icon(icon, size: 20, color: foreground),
+              ),
+              const SizedBox(height: DesignTokens.spaceSm),
+              Text(
+                label,
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  height: 1.25,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu Volume — satu perintah `set_volume` per penyesuaian selesai.
 ///
-/// Semua aksi benar-benar mengirim perintah lewat `command_actions.dart`
-/// (bukan sekadar pintasan ke layar lain). Perintah tetap boleh dikirim saat
-/// alat offline — device menjalankannya begitu tersambung kembali, dengan
-/// catatan jujur di bawah tombol selama alat tidak tersambung.
-class _ControlCard extends ConsumerStatefulWidget {
-  const _ControlCard({required this.device});
+/// Angka memakai `tabularFigures` agar tidak bergeser saat slider digeser.
+class _VolumeCard extends ConsumerStatefulWidget {
+  const _VolumeCard({required this.device});
 
   final Device device;
 
   @override
-  ConsumerState<_ControlCard> createState() => _ControlCardState();
+  ConsumerState<_VolumeCard> createState() => _VolumeCardState();
 }
 
-class _ControlCardState extends ConsumerState<_ControlCard> {
+class _VolumeCardState extends ConsumerState<_VolumeCard> {
   int _volume = 70;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final deviceId = widget.device.deviceId;
-    final isOnline = widget.device.connectivity == DeviceConnectivity.online;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(title: l10n.deviceControlTitle),
         Padding(
@@ -343,11 +542,16 @@ class _ControlCardState extends ConsumerState<_ControlCard> {
             horizontal: DesignTokens.spacePage,
           ),
           child: Container(
-            padding: const EdgeInsets.all(DesignTokens.spaceLg),
+            padding: const EdgeInsets.fromLTRB(
+              DesignTokens.spaceLg,
+              DesignTokens.spaceMd,
+              DesignTokens.spaceLg,
+              DesignTokens.spaceSm,
+            ),
             decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLow,
+              color: scheme.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-              border: Border.all(color: colorScheme.outlineVariant),
+              border: Border.all(color: scheme.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -357,18 +561,21 @@ class _ControlCardState extends ConsumerState<_ControlCard> {
                     Icon(
                       Icons.volume_up_rounded,
                       size: 18,
-                      color: colorScheme.onSurfaceVariant,
+                      color: scheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: DesignTokens.spaceSm),
                     Expanded(
                       child: Text(
                         l10n.commandsVolumeLabel,
-                        style: textTheme.bodyMedium,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     Text(
                       '$_volume',
                       style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -393,60 +600,6 @@ class _ControlCardState extends ConsumerState<_ControlCard> {
                     ),
                   ),
                 ),
-                const SizedBox(height: DesignTokens.spaceSm),
-                Wrap(
-                  spacing: DesignTokens.spaceSm,
-                  runSpacing: DesignTokens.spaceSm,
-                  children: [
-                    FilledButton.tonalIcon(
-                      onPressed: () => sendCommandAction(
-                        context,
-                        ref,
-                        deviceId: deviceId,
-                        type: CommandType.syncNow,
-                      ),
-                      icon: const Icon(Icons.sync_rounded, size: 18),
-                      label: Text(l10n.commandsSyncNow),
-                    ),
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.record_voice_over_rounded,
-                        size: 18,
-                      ),
-                      label: Text(l10n.commandsSpeakText),
-                      onPressed: () =>
-                          sendSpeakTextAction(context, ref, deviceId: deviceId),
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.restart_alt_rounded, size: 18),
-                      label: Text(l10n.commandsRestart),
-                      onPressed: () =>
-                          sendRestartAction(context, ref, deviceId: deviceId),
-                    ),
-                  ],
-                ),
-                if (!isOnline) ...[
-                  const SizedBox(height: DesignTokens.spaceMd),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.cloud_off_rounded,
-                        size: 16,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: DesignTokens.spaceSm),
-                      Expanded(
-                        child: Text(
-                          l10n.deviceControlOfflineNote,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
@@ -585,7 +738,10 @@ class _CommandsSection extends ConsumerWidget {
   }
 }
 
-/// Kartu tonal yang membungkus daftar ringkasan aktivitas.
+/// Kartu ringan yang membungkus daftar ringkasan aktivitas.
+///
+/// Permukaannya sama dengan kartu aktivitas Beranda (`surfaceContainerLowest`
+/// + hairline) supaya kedua tab tidak terasa seperti dua aplikasi berbeda.
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({required this.child});
 
@@ -597,7 +753,7 @@ class _ActivityCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spacePage),
       child: Material(
-        color: colorScheme.surfaceContainerLow,
+        color: colorScheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
           side: BorderSide(color: colorScheme.outlineVariant),
@@ -870,6 +1026,8 @@ StatusPalette _tonePalette(BuildContext context, AppStatusTone tone) {
   };
 }
 
+/// Skeleton mengikuti susunan akhir (hero → aksi cepat → aktivitas) agar
+/// konten tidak melompat saat data perangkat tiba.
 class _DevicesLoading extends StatelessWidget {
   const _DevicesLoading();
 
@@ -878,12 +1036,22 @@ class _DevicesLoading extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.all(DesignTokens.spacePage),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Skeleton.card(),
-          SizedBox(height: DesignTokens.spaceMd),
-          Skeleton.line(),
+          Skeleton(
+            height: 132,
+            borderRadius: BorderRadius.all(
+              Radius.circular(DesignTokens.radiusHero),
+            ),
+          ),
+          SizedBox(height: DesignTokens.spaceSection),
+          Skeleton.line(width: 120),
           SizedBox(height: DesignTokens.spaceSm),
-          Skeleton.line(),
+          Skeleton.card(),
+          SizedBox(height: DesignTokens.spaceSection),
+          Skeleton.line(width: 140),
+          SizedBox(height: DesignTokens.spaceSm),
+          Skeleton.card(),
         ],
       ),
     );

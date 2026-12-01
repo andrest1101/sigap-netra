@@ -232,14 +232,11 @@ void main() {
       await settle(tester);
       final before = graph.commands.itemsForTest.length;
 
-      // `FilledButton.tonalIcon` menghasilkan subclass privat, jadi finder
-      // berbasis tipe generik tidak cukup — cari lewat labelnya.
+      // Aksi cepat sekarang berupa ubin bertap (InkWell), bukan chip/FilledButton.
       final button = find
           .ancestor(
             of: find.text('Sinkronkan sekarang'),
-            matching: find.byWidgetPredicate(
-              (widget) => widget is FilledButton,
-            ),
+            matching: find.byType(InkWell),
           )
           .first;
       await tester.ensureVisible(button);

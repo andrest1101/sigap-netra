@@ -26,6 +26,7 @@ import '../utils/motion_policy.dart';
 import '../widgets/fade_through_branch_container.dart';
 import '../widgets/lens_ring.dart';
 import '../widgets/logo_mark.dart';
+import '../widgets/motion_page.dart';
 
 /// Nama path route sebagai konstanta.
 ///
@@ -347,16 +348,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: const OnboardingScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: const LoginScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (context, state) => ForgotPasswordScreen(
-          initialEmail: state.extra is String ? state.extra as String : null,
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: ForgotPasswordScreen(
+            initialEmail: state.extra is String ? state.extra as String : null,
+          ),
         ),
       ),
       StatefulShellRoute(
@@ -392,8 +405,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: AppRoutes.historyDetail,
-                builder: (context, state) => HistoryDetailScreen(
-                  detectionId: state.pathParameters['detectionId']!,
+                pageBuilder: (context, state) => motionPage<void>(
+                  context: context,
+                  key: state.pageKey,
+                  child: HistoryDetailScreen(
+                    detectionId: state.pathParameters['detectionId']!,
+                  ),
                 ),
               ),
             ],
@@ -406,20 +423,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: AppRoutes.deviceDetail,
-                builder: (context, state) => DeviceDetailScreen(
-                  deviceId: state.pathParameters['deviceId']!,
+                pageBuilder: (context, state) => motionPage<void>(
+                  context: context,
+                  key: state.pageKey,
+                  child: DeviceDetailScreen(
+                    deviceId: state.pathParameters['deviceId']!,
+                  ),
                 ),
               ),
               GoRoute(
                 path: AppRoutes.deviceWifi,
-                builder: (context, state) => WifiProvisioningScreen(
-                  deviceId: state.pathParameters['deviceId']!,
+                pageBuilder: (context, state) => motionPage<void>(
+                  context: context,
+                  key: state.pageKey,
+                  child: WifiProvisioningScreen(
+                    deviceId: state.pathParameters['deviceId']!,
+                  ),
                 ),
               ),
               GoRoute(
                 path: AppRoutes.deviceCommands,
-                builder: (context, state) =>
-                    CommandsScreen(deviceId: state.pathParameters['deviceId']),
+                pageBuilder: (context, state) => motionPage<void>(
+                  context: context,
+                  key: state.pageKey,
+                  child: CommandsScreen(
+                    deviceId: state.pathParameters['deviceId'],
+                  ),
+                ),
               ),
             ],
           ),
@@ -428,16 +458,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Pengaturan (v3): bukan tab — dibuka lewat avatar, route top-level.
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: const SettingsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.settingsConnection,
-        builder: (context, state) => const ConnectionLogsScreen(),
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: const ConnectionLogsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.settingsConnectionDevice,
-        builder: (context, state) =>
-            ConnectionLogsScreen(deviceId: state.pathParameters['deviceId']),
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: ConnectionLogsScreen(
+            deviceId: state.pathParameters['deviceId'],
+          ),
+        ),
       ),
     ],
   );

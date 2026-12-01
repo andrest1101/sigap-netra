@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/design_tokens.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/history_insights.dart';
@@ -25,13 +26,13 @@ import '../../domain/entities/history_insights.dart';
 /// dalam … hari terakhir") dan isi grafik dikeluarkan dari pohon semantik —
 /// batang tidak dapat dibaca satu per satu oleh pembaca layar, jadi angkanya
 /// diringkas, bukan dibacakan bertumpuk.
-class DailyReadingsChart extends StatelessWidget {
+class DailyReadingsChart extends StatefulWidget {
   const DailyReadingsChart({required this.insights, super.key});
 
   final HistoryInsights insights;
 
   /// Tinggi area batang (tanpa ruang angka di atas batang).
-  static const double _plotHeight = 140;
+  static const double _plotHeight = 156;
 
   /// Ruang angka total di atas setiap batang.
   static const double _valueLabelHeight = 16;
@@ -57,12 +58,67 @@ class DailyReadingsChart extends StatelessWidget {
     (max: 1000, interval: 250),
   ];
 
+  static ({int max, int interval}) _axisFor(int peak) {
+    for (final step in _axisLadder) {
+      if (peak <= step.max) return step;
+    }
+    return (max: peak, interval: (peak / 4).ceil().clamp(1, peak));
+  }
+
+  @override
+  State<DailyReadingsChart> createState() => _DailyReadingsChartState();
+}
+
+class _DailyReadingsChartState extends State<DailyReadingsChart>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: DesignTokens.animationSlow,
+    )..forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MotionPolicy.reduceAnimations(context)) _controller.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(DailyReadingsChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.insights.window != widget.insights.window &&
+        !MotionPolicy.reduceAnimations(context)) {
+      _controller
+        ..reset()
+        ..forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => _buildChart(context, _controller.value),
+    );
+  }
+
+  Widget _buildChart(BuildContext context, double progress) {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final insights = widget.insights;
     final buckets = insights.buckets;
     final peak = buckets.fold(
       0,
@@ -72,9 +128,9 @@ class DailyReadingsChart extends StatelessWidget {
     // data cukup tidak digambar.
     if (peak == 0) return const SizedBox.shrink();
 
-    final axis = _axisFor(peak);
+    final axis = DailyReadingsChart._axisFor(peak);
     final isDaily = insights.window.isDaily;
-    final barWidth = isDaily ? 20.0 : 36.0;
+    final barWidth = isDaily ? 22.0 : 40.0;
     final ticks = [
       for (var value = axis.interval; value <= axis.max; value += axis.interval)
         value,
@@ -91,13 +147,17 @@ class DailyReadingsChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: _plotHeight + _valueLabelHeight,
+              height:
+                  DailyReadingsChart._plotHeight +
+                  DailyReadingsChart._valueLabelHeight,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   SizedBox(
-                    width: _axisWidth,
-                    height: _plotHeight + _valueLabelHeight,
+                    width: DailyReadingsChart._axisWidth,
+                    height:
+                        DailyReadingsChart._plotHeight +
+                        DailyReadingsChart._valueLabelHeight,
                     child: Stack(
                       children: [
                         for (final tick in ticks)
@@ -110,8 +170,10 @@ class DailyReadingsChart extends StatelessWidget {
                             top: tick == axis.max ? 0 : null,
                             bottom: tick == axis.max
                                 ? null
-                                : _valueLabelHeight +
-                                      tick / axis.max * _plotHeight -
+                                : DailyReadingsChart._valueLabelHeight +
+                                      tick /
+                                          axis.max *
+                                          DailyReadingsChart._plotHeight -
                                       7,
                             child: Text(
                               NumberFormatId.integer(tick),
@@ -131,8 +193,10 @@ class DailyReadingsChart extends StatelessWidget {
                             left: 0,
                             right: 0,
                             bottom:
-                                _valueLabelHeight +
-                                tick / axis.max * _plotHeight,
+                                DailyReadingsChart._valueLabelHeight +
+                                tick /
+                                    axis.max *
+                                    DailyReadingsChart._plotHeight,
                             child: Container(
                               height: 1,
                               color: colorScheme.outlineVariant.withValues(
@@ -149,6 +213,7 @@ class DailyReadingsChart extends StatelessWidget {
                                   bucket: bucket,
                                   axisMax: axis.max,
                                   width: barWidth,
+                                  progress: progress,
                                 ),
                               ),
                           ],
@@ -162,13 +227,17 @@ class DailyReadingsChart extends StatelessWidget {
             const SizedBox(height: DesignTokens.spaceSm),
             Row(
               children: [
-                const SizedBox(width: _axisWidth),
+                const SizedBox(width: DailyReadingsChart._axisWidth),
                 for (final bucket in buckets)
                   Expanded(
                     child: Text(
                       isDaily
-                          ? _weekday.format(bucket.range.start)
-                          : _dayMonth.format(bucket.range.start),
+                          ? DailyReadingsChart._weekday.format(
+                              bucket.range.start,
+                            )
+                          : DailyReadingsChart._dayMonth.format(
+                              bucket.range.start,
+                            ),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       style: textTheme.labelSmall?.copyWith(
@@ -183,15 +252,6 @@ class DailyReadingsChart extends StatelessWidget {
       ),
     );
   }
-
-  static ({int max, int interval}) _axisFor(int peak) {
-    for (final step in _axisLadder) {
-      if (peak <= step.max) return step;
-    }
-    // Nilai di luar tangga (mis. > 1.000 pembacaan dalam satu minggu): pakai
-    // puncak apa adanya agar batang tertinggi tidak terpotong.
-    return (max: peak, interval: (peak / 4).ceil().clamp(1, peak));
-  }
 }
 
 /// Satu batang bertumpuk: uang di bawah, teks di atasnya, ujung membulat.
@@ -200,11 +260,13 @@ class _Bar extends StatelessWidget {
     required this.bucket,
     required this.axisMax,
     required this.width,
+    required this.progress,
   });
 
   final InsightBucket bucket;
   final int axisMax;
   final double width;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -215,12 +277,11 @@ class _Bar extends StatelessWidget {
     final total = bucket.total;
     // Batang sekecil apa pun tetap terlihat (min 4 px) supaya hari dengan satu
     // pembacaan tidak tampak seperti hari kosong.
-    final height = total == 0
+    final rawHeight =
+        total / axisMax * DailyReadingsChart._plotHeight * progress;
+    final height = total == 0 || progress == 0
         ? 0.0
-        : (total / axisMax * DailyReadingsChart._plotHeight).clamp(
-            4.0,
-            DailyReadingsChart._plotHeight,
-          );
+        : rawHeight.clamp(4.0, DailyReadingsChart._plotHeight);
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -243,7 +304,7 @@ class _Bar extends StatelessWidget {
           width: width,
           height: height,
           child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
             child: Column(
               // `stretch`: `ColoredBox` tanpa anak menyusut jadi nol pada
               // sumbu lintang yang longgar — batang akan tak terlihat.

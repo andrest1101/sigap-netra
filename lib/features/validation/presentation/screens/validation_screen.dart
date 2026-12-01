@@ -14,6 +14,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/segmented_track.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../devices/presentation/providers/devices_providers.dart';
@@ -105,8 +106,25 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
                     DesignTokens.spacePage,
                     0,
                   ),
-                  child: _FilterSegmented(
-                    filter: _filter,
+                  child: SegmentedTrack<_ValidationFilter>(
+                    options: [
+                      SegmentedTrackOption(
+                        value: _ValidationFilter.all,
+                        label: l10n.validationFilterAll,
+                        icon: Icons.grid_view_rounded,
+                      ),
+                      SegmentedTrackOption(
+                        value: _ValidationFilter.money,
+                        label: l10n.validationFilterMoney,
+                        icon: Icons.payments_rounded,
+                      ),
+                      SegmentedTrackOption(
+                        value: _ValidationFilter.text,
+                        label: l10n.validationFilterText,
+                        icon: Icons.text_snippet_rounded,
+                      ),
+                    ],
+                    selected: _filter,
                     onChanged: (value) => setState(() {
                       _filter = value;
                       _index = 0;
@@ -255,131 +273,6 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     final l10n = AppLocalizations.of(context);
     if (error is AppFailure) return failureMessage(error, l10n);
     return l10n.stateErrorBody;
-  }
-}
-
-/// Filter kategori bergaya segmented modern: satu track pil dengan thumb
-/// putih yang meluncur ke segmen aktif, ikon + label sebaris. Bukan chip
-/// mengambang dan bukan kotak bergaris, supaya terasa ringan seperti mockup.
-class _FilterSegmented extends StatelessWidget {
-  const _FilterSegmented({required this.filter, required this.onChanged});
-
-  final _ValidationFilter filter;
-  final ValueChanged<_ValidationFilter> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedAlign(
-              alignment: switch (filter) {
-                _ValidationFilter.all => Alignment.centerLeft,
-                _ValidationFilter.money => Alignment.center,
-                _ValidationFilter.text => Alignment.centerRight,
-              },
-              duration: DesignTokens.animationMedium,
-              curve: DesignTokens.motionCurve,
-              child: Container(
-                width: constraints.maxWidth / 3,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: DesignTokens.softShadow,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                _segment(
-                  context,
-                  _ValidationFilter.all,
-                  l10n.validationFilterAll,
-                  Icons.grid_view_rounded,
-                ),
-                _segment(
-                  context,
-                  _ValidationFilter.money,
-                  l10n.validationFilterMoney,
-                  Icons.payments_rounded,
-                ),
-                _segment(
-                  context,
-                  _ValidationFilter.text,
-                  l10n.validationFilterText,
-                  Icons.text_snippet_rounded,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _segment(
-    BuildContext context,
-    _ValidationFilter value,
-    String label,
-    IconData icon,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    final active = filter == value;
-    final foreground = active ? scheme.primary : scheme.onSurfaceVariant;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: active,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: () => onChanged(value),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignTokens.spaceXs,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 16, color: foreground),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    // Label tetap utuh saat teks sistem 1,3x: mengecil
-                    // proporsional, bukan terpotong elipsis.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: foreground,
-                              fontWeight: active
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

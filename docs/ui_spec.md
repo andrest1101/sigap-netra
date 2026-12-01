@@ -41,6 +41,27 @@ baris **Ingat saya** (prefill email) + **Lupa kata sandi?**, bonus halaman
 tampil sekali per instalasi sebelum login. Tab utama tetap "Lensa" datar;
 gradien/glow hanya dipakai di alur masuk. Detail di §5.7 dan §5.8.
 
+**v4.5 (1 Des 2026):** area sentuh segmented Riwayat dan Validasi diperluas
+menjadi seluruh tinggi track (48 dp) melalui widget bersama `SegmentedTrack`;
+gaya visual dan perilaku pilihan tetap sama. Tab Perangkat disegarkan mengikuti
+bahasa visual v4: kartu status hero dengan baterai, empat aksi cepat dalam grid,
+kartu volume terpisah, dan timeline aktivitas berpermukaan terang. Semua aksi,
+data, rute, dan kontrak cloud tetap sama. Detail di §5.2, §5.3, dan §5.4.
+
+**Motion v1 (1 Des 2026):** navigasi push antarlayar memakai transisi bersama
+fade + slide vertikal sangat ringan (8 dp, 250 ms, ease-out), menghormati
+preferensi Reduce Motion sistem. Perpindahan empat tab tetap memakai
+fade-through yang sudah ada; animasi khusus (Validasi, onboarding, QR, grafik,
+angka, foto, status) tetap menjadi pemilik transisinya sendiri. Jangan
+mengulang entrance pada setiap snapshot realtime dan jangan menganimasikan
+dekorasi tanpa fungsi. Detail kebijakan dan matriks cakupan di §2.1.
+
+**Motion Statistik v2 (1 Des 2026):** grafik Riwayat tumbuh halus ketika
+pengguna berpindah antara 7 hari dan 4 minggu; pembaruan agregat realtime dalam
+rentang yang sama tidak memutar ulang grafik. Ring akurasi dan angka KPI
+berhitung menuju nilai baru. Motion mengikuti `MotionPolicy`/Reduce Motion dan
+tidak mengubah data agregat, rumus, query, atau aksesibilitas label grafik.
+
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
 Pengguna: **pendamping / keluarga / peneliti** (bukan penyandang tunanetra). Platform: Android (prioritas uji), iOS (kode lintas platform). Material 3, **terang-saja** (keputusan produk 2026-10-18: mode gelap dihapus). Semua teks Bahasa Indonesia lewat `lib/l10n/app_id.arb`.
@@ -60,6 +81,26 @@ Elemen khas (signature):
 - **Kartu tonal** (warna permukaan M3 bertingkat) untuk semua permukaan. **Soft shadow tipis hanya untuk kartu ringkasan** (hero, KPI/bento, tren) agar terangkat dari scaffold lavender; kartu seksi dan baris daftar tetap hairline tanpa shadow. Ini pengecualian sadar v3.1, bukan kembalinya "kartu putih bershadow".
 
 ## 2. Design Tokens
+
+### 2.1 Motion
+
+- Navigasi push: fade + slide 8 dp, 250 ms, `easeOutCubic`; balik memakai fade
+  dengan kurva masuk yang tenang. Route tab tidak memakai transisi ini karena
+  shell sudah mengelola fade-through.
+- Komponen: cepat 200 ms, standar 250 ms, penekanan maksimum 300 ms; kurva
+  standar `easeOutCubic`. Hindari bounce/overshoot dan gerakan berulang yang
+  tidak menyampaikan informasi.
+- Hormati `MediaQuery.disableAnimations`: durasi navigasi menjadi nol dan
+  motion non-esensial harus disederhanakan. Informasi/status tetap disampaikan
+  secara visual dan semantik tanpa bergantung pada animasi.
+- Entrance konten hanya saat masuk pertama, bukan pada setiap rebuild/snapshot.
+  Perubahan realtime cukup menganimasi nilai/indikator yang benar-benar berubah.
+- Konten tab dengan `LargeTitleScaffold` memakai satu entrance fade + slide
+  8 dp/250 ms; `EmptyView`/`ErrorView` standalone mengikuti pola yang sama.
+  `StaggeredIn` menggunakan token motion standar. Hindari membungkus konten
+  `LargeTitleScaffold` sekali lagi dengan entrance yang sama.
+- Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
+  tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 
 ### Warna
 
@@ -203,7 +244,9 @@ tetap satu-satunya aksi yang mengirim validasi.
   tiga segmen sama lebar, thumb `surface` berbayang yang meluncur (250 ms,
   `Curves.easeOutCubic`) ke segmen aktif. Ikon 16 dp + label sebaris; warna
   depan `primary` saat aktif, `onSurfaceVariant` saat tidak. FittedBox menjaga
-  label utuh pada teks sistem 1,3x.
+  label utuh pada teks sistem 1,3x. **Seluruh permukaan segmen** (termasuk
+  area atas/bawah ikon-label) menjadi target sentuh; implementasi bersama
+  `SegmentedTrack`.
 - **Satu lembar kartu:** foto 4:3 menyatu dengan panel "Hasil Pembacaan" dalam
   satu kontainer radius 20 + hairline, kategori + nama perangkat, nilai besar
   dengan kotak keyakinan, divider, metrik jarak/waktu baca, lalu catatan info
@@ -234,11 +277,16 @@ tetap satu-satunya aksi yang mengirim validasi.
 ### 5.3 Riwayat
 
 - **App bar:** "Riwayat", subjudul jujur jumlah yang dimuat ("N pembacaan tersimpan"; "N+ pembacaan dimuat" bila masih ada halaman berikut), menu ⋯ (Reset status validasi…, Ekspor CSV, Bagikan ringkasan). **Ekspor CSV** membuka dialog persetujuan (teks OCR dapat memuat data pribadi) sebelum menulis berkas; isinya maksimal **500 pembacaan terbaru sesuai filter aktif** (kategori + status) sebagai CSV titik-koma + BOM UTF-8 (langsung rapi di Excel Indonesia); berkas dibuat di perangkat pengguna lalu dibuka lewat share sheet, dan bila filter memuat lebih banyak baris pengguna diberi tahu bahwa hasilnya terpotong.
-- **Segmen:** **Daftar | Statistik** sebagai track stadium 48 dp dengan thumb `surface` berbayang yang meluncur 250 ms (`Curves.easeOutCubic`) ke segmen aktif — pola yang sama dengan filter Validasi §5.2, bukan `SegmentedButton` kotak bergaris. Ikon 16 dp + label sebaris; `FittedBox` menjaga label utuh pada teks sistem 1,3x.
+- **Segmen:** **Daftar | Statistik** sebagai track stadium 48 dp dengan thumb `surface` berbayang yang meluncur 250 ms (`Curves.easeOutCubic`) ke segmen aktif — pola yang sama dengan filter Validasi §5.2, bukan `SegmentedButton` kotak bergaris. Ikon 16 dp + label sebaris; `FittedBox` menjaga label utuh pada teks sistem 1,3x. Seluruh permukaan segmen, bukan hanya area label, dapat diketuk melalui `SegmentedTrack`.
 - **Header panel Statistik:** "Pembacaan per hari", "Jenis pembacaan", dan "Status validasi" memakai `SectionHeader` halaman (16/SemiBold) yang sama dengan tab lain — bukan header privat.
 - **Daftar:** filter chip kategori (Semua · Uang · Menu/Teks) + chip Saring yang membuka sheet filter status (Semua · Belum · Cocok · Tidak cocok; tutup sheet tanpa memilih mempertahankan filter aktif — tidak me-reset diam-diam). **Dikelompokkan per hari** ("Hari ini", "Kemarin", tanggal) dengan nomor urut global. Header hari memuat ringkasan jujur di kanan: `{N} pembacaan · {uang} uang · {teks} teks` untuk grup yang sudah lengkap, dan `{N}+ pembacaan` **tanpa** rincian jenis untuk grup terakhir yang masih terpotong halaman berikut — jangan mengklaim angka yang belum diambil. **Satu kartu per pembacaan** mengikuti panel "Detail Riwayat" mockup: kontainer radius 20, `surfaceContainerLowest` + hairline `outlineVariant`, padding 12, diapit 4 dp agar terbaca sebagai tumpukan kartu. Isi kartu: thumbnail 56/radius 14 (`ThumbnailTile`: foto bila ada, **ikon kategori uang/teks** bila tanpa gambar — bukan ikon "gambar rusak" yang menyesatkan, skeleton saat memuat; tanpa unduh di query daftar — lazy per kartu via `media/{id}`); label satu baris `{jenis} — {nilai}` (mis. "Uang — Rp 100.000") SemiBold; status validasi sebagai **teks berwarna** `ok/bad/warn.content` dan keyakinan + jarak sebagai teks tenang (`95% · 30 cm`, jarak dihilangkan bila tidak dikirim); baris `No. N · HH.mm`; lalu glyph status bulat 32 (`container` + `content`, ikon check/close/schedule — bukan warna saja) dan chevron 18. Status & metrik berada dalam `Wrap` supaya di layar 360 dp turun ke run berikutnya, bukan terpotong. Halaman berikutnya lewat tombol **Muat lagi** (`FilledButton.tonalIcon`); bila semua halaman sudah dimuat, muncul teks "Inilah seluruh riwayat.". **Geser untuk menghapus**: latar `bad.container`, konfirmasi SEBELUM hapus via `ConfirmSheet` (tanpa Undo — Firestore tak bisa undelete dan app dilarang membuat ulang deteksi, skema §1). Ketuk → detail (foto besar Hero bila ada thumbnail — ketuk foto atau tombol zoom di sudutnya untuk membuka penampil layar penuh `PhotoViewerScreen` — panel informatif bila tanpa thumbnail, label, kartu OCR + Salin, MetricChip, "Divalidasi oleh UID · waktu", tombol Cocok `ok.solid` / Tidak cocok `outlined bad.solid` sama seperti Validasi §5.2, Bagikan + Hapus di app bar).
 - **Empty state (3 kasus, jujur — pola Validasi §5.2):** ① belum ada perangkat → "Belum ada perangkat terhubung" + "Buka Perangkat"; ② riwayat benar-benar kosong → "Belum ada pembacaan"; ③ filter aktif kosong → "Tidak ada hasil untuk filter ini" + "Tampilkan semua" (reset kategori + status sekaligus).
 - **Statistik (P1):** pemilih rentang **7 hari terakhir | 4 minggu terakhir** (ChoiceChip). Semua angka dari `count()` agregat — grafik **tidak pernah** mengunduh dokumen (skema §7.3 poin 3): 7 hari = 17 hitungan, 4 minggu = 11 hitungan, dijalankan paralel.
+- Saat rentang berubah, batang tumbuh dalam durasi motion standar; ring dan KPI
+  berhitung ke hasil agregat baru. Pembaruan realtime pada jendela aktif tidak
+  mengulang entrance grafik. Semua animasi non-esensial langsung disederhanakan
+  ketika Reduce Motion sistem aktif.
+  - **Polesan visual 2026-12-01:** pemilih rentang memakai `SegmentedTrack` penuh dengan ikon kalender. Hero akurasi memiliki eyebrow “Ringkasan periode”, gradien permukaan lembut, dan tiga KPI berikon; angka tetap hanya total, rata-rata/hari, dan menunggu (tanpa tren/perbandingan yang tidak didukung data). Header grafik menampilkan badge “Rincian”; bagan diperbesar dengan batang yang lebih tegas. Pertahankan desain responsif dan semua state di bawah.
   - **Hero akurasi:** `LensRing` 92 dengan warna `ok.solid`, persen besar di tengah, judul "Akurasi bacaan", keterangan "dari {N} validasi" (hanya validasi manusia); bila belum ada validasi di rentang itu → ring tanpa nilai + "Belum ada validasi pada rentang ini". Akurasi = `cocok / (cocok + tidak cocok)`; **menunggu tidak pernah dihitung benar** (integritas validasi).
   - **Strip KPI 3 sel:** Total pembacaan · Per hari (≈ rata-rata, dibulatkan) · Menunggu validasi (aksen `warn`).
   - **Grafik batang bertumpuk** per hari/minggu: uang = `primary`, teks = `tertiary`, label nilai di atas tiap batang, garis bantu + label sumbu, legenda kecil, dan **satu** label semantik untuk pembaca layar (batangnya di-exclude supaya tidak dibacakan berulang). Batang mingguan = blok 7 hari yang berakhir hari ini (4 × 7 = 28 hari, tidak ada blok terpotong).
@@ -249,11 +297,11 @@ tetap satu-satunya aksi yang mengirim validasi.
 
 ### 5.4 Perangkat
 
-- **Kepala:** ringkasan status (titik status, baterai, versi firmware/model, terakhir terlihat/sinkron).
+- **Kepala:** kartu hero berpermukaan terang (`surfaceContainerLowest`), hairline dan soft shadow: titik + label status serta ikon Wi-Fi, nama perangkat, terakhir terlihat, model/firmware bila tersedia, dan `BatteryRing` 56 dp bersama Beranda. Tap kartu membuka detail.
 - **Detail perangkat:** hero identitas + tiga kartu seksi ber-`SectionHeader.inset`: **Informasi perangkat** (model, firmware, Wi-Fi, baterai, jumlah boot), **Privasi dan data** (status thumbnail dan catatan read-only), dan **Aksi**. Tindakan **Pasang Wi-Fi**, **Kontrol jarak jauh**, dan **Log koneksi** memakai `ActionTile` (bukan `ActionChip` mengambang).
-- **Hubungkan:** kartu dengan tombol **Tampilkan QR Wi-Fi** + teks bantuan singkat → `/wifi-qr`.
-- **Kontrol (fungsional sejak 2026-10-18):** slider **Volume** (satu perintah `set_volume` per penyesuaian selesai, bukan per geseran; angka tabular), **Sinkronkan sekarang**, **Ucapkan teks** (sheet teks, batas 200 karakter), dan **Mulai ulang** (konfirmasi dulu). Perintah boleh dikirim saat alat offline — diantre dan dieksekusi saat alat kembali, dengan catatan jujur di bawah tombol selama alat tidak tersambung; status menunggu selalu berbunyi **"Menunggu alat · {waktu}"**, tidak pernah "kedaluwarsa".
-- **Timeline dua kartu terpisah (2026-10-20):** masing-masing kartu tonal `surfaceContainerLow` + hairline, padding baris 12/16, leading ikon 40 dp bernada status, divider inset 16, tinggi baris ±56–64 dp.
+- **Aksi cepat:** kartu grid 2×2 berisi **Sinkronkan sekarang**, **Tampilkan QR Wi-Fi**, **Ucapkan teks**, **Mulai ulang**. Setiap tile punya ikon tonal 40 dp, judul, keterangan singkat, dan target sentuh penuh. Perintah memakai `command_actions.dart`, QR membuka `/wifi-qr`; Ucapkan memakai sheet batas 200 karakter dan Mulai ulang tetap meminta konfirmasi.
+- **Volume:** kartu terpisah dengan slider 0–100, angka tabular, dan satu perintah `set_volume` per penyesuaian selesai (bukan per geseran). Perintah boleh dikirim saat alat offline — diantre dan dieksekusi saat alat kembali; catatan offline tampil sekali di bawah Aksi cepat. Status menunggu selalu berbunyi **"Menunggu alat · {waktu}"**, tidak pernah "kedaluwarsa".
+- **Timeline dua kartu terpisah (2026-10-20):** masing-masing kartu `surfaceContainerLowest` + hairline (selaras aktivitas Beranda), padding baris 12/16, leading ikon 40 dp bernada status, divider inset 16, tinggi baris ±56–64 dp.
   - **Kejadian terakhir:** maksimal **4 event terbaru**; pesan SemiBold + meta `waktu · kategori` (Jaringan/Perintah/Sistem/Pembacaan/Kejadian) + chip severity. **Kode mentah** (`wlan_disconnected`, `command_failed`) hanya tampil di Log koneksi, bukan di kartu. "Lihat semua" → Log koneksi.
   - **Perintah terakhir:** maksimal **3 perintah terbaru**; judul + baris waktu + chip status. "Lihat semua" → layar Kontrol jarak jauh. Kosong → "Belum ada perintah yang dikirim dari aplikasi".
   - Saringan severity **tidak** ditampilkan di tab ini: saringan di kartu hanya akan menyaring 50 event yang sudah dimuat. Saringan menyeluruh (query server + paginasi) ada di **Log koneksi**.

@@ -2056,6 +2056,18 @@ abstract class AppLocalizations {
   /// **'4 minggu terakhir'**
   String get historyStatsRange4Weeks;
 
+  /// No description provided for @historyStatsOverview.
+  ///
+  /// In id, this message translates to:
+  /// **'RINGKASAN PERIODE'**
+  String get historyStatsOverview;
+
+  /// No description provided for @historyStatsAnalysisBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'RINCIAN'**
+  String get historyStatsAnalysisBadge;
+
   /// No description provided for @historyStatsChartDaily.
   ///
   /// In id, this message translates to:

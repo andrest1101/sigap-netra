@@ -1,5 +1,77 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Animasi Statistik Riwayat
+
+- Grafik batang tumbuh ketika jendela statistik berganti; perubahan count
+  realtime dalam jendela yang sama tidak mengulang animasi.
+- Ring akurasi dan KPI memakai animasi nilai yang ada/berdurasi standar untuk
+  menuju hasil agregat baru. `MotionPolicy` menonaktifkan gerak grafik/ring saat
+  sistem meminta Reduce Motion; kontrak data dan query tidak berubah.
+- Tes menegaskan grafik berada dalam progres tumbuh setelah ganti rentang.
+- `dart format` bersih, `flutter analyze` tanpa isu, seluruh **383 tes** lulus,
+  dan `flutter build apk --debug` berhasil.
+
+## 2026-12-01 — Motion konten & state v1
+
+- `LargeTitleScaffold` menganimasikan konten saat pertama kali dipasang dengan
+  fade + gerak vertikal 8 dp/250 ms. Transisi satu kali pada mount; perubahan
+  snapshot realtime tidak mengulang entrance.
+- `EmptyView` dan `ErrorView` memakai transisi yang sama saat menjadi state
+  halaman mandiri. Skeleton tetap memakai shimmer yang sudah ada.
+- `StaggeredIn` kini mengikuti token durasi/kurva motion dan menghormati Reduce
+  Motion (sebelumnya durasinya tetap 420 ms). Tidak ada perubahan data/aksi.
+- Tes widget memverifikasi entrance tidak berulang setelah rebuild dan konten
+  langsung tampil saat Reduce Motion aktif. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **382 tes** lulus, dan build APK debug
+  berhasil.
+
+## 2026-12-01 — Motion sistematis v1
+
+- Transisi push lintas layar kini memakai helper `motionPage`: fade + slide
+  vertikal halus 8 dp/250 ms dengan kurva desain bersama. Diterapkan pada
+  login/onboarding, lupa sandi, pengaturan/log, detail riwayat/perangkat, QR,
+  dan perintah; perpindahan tab tetap memakai fade-through shell.
+- Durasi menjadi nol ketika OS meminta Reduce Motion. Tidak mengubah route,
+  isi data, aksi perangkat, atau animasi khusus yang sudah berjalan.
+- Tes helper memeriksa durasi standar dan Reduce Motion; tes router/back-nav
+  lulus. `dart format` bersih, `flutter analyze` tanpa isu, dan seluruh **380
+  tes** lulus (`flutter test`).
+
+## 2026-12-01 — Polesan profesional Statistik Riwayat
+
+- Pemilih 7 hari/4 minggu memakai `SegmentedTrack` bersama, dengan ikon
+  kalender dan target sentuh penuh yang konsisten dengan Riwayat/Validasi.
+- Hero akurasi kini punya eyebrow periode dan gradien lembut; KPI dilengkapi
+  ikon untuk pemindaian cepat. Header grafik mendapat badge konteks, grafik
+  diperbesar dengan batang lebih tegas, dan struktur kartu tetap konsisten.
+- Angka, rumus akurasi, sumber `count()` agregat, biaya query, serta state
+  loading/kosong/error tidak berubah. Tidak ada tren rekaan atau metrik baru.
+- Golden Statistik diperbarui. Verifikasi: `dart format` bersih,
+  `flutter analyze` tanpa isu, dan seluruh **378 tes** lulus (`flutter test`),
+  termasuk tes responsif dan golden Statistik.
+
+## 2026-12-01 — Perangkat v4.5 + area sentuh segmented penuh
+
+- **Riwayat / Validasi:** ekstrak widget reusable `SegmentedTrack<T>`.
+  `InkWell` sekarang mengisi seluruh tinggi segmen; tap pada pojok atas/bawah
+  memilih opsi, bukan hanya tap tepat pada label. Semantics button/selected,
+  animasi thumb, tampilan, dan label 1,3× tetap terjaga.
+- **Perangkat:** kartu status hero lebih menonjol (status + Wi-Fi, nama, waktu,
+  model/firmware, `BatteryRing` bersama), empat aksi cepat 2×2, kartu Volume
+  tersendiri, dan timeline dengan permukaan serasi Beranda. Aksi tetap memakai
+  helper/rute yang sama; tidak ada perubahan query, skema, atau perilaku cloud.
+- **State/responsif:** skeleton mengikuti layout baru; empty/error dipertahankan;
+  catatan offline tampil sekali; konten tablet dibatasi 640 dp. Tidak mengubah
+  detail perangkat, autentikasi/onboarding, atau file aset mockup.
+- **Tes:** test `SegmentedTrack` memeriksa sudut area sentuh, tap label, semantics,
+  lebar/tinggi segmen, dan layar 360×640 @1,3×. Test Perangkat meliputi layout
+  360×640 @1,3×, status offline, dan aksi Sinkron/Volume. Golden Perangkat
+  diperbarui; Riwayat/Validasi tetap cocok tanpa perubahan golden.
+- **Verifikasi:** `dart format` bersih, `flutter analyze` tanpa isu, seluruh
+  **378 tes** lulus. `flutter build apk --debug` berhasil. Build Windows belum
+  dapat dituntaskan karena `sigap_netra_app.exe` sedang berjalan dan mengunci
+  berkas output (`LNK1168`); saya tidak menghentikan proses aplikasi pengguna.
+
 ## 2026-12-01 — Alur masuk v4.4 (aurora login, onboarding, lupa kata sandi)
 
 - **Login dirombak** mengikuti mockup owner: latar `SoftAuroraBackdrop`,
