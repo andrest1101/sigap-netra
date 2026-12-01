@@ -5,9 +5,11 @@ import '../../../../core/errors/app_failure.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/number_format_id.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
+import '../../../../core/widgets/animated_number.dart';
 import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -270,19 +272,30 @@ class _AccuracyHero extends StatelessWidget {
           const SizedBox(height: DesignTokens.spaceMd),
           Row(
             children: [
-              LensRing(
-                diameter: 92,
-                value: accuracy == null ? null : accuracy / 100,
-                progressColor: StatusColors.of(context).ok.solid,
-                semanticsLabel: accuracy == null
-                    ? l10n.historyStatsAccuracyTitle
-                    : l10n.homeAccuracySemantic('$accuracy%'),
-                center: Text(
-                  accuracy == null ? '–' : '$accuracy%',
-                  style: textTheme.titleLarge?.copyWith(
-                    color: onHero,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(
+                  begin: 0,
+                  end: accuracy == null ? 0 : accuracy / 100,
+                ),
+                duration: MotionPolicy.duration(
+                  context,
+                  DesignTokens.animationSlow,
+                ),
+                curve: MotionPolicy.curve(context),
+                builder: (context, animated, _) => LensRing(
+                  diameter: 92,
+                  value: accuracy == null ? null : animated,
+                  progressColor: StatusColors.of(context).ok.solid,
+                  semanticsLabel: accuracy == null
+                      ? l10n.historyStatsAccuracyTitle
+                      : l10n.homeAccuracySemantic('$accuracy%'),
+                  center: Text(
+                    accuracy == null ? '–' : '${(animated * 100).round()}%',
+                    style: textTheme.titleLarge?.copyWith(
+                      color: onHero,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -320,7 +333,8 @@ class _AccuracyHero extends StatelessWidget {
               children: [
                 Expanded(
                   child: _MiniStat(
-                    value: NumberFormatId.integer(insights.total),
+                    value: insights.total.toDouble(),
+                    formatter: (value) => NumberFormatId.integer(value.round()),
                     label: l10n.historyStatsTotalLabel,
                     color: onHero,
                     icon: Icons.analytics_rounded,
@@ -333,8 +347,9 @@ class _AccuracyHero extends StatelessWidget {
                 ),
                 Expanded(
                   child: _MiniStat(
-                    value:
-                        '≈${NumberFormatId.integer(insights.averagePerDay.round())}',
+                    value: insights.averagePerDay,
+                    formatter: (value) =>
+                        '≈${NumberFormatId.integer(value.round())}',
                     label: l10n.historyStatsPerDayLabel,
                     color: onHero,
                     icon: Icons.calendar_today_rounded,
@@ -347,7 +362,8 @@ class _AccuracyHero extends StatelessWidget {
                 ),
                 Expanded(
                   child: _MiniStat(
-                    value: NumberFormatId.integer(insights.pending),
+                    value: insights.pending.toDouble(),
+                    formatter: (value) => NumberFormatId.integer(value.round()),
                     label: l10n.historyStatsPendingLabel,
                     color: StatusColors.of(context).warn.content,
                     icon: Icons.pending_actions_rounded,
@@ -366,12 +382,14 @@ class _AccuracyHero extends StatelessWidget {
 class _MiniStat extends StatelessWidget {
   const _MiniStat({
     required this.value,
+    required this.formatter,
     required this.label,
     required this.color,
     required this.icon,
   });
 
-  final String value;
+  final double value;
+  final String Function(double) formatter;
   final String label;
   final Color color;
   final IconData icon;
@@ -385,8 +403,9 @@ class _MiniStat extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(height: DesignTokens.spaceXs),
-        Text(
-          value,
+        AnimatedNumber(
+          value: value,
+          formatter: formatter,
           style: textTheme.titleLarge?.copyWith(
             color: color,
             fontWeight: FontWeight.w700,

@@ -1,5 +1,16 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Animasi Statistik Riwayat
+
+- Grafik batang tumbuh ketika jendela statistik berganti; perubahan count
+  realtime dalam jendela yang sama tidak mengulang animasi.
+- Ring akurasi dan KPI memakai animasi nilai yang ada/berdurasi standar untuk
+  menuju hasil agregat baru. `MotionPolicy` menonaktifkan gerak grafik/ring saat
+  sistem meminta Reduce Motion; kontrak data dan query tidak berubah.
+- Tes menegaskan grafik berada dalam progres tumbuh setelah ganti rentang.
+- `dart format` bersih, `flutter analyze` tanpa isu, seluruh **383 tes** lulus,
+  dan `flutter build apk --debug` berhasil.
+
 ## 2026-12-01 — Motion konten & state v1
 
 - `LargeTitleScaffold` menganimasikan konten saat pertama kali dipasang dengan

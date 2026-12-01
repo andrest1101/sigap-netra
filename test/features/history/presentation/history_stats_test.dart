@@ -144,6 +144,38 @@ void main() {
   });
 
   group('Statistik Riwayat — 4 minggu', () {
+    testWidgets('grafik tumbuh saat rentang diganti', (tester) async {
+      await pumpHistory(tester);
+      await pumpFrames(tester);
+      await openStats(tester);
+
+      final chart = find.byType(DailyReadingsChart);
+      final initialBar = find
+          .descendant(
+            of: chart,
+            matching: find.byWidgetPredicate(
+              (widget) => widget is SizedBox && widget.width == 22.0,
+            ),
+          )
+          .first;
+      final initialHeight = tester.getSize(initialBar).height;
+
+      await tester.tap(find.text('4 minggu terakhir'));
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final growingBars = find.descendant(
+        of: chart,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is SizedBox && widget.width == 40.0,
+        ),
+      );
+      expect(growingBars, findsWidgets);
+      expect(tester.getSize(growingBars.first).height, greaterThan(0));
+      expect(tester.getSize(growingBars.first).height, lessThan(156));
+      expect(initialHeight, greaterThan(0));
+    });
+
     testWidgets('ganti rentang: angka dan lebar batang ikut berubah', (
       tester,
     ) async {
