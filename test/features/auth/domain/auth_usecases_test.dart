@@ -138,6 +138,28 @@ void main() {
     });
   });
 
+  group('SendPasswordResetEmail', () {
+    late SendPasswordResetEmail sendReset;
+
+    setUp(() => sendReset = SendPasswordResetEmail(repository));
+
+    test('menolak email kosong sebelum menyentuh repository', () {
+      expect(() => sendReset(email: '   '), throwsArgumentError);
+      expect(dataSource.lastPasswordResetEmail, isNull);
+    });
+
+    test('menolak format email tidak valid', () {
+      expect(() => sendReset(email: 'bukan-email'), throwsArgumentError);
+      expect(dataSource.lastPasswordResetEmail, isNull);
+    });
+
+    test('mengirim email yang sudah dirapikan', () async {
+      await sendReset(email: '  pendamping@example.com ');
+
+      expect(dataSource.lastPasswordResetEmail, 'pendamping@example.com');
+    });
+  });
+
   group('AuthRepositoryImpl simulasi', () {
     test('status awal adalah signed out', () async {
       final states = await repository.watchAuthState().first;

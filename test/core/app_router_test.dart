@@ -40,6 +40,49 @@ void main() {
     test('route detail ikut dilindungi', () {
       expect(redirectFor(signedOut, '/perangkat/dev-1/wifi'), AppRoutes.login);
     });
+
+    test('lupa sandi tetap dapat diakses tanpa sesi', () {
+      expect(redirectFor(signedOut, AppRoutes.forgotPassword), isNull);
+    });
+
+    test('lupa sandi saat sudah masuk dialihkan ke beranda', () {
+      expect(redirectFor(signedIn, AppRoutes.forgotPassword), AppRoutes.home);
+    });
+  });
+
+  group('redirectFor onboarding', () {
+    test('pengguna baru diarahkan ke onboarding dari route privat', () {
+      expect(
+        redirectFor(signedOut, AppRoutes.home, onboardingCompleted: false),
+        AppRoutes.onboarding,
+      );
+    });
+
+    test('pengguna baru tetap di onboarding', () {
+      expect(
+        redirectFor(
+          signedOut,
+          AppRoutes.onboarding,
+          onboardingCompleted: false,
+        ),
+        isNull,
+      );
+    });
+
+    test('onboarding selesai tidak bisa dibuka lagi', () {
+      expect(redirectFor(signedOut, AppRoutes.onboarding), AppRoutes.login);
+    });
+
+    test('sudah masuk tidak melihat onboarding meski flag belum selesai', () {
+      expect(
+        redirectFor(signedIn, AppRoutes.onboarding, onboardingCompleted: false),
+        AppRoutes.home,
+      );
+      expect(
+        redirectFor(signedIn, AppRoutes.login, onboardingCompleted: false),
+        AppRoutes.home,
+      );
+    });
   });
 
   group('ConnectionLogsPath', () {

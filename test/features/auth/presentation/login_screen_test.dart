@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sigap_netra_app/core/constants/app_constants.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
 import 'package:sigap_netra_app/features/auth/data/datasources/fake_auth_data_source.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
@@ -16,9 +18,14 @@ import '../../../helpers/precache_logo.dart';
 /// Widget test layar masuk baru: hero, validasi, sheet daftar, tamu.
 void main() {
   late FakeAuthDataSource dataSource;
+  late SharedPreferences preferences;
 
   setUpAll(loadAppFonts);
-  setUp(() => dataSource = FakeAuthDataSource());
+  setUp(() async {
+    dataSource = FakeAuthDataSource();
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+  });
   tearDown(() => dataSource.dispose());
 
   Future<void> pumpLogin(
@@ -27,8 +34,10 @@ void main() {
     double textScale = 1.0,
     double bottomInset = 0,
   }) async {
-    // Hero memuat mark merek (aset) — precache agar golden menampilkan logo.
+    // Hero memuat mark merek + foto device (aset) — precache agar golden
+    // menampilkan isi sebenarnya, bukan kotak kosong.
     await precacheLogoMark(tester);
+    await precacheAsset(tester, kAuthDeviceHeroAsset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -36,6 +45,7 @@ void main() {
             FakeAuthRepositoryImpl(dataSource),
           ),
           dataSourceSelectionProvider.overrideWithValue(selection),
+          sharedPreferencesProvider.overrideWithValue(preferences),
         ],
         child: MaterialApp(
           locale: const Locale('id'),
@@ -123,6 +133,31 @@ void main() {
         find.text('Mode pengembang dinyalakan di Pengaturan.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('email yang diingat terisi otomatis', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        kRememberedLoginEmailPrefsKey: 'pendamping@example.com',
+      });
+      preferences = await SharedPreferences.getInstance();
+
+      await pumpLogin(tester);
+
+      final fields = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .toList();
+      expect(fields.first.controller?.text, 'pendamping@example.com');
+    });
+
+    testWidgets('tautan lupa kata sandi membuka layar reset', (tester) async {
+      await pumpLogin(tester);
+
+      await tapVisible(tester, find.text('Lupa kata sandi?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lupa Kata Sandi?'), findsOneWidget);
+      expect(find.text('Kirim tautan reset'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('email salah format menampilkan error validasi', (
