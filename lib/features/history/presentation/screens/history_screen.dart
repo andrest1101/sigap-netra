@@ -16,6 +16,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/thumbnail_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -113,8 +114,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               DesignTokens.spacePage,
               0,
             ),
-            child: _HistoryTabSelector(
-              tab: _tab,
+            child: SegmentedTrack<_HistoryTab>(
+              options: [
+                SegmentedTrackOption(
+                  value: _HistoryTab.list,
+                  label: l10n.historyListTab,
+                  icon: Icons.list_rounded,
+                ),
+                SegmentedTrackOption(
+                  value: _HistoryTab.stats,
+                  label: l10n.historyStatsTab,
+                  icon: Icons.bar_chart_rounded,
+                ),
+              ],
+              selected: _tab,
               onChanged: (tab) => setState(() => _tab = tab),
             ),
           ),
@@ -379,124 +392,6 @@ String _statusLabel(ValidationStatus status, AppLocalizations l10n) {
     ValidationStatus.match => l10n.historyFilterMatch,
     ValidationStatus.mismatch => l10n.historyFilterMismatch,
   };
-}
-
-/// Segmen **Daftar | Statistik** bergaya track stadium dengan thumb meluncur.
-///
-/// Sama seperti filter Validasi §5.2 — bukan `SegmentedButton` kotak bergaris —
-/// supaya chrome Riwayat memakai bahasa bentuk yang sama dengan tab lain.
-class _HistoryTabSelector extends StatelessWidget {
-  const _HistoryTabSelector({required this.tab, required this.onChanged});
-
-  final _HistoryTab tab;
-  final ValueChanged<_HistoryTab> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.all(DesignTokens.spaceXs),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedAlign(
-              alignment: tab == _HistoryTab.list
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
-              duration: DesignTokens.animationMedium,
-              curve: DesignTokens.motionCurve,
-              child: Container(
-                width: constraints.maxWidth / 2,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: DesignTokens.softShadow,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                _segment(
-                  context,
-                  _HistoryTab.list,
-                  l10n.historyListTab,
-                  Icons.list_rounded,
-                ),
-                _segment(
-                  context,
-                  _HistoryTab.stats,
-                  l10n.historyStatsTab,
-                  Icons.bar_chart_rounded,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _segment(
-    BuildContext context,
-    _HistoryTab value,
-    String label,
-    IconData icon,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    final active = tab == value;
-    final foreground = active ? scheme.primary : scheme.onSurfaceVariant;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: active,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: () => onChanged(value),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignTokens.spaceXs,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 16, color: foreground),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    // Label tetap utuh pada teks sistem 1,3x: mengecil
-                    // proporsional, bukan terpotong elipsis.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: foreground,
-                              fontWeight: active
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Daftar riwayat: chip kategori + tombol filter + grup per hari.

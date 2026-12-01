@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/errors/app_failure.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/time/now_provider.dart';
+import 'package:sigap_netra_app/core/widgets/battery_ring.dart';
+import 'package:sigap_netra_app/core/widgets/status_chip.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/devices/domain/entities/device.dart';
@@ -36,6 +39,19 @@ class _FailingDeviceRepository implements DeviceRepository {
       Stream<Device?>.error(const NetworkUnavailableFailure());
 }
 
+class _OneDeviceRepository implements DeviceRepository {
+  const _OneDeviceRepository(this.device);
+
+  final Device device;
+
+  @override
+  Stream<List<Device>> watchMyDevices({required String uid}) =>
+      Stream.value(<Device>[device]);
+
+  @override
+  Stream<Device?> watchDevice(String deviceId) => Stream.value(device);
+}
+
 void main() {
   Future<void> pumpDevices(
     WidgetTester tester,
@@ -49,6 +65,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          nowProvider.overrideWithValue(DateTime.now),
           deviceRepositoryProvider.overrideWithValue(repository),
           currentUserProvider.overrideWithValue(
             const AppUser(uid: 'user-1', email: 'user@example.com'),
@@ -108,4 +125,62 @@ void main() {
       expect(tester.getRect(retry).bottom, lessThanOrEqualTo(640));
     },
   );
+
+  Device makeDevice(DeviceConnectivity connectivity) => Device(
+    deviceId: 'device-1',
+    name: 'Kacamata Cerdas',
+    connectivity: connectivity,
+    lastSeen: connectivity == DeviceConnectivity.online
+        ? DateTime.now()
+        : DateTime.now().subtract(const Duration(minutes: 3)),
+    model: 'MaixCAM',
+    firmwareVersion: 'simulasi-1.0.0',
+    batteryPct: 82,
+  );
+
+  testWidgets('Perangkat 360x640 @1,3x: kartu status + empat aksi cepat utuh', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpDevices(
+      tester,
+      _OneDeviceRepository(makeDevice(DeviceConnectivity.online)),
+      textScale: 1.3,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Kacamata Cerdas'), findsOneWidget);
+    expect(find.byType(StatusDot), findsOneWidget);
+    expect(find.byType(BatteryRing), findsOneWidget);
+    for (final label in [
+      'Sinkronkan sekarang',
+      'Tampilkan QR Wi-Fi',
+      'Ucapkan teks',
+      'Mulai ulang',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: '$label tidak tampil');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('offline: status Terputus + satu catatan perintah diantre', (
+    tester,
+  ) async {
+    await pumpDevices(
+      tester,
+      _OneDeviceRepository(makeDevice(DeviceConnectivity.offline)),
+    );
+
+    expect(find.byType(StatusDot), findsOneWidget);
+    expect(
+      find.text(
+        'Alat sedang tidak tersambung — perintah dijalankan otomatis begitu alat kembali.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
