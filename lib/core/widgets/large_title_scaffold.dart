@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/design_tokens.dart';
 import 'gradient_header.dart';
+import 'state_entrance.dart';
 
 /// Scaffold app bar rapat untuk empat tab akar.
 ///
@@ -110,9 +111,12 @@ class LargeTitleScaffold extends StatelessWidget {
               ),
             ),
           if (fillRemaining)
-            SliverFillRemaining(hasScrollBody: true, child: body)
+            SliverFillRemaining(
+              hasScrollBody: true,
+              child: StateEntrance(child: body),
+            )
           else
-            SliverToBoxAdapter(child: body),
+            SliverToBoxAdapter(child: StateEntrance(child: body)),
         ],
       ),
     );
@@ -207,11 +211,11 @@ class LargeTitleScaffold extends StatelessWidget {
             header,
             Expanded(
               child: fillRemaining
-                  ? body
+                  ? StateEntrance(child: body)
                   : SingleChildScrollView(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: body,
+                      child: StateEntrance(child: body),
                     ),
             ),
           ],

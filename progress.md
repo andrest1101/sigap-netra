@@ -1,5 +1,19 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Motion konten & state v1
+
+- `LargeTitleScaffold` menganimasikan konten saat pertama kali dipasang dengan
+  fade + gerak vertikal 8 dp/250 ms. Transisi satu kali pada mount; perubahan
+  snapshot realtime tidak mengulang entrance.
+- `EmptyView` dan `ErrorView` memakai transisi yang sama saat menjadi state
+  halaman mandiri. Skeleton tetap memakai shimmer yang sudah ada.
+- `StaggeredIn` kini mengikuti token durasi/kurva motion dan menghormati Reduce
+  Motion (sebelumnya durasinya tetap 420 ms). Tidak ada perubahan data/aksi.
+- Tes widget memverifikasi entrance tidak berulang setelah rebuild dan konten
+  langsung tampil saat Reduce Motion aktif. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **382 tes** lulus, dan build APK debug
+  berhasil.
+
 ## 2026-12-01 — Motion sistematis v1
 
 - Transisi push lintas layar kini memakai helper `motionPage`: fade + slide

@@ -89,6 +89,10 @@ Elemen khas (signature):
   secara visual dan semantik tanpa bergantung pada animasi.
 - Entrance konten hanya saat masuk pertama, bukan pada setiap rebuild/snapshot.
   Perubahan realtime cukup menganimasi nilai/indikator yang benar-benar berubah.
+- Konten tab dengan `LargeTitleScaffold` memakai satu entrance fade + slide
+  8 dp/250 ms; `EmptyView`/`ErrorView` standalone mengikuti pola yang sama.
+  `StaggeredIn` menggunakan token motion standar. Hindari membungkus konten
+  `LargeTitleScaffold` sekali lagi dengan entrance yang sama.
 - Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
   tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 
