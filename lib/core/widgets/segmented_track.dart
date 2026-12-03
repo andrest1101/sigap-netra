@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import '../utils/motion_policy.dart';
 
 /// Satu pilihan pada [SegmentedTrack].
 ///
@@ -80,8 +81,11 @@ class SegmentedTrack<T> extends StatelessWidget {
                         count == 1 ? 0.0 : selectedIndex / (count - 1),
                       ) ??
                       Alignment.centerLeft,
-                  duration: DesignTokens.animationMedium,
-                  curve: DesignTokens.motionCurve,
+                  duration: MotionPolicy.duration(
+                    context,
+                    DesignTokens.animationMedium,
+                  ),
+                  curve: MotionPolicy.curve(context),
                   child: Container(
                     width: thumbWidth,
                     height: thumbHeight,

@@ -50,7 +50,7 @@ class PhotoViewerScreen extends StatefulWidget {
           return FadeTransition(
             opacity: CurvedAnimation(
               parent: animation,
-              curve: DesignTokens.motionCurve,
+              curve: MotionPolicy.curve(context),
             ),
             child: child,
           );
@@ -115,7 +115,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen>
         .animate(
           CurvedAnimation(
             parent: _animationController,
-            curve: DesignTokens.motionCurve,
+            curve: MotionPolicy.curve(context),
           ),
         );
     _animationController

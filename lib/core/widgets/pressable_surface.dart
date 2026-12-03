@@ -13,11 +13,26 @@ class PressableSurface extends StatefulWidget {
     required this.onTap,
     super.key,
     this.borderRadius,
-  });
+    this.customBorder,
+    this.pressedScale = 0.985,
+  }) : assert(
+         borderRadius == null || customBorder == null,
+         'Gunakan borderRadius atau customBorder, bukan keduanya.',
+       );
 
   final Widget child;
   final VoidCallback? onTap;
   final BorderRadius? borderRadius;
+
+  /// Bentuk ripple khusus (mis. `StadiumBorder` pada tombol pil).
+  ///
+  /// Saling eksklusif dengan [borderRadius] karena `InkWell` hanya menerima
+  /// salah satunya.
+  final ShapeBorder? customBorder;
+
+  /// Skala saat ditekan. Default 1,5% lebih kecil agar terasa "turun" tanpa
+  /// menggeser layout atau mengubah target sentuh.
+  final double pressedScale;
 
   @override
   State<PressableSurface> createState() => _PressableSurfaceState();
@@ -30,11 +45,14 @@ class _PressableSurfaceState extends State<PressableSurface> {
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
     final reduceMotion = MotionPolicy.reduceAnimations(context);
-    final scale = enabled && _pressed && !reduceMotion ? 0.985 : 1.0;
+    final scale = enabled && _pressed && !reduceMotion
+        ? widget.pressedScale
+        : 1.0;
 
     return InkWell(
       onTap: widget.onTap,
       borderRadius: widget.borderRadius,
+      customBorder: widget.customBorder,
       onHighlightChanged: enabled
           ? (pressed) {
               if (_pressed != pressed) setState(() => _pressed = pressed);
