@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/animated_number.dart';
 import '../../../../core/widgets/aperture_backdrop.dart';
@@ -1121,7 +1122,7 @@ class _DeviceStatusBanner extends StatelessWidget {
           ),
           boxShadow: DesignTokens.softShadow,
         ),
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => DeviceDetailPath(device.deviceId).push(context),
           child: Padding(
@@ -1149,14 +1150,23 @@ class _DeviceStatusBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                      AnimatedSwitcher(
+                        duration: MotionPolicy.duration(
+                          context,
+                          DesignTokens.animationFast,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        switchInCurve: MotionPolicy.curve(context),
+                        switchOutCurve: MotionPolicy.curve(context),
+                        child: Text(
+                          title,
+                          key: ValueKey(title),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       Text(
                         l10n.homeLastActiveBanner(

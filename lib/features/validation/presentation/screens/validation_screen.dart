@@ -14,6 +14,8 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -132,20 +134,7 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
                   ),
                 ),
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: DesignTokens.animationMedium,
-                    switchInCurve: DesignTokens.motionCurve,
-                    switchOutCurve: DesignTokens.motionCurve,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.02),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
+                  child: MotionSwitcher(
                     child: _buildQueue(
                       l10n: l10n,
                       pending: pending,
@@ -709,8 +698,9 @@ class _DecisionButton extends StatelessWidget {
       child: Material(
         color: background,
         shape: shape,
-        child: InkWell(
+        child: PressableSurface(
           customBorder: const StadiumBorder(),
+          pressedScale: 0.97,
           onTap: onPressed,
           child: SizedBox(
             height: 52,

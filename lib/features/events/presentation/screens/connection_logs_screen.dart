@@ -15,6 +15,8 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/filter_chip_row.dart';
+import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../commands/domain/entities/device_command.dart';
@@ -148,111 +150,115 @@ class _ConnectionLogsScreenState extends ConsumerState<ConnectionLogsScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (deviceId != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceMd,
-                    DesignTokens.spacePage,
-                    0,
-                  ),
-                  child: FilterChipRow<EventSeverity>(
-                    selected: _severity,
-                    onChanged: _onSeverityChanged,
-                    options: [
-                      (label: l10n.historyFilterAll, icon: null, value: null),
-                      (
-                        label: l10n.eventsSeverityInfo,
-                        icon: Icons.info_outline_rounded,
-                        value: EventSeverity.info,
-                      ),
-                      (
-                        label: l10n.eventsSeverityWarning,
-                        icon: Icons.warning_amber_rounded,
-                        value: EventSeverity.warning,
-                      ),
-                      (
-                        label: l10n.eventsSeverityError,
-                        icon: Icons.error_outline_rounded,
-                        value: EventSeverity.error,
-                      ),
-                    ],
-                  ),
-                ),
-              if (showLatestNote)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceMd,
-                    DesignTokens.spacePage,
-                    0,
-                  ),
-                  child: Text(
-                    l10n.eventsLatestNote(realtimeEvents.length),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      body: StateEntrance(
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (deviceId != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceMd,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: FilterChipRow<EventSeverity>(
+                      selected: _severity,
+                      onChanged: _onSeverityChanged,
+                      options: [
+                        (label: l10n.historyFilterAll, icon: null, value: null),
+                        (
+                          label: l10n.eventsSeverityInfo,
+                          icon: Icons.info_outline_rounded,
+                          value: EventSeverity.info,
+                        ),
+                        (
+                          label: l10n.eventsSeverityWarning,
+                          icon: Icons.warning_amber_rounded,
+                          value: EventSeverity.warning,
+                        ),
+                        (
+                          label: l10n.eventsSeverityError,
+                          icon: Icons.error_outline_rounded,
+                          value: EventSeverity.error,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              Expanded(
-                child: _severity == null
-                    ? _AsyncLogBody<DeviceEvent>(
-                        async: eventsAsync,
-                        isEmpty: realtimeEvents.isEmpty,
-                        emptyTitle: l10n.eventsEmptyTitle,
-                        emptyBody: l10n.eventsEmptyBody,
-                        emptyIcon: Icons.hub_outlined,
-                        onRetry: deviceId == null
-                            ? null
-                            : () => ref.invalidate(eventsProvider(deviceId)),
-                        builder: (context) => ListView.separated(
-                          padding: const EdgeInsets.all(DesignTokens.spacePage),
-                          itemCount: realtimeEvents.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: DesignTokens.spaceSm),
-                          itemBuilder: (context, index) => _EventTile(
-                            event: realtimeEvents[index],
-                            now: now,
-                          ),
-                        ),
-                      )
-                    : _PagedEventList(
-                        loading: _pageLoading && _pageItems.isEmpty,
-                        error: _pageError,
-                        items: _pageItems,
-                        nextCursor: _nextCursor,
-                        onLoadMore: () => _loadPage(reset: false),
-                        onRetry: () => _loadPage(reset: true),
-                        now: now,
+                if (showLatestNote)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceMd,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: Text(
+                      l10n.eventsLatestNote(realtimeEvents.length),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-              ),
-            ],
-          ),
-          _AsyncLogBody<DeviceCommand>(
-            async: commandsAsync,
-            isEmpty: commands.isEmpty,
-            emptyTitle: l10n.commandsTitle,
-            emptyBody: l10n.eventsEmptyBody,
-            emptyIcon: Icons.terminal_rounded,
-            onRetry: deviceId == null
-                ? null
-                : () => ref.invalidate(commandsProvider(deviceId)),
-            builder: (context) => ListView.separated(
-              padding: const EdgeInsets.all(DesignTokens.spacePage),
-              itemCount: commands.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: DesignTokens.spaceSm),
-              itemBuilder: (context, index) =>
-                  CommandTile(command: commands[index], now: now),
+                    ),
+                  ),
+                Expanded(
+                  child: _severity == null
+                      ? _AsyncLogBody<DeviceEvent>(
+                          async: eventsAsync,
+                          isEmpty: realtimeEvents.isEmpty,
+                          emptyTitle: l10n.eventsEmptyTitle,
+                          emptyBody: l10n.eventsEmptyBody,
+                          emptyIcon: Icons.hub_outlined,
+                          onRetry: deviceId == null
+                              ? null
+                              : () => ref.invalidate(eventsProvider(deviceId)),
+                          builder: (context) => ListView.separated(
+                            padding: const EdgeInsets.all(
+                              DesignTokens.spacePage,
+                            ),
+                            itemCount: realtimeEvents.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: DesignTokens.spaceSm),
+                            itemBuilder: (context, index) => _EventTile(
+                              event: realtimeEvents[index],
+                              now: now,
+                            ),
+                          ),
+                        )
+                      : _PagedEventList(
+                          loading: _pageLoading && _pageItems.isEmpty,
+                          error: _pageError,
+                          items: _pageItems,
+                          nextCursor: _nextCursor,
+                          onLoadMore: () => _loadPage(reset: false),
+                          onRetry: () => _loadPage(reset: true),
+                          now: now,
+                        ),
+                ),
+              ],
             ),
-          ),
-        ],
+            _AsyncLogBody<DeviceCommand>(
+              async: commandsAsync,
+              isEmpty: commands.isEmpty,
+              emptyTitle: l10n.commandsTitle,
+              emptyBody: l10n.eventsEmptyBody,
+              emptyIcon: Icons.terminal_rounded,
+              onRetry: deviceId == null
+                  ? null
+                  : () => ref.invalidate(commandsProvider(deviceId)),
+              builder: (context) => ListView.separated(
+                padding: const EdgeInsets.all(DesignTokens.spacePage),
+                itemCount: commands.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: DesignTokens.spaceSm),
+                itemBuilder: (context, index) =>
+                    CommandTile(command: commands[index], now: now),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -499,19 +505,31 @@ class _AsyncLogBody<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = async;
+    final Widget content;
+    final String stateKey;
     if (value != null && value.hasError && !value.hasValue) {
-      return ErrorView(
+      stateKey = 'error';
+      content = ErrorView(
         message: _failureText(context, value.error!),
         onRetry: onRetry,
       );
+    } else if (value != null && value.isLoading && !value.hasValue) {
+      stateKey = 'loading';
+      content = const LoadingView();
+    } else if (value == null || isEmpty) {
+      stateKey = 'empty';
+      content = EmptyView(
+        title: emptyTitle,
+        message: emptyBody,
+        icon: emptyIcon,
+      );
+    } else {
+      stateKey = 'data';
+      content = builder(context);
     }
-    if (value != null && value.isLoading && !value.hasValue) {
-      return const LoadingView();
-    }
-    if (value == null || isEmpty) {
-      return EmptyView(title: emptyTitle, message: emptyBody, icon: emptyIcon);
-    }
-    return builder(context);
+    return MotionSwitcher(
+      child: KeyedSubtree(key: ValueKey(stateKey), child: content),
+    );
   }
 }
 
