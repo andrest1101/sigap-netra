@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import 'pressable_surface.dart';
 
 /// Ubin bento: kartu tonal untuk ringkasan angka 2 kolom.
 ///
@@ -126,7 +127,7 @@ class BentoTile extends StatelessWidget {
     );
 
     if (onTap == null) return tile;
-    return InkWell(
+    return PressableSurface(
       onTap: onTap,
       borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
       child: tile,

@@ -1,5 +1,19 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-01 — Feedback tekan kartu
+
+- Menambahkan `PressableSurface`: kartu/baris aksi interaktif mengecil halus
+  1,5% selama ditekan, tetap memakai InkWell untuk ripple/fokus native dan
+  tidak mengubah ukuran layout atau target sentuh. Kartu non-interaktif tidak
+  dianimasikan.
+- Diterapkan pada `BentoTile` yang punya aksi dan seluruh `ActionTile` aktif;
+  Reduce Motion meniadakan transformasi. Tes mencakup tekan-lepas dan Reduce
+  Motion.
+- Diterapkan juga pada kartu status/aktivitas Beranda dan kartu status/aksi
+  cepat Perangkat; ripple InkWell tetap dipertahankan. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **385 tes** lulus, dan build APK debug
+  berhasil.
+
 ## 2026-12-01 — Animasi Statistik Riwayat
 
 - Grafik batang tumbuh ketika jendela statistik berganti; perubahan count

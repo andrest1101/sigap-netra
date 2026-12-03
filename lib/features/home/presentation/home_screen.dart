@@ -15,6 +15,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/staggered_in.dart';
@@ -183,7 +184,7 @@ class DeviceHeroCard extends ConsumerWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => DeviceDetailPath(device.deviceId).push(context),
           child: Padding(
@@ -914,7 +915,7 @@ class _ActivityRow extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => HistoryDetailPath(detection.id).push(context),
           child: Padding(

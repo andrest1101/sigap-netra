@@ -101,6 +101,10 @@ Elemen khas (signature):
   `LargeTitleScaffold` sekali lagi dengan entrance yang sama.
 - Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
   tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
+- Surface kartu yang memang interaktif memberi feedback tekan scale-in halus
+  (0,985) dengan ripple/fokus InkWell tetap aktif; hanya saat ditekan, tanpa
+  perubahan layout. Berlaku untuk tile beraksi dan baris aksi aktif, bukan kartu
+  statis. Reduce Motion menghilangkan transformasi.
 
 ### Warna
 

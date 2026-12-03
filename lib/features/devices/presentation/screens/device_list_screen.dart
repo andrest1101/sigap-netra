@@ -12,6 +12,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/staggered_in.dart';
@@ -166,7 +167,7 @@ class _DeviceHeroCard extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => DeviceDetailPath(device.deviceId).push(context),
           child: Padding(
@@ -467,7 +468,7 @@ class _QuickActionTile extends StatelessWidget {
         borderRadius: radius,
         side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: InkWell(
+      child: PressableSurface(
         borderRadius: radius,
         onTap: onTap,
         child: Padding(
