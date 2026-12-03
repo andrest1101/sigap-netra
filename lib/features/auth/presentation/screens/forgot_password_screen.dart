@@ -7,6 +7,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_message_card.dart';
@@ -119,83 +120,85 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         fit: StackFit.expand,
         children: [
           const SoftAuroraBackdrop(),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxHeight < 700;
-                return SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceSm,
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceXxl,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: DesignTokens.maxContentWidth,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              _RoundIconButton(
-                                icon: Icons.arrow_back_rounded,
-                                tooltip: l10n.commonBack,
-                                onPressed: _back,
+          StateEntrance(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxHeight < 700;
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceSm,
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceXxl,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: DesignTokens.maxContentWidth,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                _RoundIconButton(
+                                  icon: Icons.arrow_back_rounded,
+                                  tooltip: l10n.commonBack,
+                                  onPressed: _back,
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: compact
+                                  ? DesignTokens.spaceLg
+                                  : DesignTokens.spaceXl,
+                            ),
+                            const _ResetIllustration(),
+                            SizedBox(
+                              height: compact
+                                  ? DesignTokens.spaceLg
+                                  : DesignTokens.spaceXl,
+                            ),
+                            Text(
+                              l10n.forgotPasswordTitle,
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: compact
-                                ? DesignTokens.spaceLg
-                                : DesignTokens.spaceXl,
-                          ),
-                          const _ResetIllustration(),
-                          SizedBox(
-                            height: compact
-                                ? DesignTokens.spaceLg
-                                : DesignTokens.spaceXl,
-                          ),
-                          Text(
-                            l10n.forgotPasswordTitle,
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: DesignTokens.spaceSm),
-                          Text(
-                            l10n.forgotPasswordSubtitle,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              height: 1.55,
+                            const SizedBox(height: DesignTokens.spaceSm),
+                            Text(
+                              l10n.forgotPasswordSubtitle,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                height: 1.55,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(
-                            height: compact
-                                ? DesignTokens.spaceLg
-                                : DesignTokens.spaceXl,
-                          ),
-                          if (_sentEmail == null)
-                            _buildForm(l10n)
-                          else
-                            _buildSentPanel(l10n),
-                          const SizedBox(height: DesignTokens.spaceLg),
-                          TextButton(
-                            onPressed: _busy ? null : _back,
-                            child: Text(l10n.forgotPasswordBack),
-                          ),
-                        ],
+                            SizedBox(
+                              height: compact
+                                  ? DesignTokens.spaceLg
+                                  : DesignTokens.spaceXl,
+                            ),
+                            if (_sentEmail == null)
+                              _buildForm(l10n)
+                            else
+                              _buildSentPanel(l10n),
+                            const SizedBox(height: DesignTokens.spaceLg),
+                            TextButton(
+                              onPressed: _busy ? null : _back,
+                              child: Text(l10n.forgotPasswordBack),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],

@@ -11,6 +11,7 @@ import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../devices/presentation/providers/devices_providers.dart';
 import '../../domain/entities/device_command.dart';
@@ -48,73 +49,75 @@ class CommandsScreen extends ConsumerWidget {
         title: Text(l10n.commandsTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          DesignTokens.spacePage,
-          DesignTokens.spaceSm,
-          DesignTokens.spacePage,
-          DesignTokens.spaceSection,
-        ),
-        children: [
-          SectionHeader.inset(title: l10n.commandsQuickActions, dense: true),
-          if (resolvedId == null) ...[
-            const _NoDeviceNotice(),
-            const SizedBox(height: DesignTokens.spaceMd),
-          ],
-          SectionCard(
-            divide: true,
-            dividerIndent: DesignTokens.spaceLg,
-            children: [
-              _actionTile(
-                context,
-                ref,
-                l10n,
-                resolvedId,
-                CommandType.syncNow,
-                l10n.commandsSyncNowBody,
-              ),
-              _actionTile(
-                context,
-                ref,
-                l10n,
-                resolvedId,
-                CommandType.speakText,
-                l10n.commandsSpeakTextBody,
-              ),
-              _actionTile(
-                context,
-                ref,
-                l10n,
-                resolvedId,
-                CommandType.setVolume,
-                l10n.commandsSetVolumeBody,
-              ),
-              _actionTile(
-                context,
-                ref,
-                l10n,
-                resolvedId,
-                CommandType.restart,
-                l10n.commandsRestartBody,
-              ),
-              _actionTile(
-                context,
-                ref,
-                l10n,
-                resolvedId,
-                CommandType.reprovision,
-                l10n.commandsReprovisionBody,
-              ),
+      body: StateEntrance(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            DesignTokens.spacePage,
+            DesignTokens.spaceSm,
+            DesignTokens.spacePage,
+            DesignTokens.spaceSection,
+          ),
+          children: [
+            SectionHeader.inset(title: l10n.commandsQuickActions, dense: true),
+            if (resolvedId == null) ...[
+              const _NoDeviceNotice(),
+              const SizedBox(height: DesignTokens.spaceMd),
             ],
-          ),
-          SectionHeader.inset(title: l10n.commandsHistoryTitle),
-          _CommandsHistory(
-            async: commandsAsync,
-            items: items,
-            now: now,
-            onRetry: () => ref.invalidate(commandsProvider(resolvedId)),
-          ),
-        ],
+            SectionCard(
+              divide: true,
+              dividerIndent: DesignTokens.spaceLg,
+              children: [
+                _actionTile(
+                  context,
+                  ref,
+                  l10n,
+                  resolvedId,
+                  CommandType.syncNow,
+                  l10n.commandsSyncNowBody,
+                ),
+                _actionTile(
+                  context,
+                  ref,
+                  l10n,
+                  resolvedId,
+                  CommandType.speakText,
+                  l10n.commandsSpeakTextBody,
+                ),
+                _actionTile(
+                  context,
+                  ref,
+                  l10n,
+                  resolvedId,
+                  CommandType.setVolume,
+                  l10n.commandsSetVolumeBody,
+                ),
+                _actionTile(
+                  context,
+                  ref,
+                  l10n,
+                  resolvedId,
+                  CommandType.restart,
+                  l10n.commandsRestartBody,
+                ),
+                _actionTile(
+                  context,
+                  ref,
+                  l10n,
+                  resolvedId,
+                  CommandType.reprovision,
+                  l10n.commandsReprovisionBody,
+                ),
+              ],
+            ),
+            SectionHeader.inset(title: l10n.commandsHistoryTitle),
+            _CommandsHistory(
+              async: commandsAsync,
+              items: items,
+              now: now,
+              onRetry: () => ref.invalidate(commandsProvider(resolvedId)),
+            ),
+          ],
+        ),
       ),
     );
   }

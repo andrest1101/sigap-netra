@@ -8,8 +8,11 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/lens_ring.dart';
+import '../../../../core/widgets/pressable_surface.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../devices/presentation/providers/devices_providers.dart';
 import '../../domain/entities/wifi_credentials.dart';
@@ -211,56 +214,61 @@ class _WifiProvisioningScreenState
         title: Text(l10n.provisioningTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DesignTokens.spacePage,
-                DesignTokens.spaceMd,
-                DesignTokens.spacePage,
-                DesignTokens.spaceSm,
-              ),
-              child: _ProvisioningProgress(
-                currentStep: _step,
-                onStepSelected: (index) {
-                  if (index < _step) _leaveWaiting(index);
-                },
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
+      body: StateEntrance(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   DesignTokens.spacePage,
-                  DesignTokens.spaceLg,
+                  DesignTokens.spaceMd,
                   DesignTokens.spacePage,
-                  DesignTokens.spaceXl,
+                  DesignTokens.spaceSm,
                 ),
-                child: AnimatedSwitcher(
-                  duration: DesignTokens.animationMedium,
-                  switchInCurve: DesignTokens.motionCurve,
-                  switchOutCurve: DesignTokens.motionCurve,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.015),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: stepContent,
+                child: _ProvisioningProgress(
+                  currentStep: _step,
+                  onStepSelected: (index) {
+                    if (index < _step) _leaveWaiting(index);
+                  },
                 ),
               ),
-            ),
-          ],
+              const Divider(height: 1),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceLg,
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceXl,
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: MotionPolicy.duration(
+                      context,
+                      DesignTokens.animationMedium,
+                    ),
+                    switchInCurve: MotionPolicy.curve(context),
+                    switchOutCurve: MotionPolicy.curve(context),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.015),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: stepContent,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -378,15 +386,20 @@ class _ProvisioningStepMarker extends StatelessWidget {
       label:
           '${l10n.provisioningStepProgress(index + 1, 3)}. $label'
           '${isComplete ? ', ${l10n.commonDone}' : ''}',
-      child: InkWell(
+      child: PressableSurface(
         onTap: onTap,
         borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+        pressedScale: 0.97,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceXs),
           child: Column(
             children: [
               AnimatedContainer(
-                duration: DesignTokens.animationFast,
+                duration: MotionPolicy.duration(
+                  context,
+                  DesignTokens.animationFast,
+                ),
+                curve: MotionPolicy.curve(context),
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
@@ -679,7 +692,9 @@ class _WaitingStep extends StatelessWidget {
       content = _CountingState(countdown: countdown, onBack: onBack);
     }
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
+      duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
+      switchInCurve: MotionPolicy.curve(context),
+      switchOutCurve: MotionPolicy.curve(context),
       child: content,
     );
   }
