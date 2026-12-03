@@ -97,14 +97,24 @@ Elemen khas (signature):
   Perubahan realtime cukup menganimasi nilai/indikator yang benar-benar berubah.
 - Konten tab dengan `LargeTitleScaffold` memakai satu entrance fade + slide
   8 dp/250 ms; `EmptyView`/`ErrorView` standalone mengikuti pola yang sama.
+  Layar anak dan layar auth (pengaturan, detail, log, QR, perintah, login,
+  onboarding, lupa sandi) memakai entrance satu kali yang sama pada body.
   `StaggeredIn` menggunakan token motion standar. Hindari membungkus konten
   `LargeTitleScaffold` sekali lagi dengan entrance yang sama.
+- Pergantian state **di dalam** satu layar (loading → data, data → error,
+  Daftar ↔ Statistik, tab log) memakai `MotionSwitcher`: cross-fade + geser
+  masuk 2% dengan token standar. Key anak mewakili **jenis state**, bukan isi
+  data, sehingga snapshot realtime pada state yang sama tidak memutar ulang
+  animasi. Transisi tab fade-through mendapat skala masuk tipis 1,5% (0,985 →
+  1) agar terasa menguat, tanpa mengubah layout akhir.
 - Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
   tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 - Surface kartu yang memang interaktif memberi feedback tekan scale-in halus
-  (0,985) dengan ripple/fokus InkWell tetap aktif; hanya saat ditekan, tanpa
-  perubahan layout. Berlaku untuk tile beraksi dan baris aksi aktif, bukan kartu
-  statis. Reduce Motion menghilangkan transformasi.
+  (0,985; 0,97 untuk baris/stepper besar) dengan ripple/fokus InkWell tetap
+  aktif; hanya saat ditekan, tanpa perubahan layout. Berlaku untuk tile
+  beraksi, baris aksi aktif, kartu Riwayat/Validasi/Beranda/Perangkat, langkah
+  Wi-Fi, dan tombol keputusan Validasi (bentuk pil via `customBorder`). Bukan
+  kartu statis. Reduce Motion menghilangkan transformasi.
 
 ### Warna
 

@@ -1,5 +1,31 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-03 — Motion menyeluruh v2 (navigasi, state, entrance, tekan)
+
+- `PressableSurface` diperluas: `customBorder` untuk bentuk pil dan
+  `pressedScale` yang dapat diatur. Diterapkan pada kartu Riwayat, foto
+  Validasi/Detail Riwayat, langkah stepper Wi-Fi, tombol keputusan Validasi,
+  serta banner status Beranda — ripple/fokus native tetap aktif dan layout tidak
+  bergeser. `dart format`, `flutter analyze`, seluruh tes, dan build APK debug
+  diverifikasi.
+- Menambahkan `MotionSwitcher` untuk pergantian state di dalam layar:
+  cross-fade + geser 2% dengan token motion. Dipakai di Riwayat (Daftar ↔
+  Statistik + loading/error/empty/data), Validasi, Log Koneksi, dan Detail
+  Perangkat. Key mewakili jenis state sehingga snapshot realtime tidak
+  memutar ulang animasi.
+- Entrance satu kali dipasang pada body Pengaturan, Detail Perangkat, Detail
+  Riwayat, QR Wi-Fi, Perintah, Log Koneksi, Login, Onboarding, dan Lupa Sandi;
+  konten `LargeTitleScaffold` tidak dibungkus entrance ganda.
+- Transisi tab fade-through kini menambahkan skala masuk tipis 1,5%. Durasi,
+  kurva, dan animasi status memakai `MotionPolicy`; Reduce Motion meniadakan
+  transformasi tanpa menghilangkan informasi/status.
+- Tes baru `MotionSwitcher` mencakup transisi antar-state, pembaruan key sama
+  tanpa fade ulang, dan Reduce Motion. Tes golden disesuaikan agar menunggu
+  entrance selesai (`pumpAndSettle`).
+- `docs/ui_spec.md` §2.1 diperbarui. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **388 tes** lulus, dan
+  `flutter build apk --debug` berhasil.
+
 ## 2026-12-01 — Feedback tekan kartu
 
 - Menambahkan `PressableSurface`: kartu/baris aksi interaktif mengecil halus
