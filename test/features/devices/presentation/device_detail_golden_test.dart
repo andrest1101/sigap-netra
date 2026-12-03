@@ -46,9 +46,7 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     await expectLater(
