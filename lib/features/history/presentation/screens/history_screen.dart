@@ -20,6 +20,7 @@ import '../../../../core/widgets/motion_switcher.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/thumbnail_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -557,11 +558,19 @@ class _DayGroupedList extends ConsumerWidget {
             partial: hasMore && i == groups.length - 1,
           ),
           for (final detection in groups[i].items)
-            _HistoryCard(
-              key: ValueKey('history-card-${detection.id}'),
-              detection: detection,
-              number: ++number,
-              onDelete: () => _delete(context, ref, detection),
+            StaggeredIn(
+              // Key per pembacaan: kartu yang sudah tampil tidak beranimasi
+              // ulang saat snapshot/real-time rebuild, sedangkan baris baru
+              // (mis. setelah "Muat lagi") masuk dengan fade + geser halus.
+              key: ValueKey('history-entrance-${detection.id}'),
+              index: number,
+              maxIndex: 8,
+              child: _HistoryCard(
+                key: ValueKey('history-card-${detection.id}'),
+                detection: detection,
+                number: ++number,
+                onDelete: () => _delete(context, ref, detection),
+              ),
             ),
         ],
         Padding(

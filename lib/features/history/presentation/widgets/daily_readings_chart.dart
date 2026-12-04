@@ -113,6 +113,22 @@ class _DailyReadingsChartState extends State<DailyReadingsChart>
     );
   }
 
+  /// Progres satu batang: mulai saat [start] tercapai, lalu tumbuh 0,6 dari
+  /// total durasi. Nilai akhir tetap 1 supaya tinggi batang akurat.
+  double _barProgress(
+    double progress, {
+    required double start,
+    required Curve curve,
+  }) {
+    if (progress <= 0) return 0;
+    final end = (start + 0.6).clamp(0.0, 1.0);
+    return Interval(
+      start,
+      end,
+      curve: curve,
+    ).transform(progress.clamp(0.0, 1.0));
+  }
+
   Widget _buildChart(BuildContext context, double progress) {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
@@ -131,6 +147,11 @@ class _DailyReadingsChartState extends State<DailyReadingsChart>
     final axis = DailyReadingsChart._axisFor(peak);
     final isDaily = insights.window.isDaily;
     final barWidth = isDaily ? 22.0 : 40.0;
+    // Batang tumbuh berurutan kiri→kanan; semua selesai di akhir durasi yang
+    // sama. Jeda dibagi rata supaya 7 batang (harian) dan 4 batang (mingguan)
+    // sama-sama terasa menyusul, bukan berombak terlalu lama.
+    final curve = MotionPolicy.curve(context);
+    final staggerStep = buckets.length <= 1 ? 0.0 : 0.4 / (buckets.length - 1);
     final ticks = [
       for (var value = axis.interval; value <= axis.max; value += axis.interval)
         value,
@@ -207,13 +228,17 @@ class _DailyReadingsChartState extends State<DailyReadingsChart>
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            for (final bucket in buckets)
+                            for (var index = 0; index < buckets.length; index++)
                               Expanded(
                                 child: _Bar(
-                                  bucket: bucket,
+                                  bucket: buckets[index],
                                   axisMax: axis.max,
                                   width: barWidth,
-                                  progress: progress,
+                                  progress: _barProgress(
+                                    progress,
+                                    start: index * staggerStep,
+                                    curve: curve,
+                                  ),
                                 ),
                               ),
                           ],
@@ -291,11 +316,16 @@ class _Bar extends StatelessWidget {
           child: total == 0
               ? null
               : Center(
-                  child: Text(
-                    NumberFormatId.integer(total),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  // Angka menyusul bersama batangnya, bukan muncul mendahului
+                  // (label tidak "menggantung" di atas area kosong).
+                  child: Opacity(
+                    opacity: progress.clamp(0.0, 1.0),
+                    child: Text(
+                      NumberFormatId.integer(total),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),

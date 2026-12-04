@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
 import '../theme/status_colors.dart';
+import '../utils/motion_policy.dart';
 
 /// Titik status kecil: indikator warna + ikon untuk hero dan baris ringkas.
 ///
@@ -62,11 +63,15 @@ class StatusChip extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final container = background?.container ?? colorScheme.tertiaryContainer;
     final content = background?.content ?? colorScheme.onTertiaryContainer;
+    final duration = MotionPolicy.duration(context, DesignTokens.animationFast);
+    final contentKey = ValueKey('${tone.name}|$label|${icon?.codePoint}');
 
     return Semantics(
       label: label,
       excludeSemantics: true,
-      child: Container(
+      child: AnimatedContainer(
+        duration: duration,
+        curve: MotionPolicy.curve(context),
         padding: EdgeInsets.symmetric(
           horizontal: isDense ? DesignTokens.spaceSm : DesignTokens.spaceMd,
           vertical: isDense ? 2 : DesignTokens.spaceXs,
@@ -75,25 +80,38 @@ class StatusChip extends StatelessWidget {
           color: container,
           shape: const StadiumBorder(),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: isDense ? 12 : 16, color: content),
-              SizedBox(width: isDense ? 4 : DesignTokens.spaceXs),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: content,
-                  fontWeight: FontWeight.w600,
+        child: AnimatedSwitcher(
+          duration: duration,
+          switchInCurve: MotionPolicy.curve(context),
+          switchOutCurve: MotionPolicy.curve(context),
+          // Label lama tidak perlu ikut ditata ulang: warna pil sudah
+          // beranimasi, dan label baru memudar masuk tanpa membuat lebar
+          // chip melompat dua kali di dalam baris sempit.
+          layoutBuilder: (currentChild, previousChildren) =>
+              currentChild ?? const SizedBox.shrink(),
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          child: Row(
+            key: contentKey,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: isDense ? 12 : 16, color: content),
+                SizedBox(width: isDense ? 4 : DesignTokens.spaceXs),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: content,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

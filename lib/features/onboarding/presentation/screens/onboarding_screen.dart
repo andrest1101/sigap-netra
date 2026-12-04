@@ -6,6 +6,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -352,35 +353,41 @@ class _NextButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.onboardingNext,
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: Ink(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [BrandColors.headerViolet, BrandColors.headerVioletLight],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: BrandColors.headerViolet.withValues(alpha: 0.3),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-                spreadRadius: -6,
+      child: PressScale(
+        pressedScale: 0.94,
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: Ink(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  BrandColors.headerViolet,
+                  BrandColors.headerVioletLight,
+                ],
               ),
-            ],
-          ),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: Icon(
-              Icons.arrow_forward_rounded,
-              color: colorScheme.onPrimary,
-              size: 24,
+              boxShadow: [
+                BoxShadow(
+                  color: BrandColors.headerViolet.withValues(alpha: 0.3),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                  spreadRadius: -6,
+                ),
+              ],
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                color: colorScheme.onPrimary,
+                size: 24,
+              ),
             ),
           ),
         ),

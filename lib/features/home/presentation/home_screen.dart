@@ -566,7 +566,13 @@ class _HomeKpiRow extends ConsumerWidget {
                   footer: accuracy == null
                       ? l10n.homeNoValidation
                       : l10n.homeAccuracyFromCount(decidedCount),
-                  value: Text(accuracyText, style: numberStyle),
+                  value: accuracy == null
+                      ? Text(accuracyText, style: numberStyle)
+                      : AnimatedNumber(
+                          value: accuracy * 100,
+                          formatter: (value) => '${value.round()}%',
+                          style: numberStyle,
+                        ),
                 ),
               ),
             ),
