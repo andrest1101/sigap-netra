@@ -376,6 +376,23 @@ void main() {
       expect(find.text('Cocok'), findsOneWidget);
       expect(find.text('Tidak cocok'), findsOneWidget);
     });
+
+    testWidgets('390x844 @2,0x: tombol aksi tetap terlihat', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await pumpValidation(tester, textScale: 2.0);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      for (final label in ['Cocok', 'Tidak cocok']) {
+        final button = find.text(label);
+        expect(button, findsOneWidget);
+        await tester.ensureVisible(button);
+      }
+      expect(tester.takeException(), isNull);
+    });
   });
 
   // Memastikan contoh demo hanya berisi uang dan teks OCR.

@@ -156,6 +156,39 @@ void main() {
       expect(find.text('82'), findsOneWidget);
     });
 
+    testWidgets('badge ikon QR sejuk dan selaras dengan Sinkronkan', (
+      tester,
+    ) async {
+      await pumpDevices(tester);
+      repository.emit([device()]);
+      await settle(tester);
+
+      Color badgeColor(IconData icon) {
+        final badge = tester
+            .widgetList<Container>(
+              find.ancestor(
+                of: find.byIcon(icon),
+                matching: find.byType(Container),
+              ),
+            )
+            .firstWhere((c) => c.decoration is ShapeDecoration);
+        return (badge.decoration! as ShapeDecoration).color!;
+      }
+
+      final scheme = Theme.of(
+        tester.element(find.byType(DeviceListScreen)),
+      ).colorScheme;
+
+      // Regresi: tertiaryContainer dari seed tampil pink dan membuat tile QR
+      // menyimpang dari tiga aksi lain di grid yang sama.
+      expect(badgeColor(Icons.qr_code_rounded), scheme.primaryContainer);
+      expect(badgeColor(Icons.sync_rounded), scheme.primaryContainer);
+      expect(
+        badgeColor(Icons.qr_code_rounded),
+        isNot(scheme.tertiaryContainer),
+      );
+    });
+
     testWidgets('chip Kontrol + status berteks gelap di kartu terang', (
       tester,
     ) async {

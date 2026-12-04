@@ -284,6 +284,23 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
     });
 
+    testWidgets('360x640 @2,0x: CTA dan Daftar tetap dapat dicapai', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pumpLogin(tester, textScale: 2.0, bottomInset: 24);
+
+      expect(tester.takeException(), isNull);
+      final signUp = find.text('Daftar');
+      await tester.ensureVisible(signUp);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getRect(signUp).bottom, lessThanOrEqualTo(640 - 24));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('light: render aktual di ponsel 390x844', (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));

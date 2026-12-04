@@ -243,6 +243,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('360x640 @2,0x: kartu riwayat tidak meluap', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpHistory(tester);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      final card = find.byKey(const ValueKey('history-card-det-money-100k'));
+      expect(card, findsOneWidget);
+      await tester.ensureVisible(card);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('ikon hapus geser memakai warna status bad', (tester) async {
       await pumpHistory(tester);
       await pumpFrames(tester);

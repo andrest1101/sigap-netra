@@ -157,7 +157,7 @@ void main() {
     expect(find.byType(BatteryRing), findsOneWidget);
     for (final label in [
       'Sinkronkan sekarang',
-      'Tampilkan QR Wi-Fi',
+      'QR Wi-Fi',
       'Ucapkan teks',
       'Mulai ulang',
     ]) {
