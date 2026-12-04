@@ -1,5 +1,73 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-04 — Fase 3: refactor Beranda
+
+- `lib/features/home/presentation/home_screen.dart` menyusut dari **1.289 ke 123
+  baris**. Widget dipindah ke `presentation/widgets/`: `home_status_cards.dart`
+  (kartu status, pill baterai, langkah offline, banner status), `home_hero_kpi.dart`
+  (hero salam, baris KPI, kartu KPI), `home_recent_activity.dart` (aktivitas +
+  skeleton/error/empty/baris/thumbnail/badge), `home_states.dart` (loading &
+  tanpa perangkat), dan `home_failure_text.dart` (pesan error bersama).
+- API publik dipertahankan lewat `export` di `home_screen.dart`, sehingga router dan
+  test yang mengimpor file lama tidak berubah. Tidak ada perubahan query,
+  provider, `limit`, string, rute, atau logika animasi.
+- Verifikasi: `dart format .` bersih, `flutter analyze` No issues,
+  `flutter test` **399 lulus** tanpa golden diregenerasi (`git diff` pada golden
+  Beranda kosong), dan `flutter build apk --debug` menghasilkan `app-debug.apk`.
+
+## 2026-12-04 — Fase 2: aksesibilitas U6 (bagian otomatis)
+
+- Test baru `test/core/accessibility_u6_test.dart`: `SectionHeader` membuka satu
+  node header, `StatusChip` berlabel + ikon (bukan warna saja), kontras AA
+  `StatusColors.content` di atas `container`/`surfaceContainerLow`/
+  `primaryContainer`, dan avatar Pengaturan memiliki target 48 dp.
+- Test text scale **2,0×** ditambahkan di Beranda, Validasi, Riwayat, dan Login.
+  Satu overflow nyata (79 px) muncul di kartu Validasi pada baris kategori +
+  nama perangkat: kini memakai `Wrap` hanya saat faktor teks > 1,5×, sehingga
+  tampilan 1,0×/1,3× dan golden tetap identik — teks tidak disembunyikan.
+- Backlog U6 diperbarui. Uji **TalkBack alur penuh belum diklaim selesai** —
+  memerlukan perangkat fisik; pohon Semantics sudah diuji di widget test.
+- Verifikasi: `dart format .` bersih, `flutter analyze` No issues,
+  `flutter test` **399 lulus**, dan `flutter build apk --debug` menghasilkan
+  `app-debug.apk` (exit code PowerShell 1 hanya dari peringatan Android x86,
+  seperti entri sebelumnya).
+
+## 2026-12-04 — Kontrak jujur: QR & waktu (tanpa perubahan perilaku)
+
+- **QR Wi-Fi tidak lagi diklaim "format legacy terverifikasi".** `buildWifiQrPayload()`
+  tetap merender ZXing `WIFI:T:WPA;S:…;P:…;;`, tetapi komentar kode, doc layar,
+  dan test characterization menyatakan format itu **belum diverifikasi** terhadap
+  aplikasi Kotlin/firmware (PRD §14). Sumber kebenaran tetap `docs/device_protocol.md` §5.
+- Teks status QR dipindah dari konstanta hardcode `kWifiQrPayloadNote` ke
+  `l10n.provisioningQrFormatNote` (`app_id.arb` + generated), sesuai aturan semua
+  string UI lewat ARB. Payload dan alur provisioning tidak berubah; kata sandi
+  tetap tidak disimpan.
+- **Selisih kontrak waktu didokumentasikan, bukan ditutup:** draf device memakai
+  heartbeat 60 dtk dan poll 30 dtk, `AGENTS.md` §7 menulis 30 dtk, PRD D4
+  menargetkan poll 10 dtk, dan draf device masih mengisi `createdAt`/`lastSeen`
+  dari jam perangkat. Ambang online aplikasi tetap 90 dtk — tidak diperlonggar.
+- Dokumen diselaraskan: `docs/device_protocol.md` (rules v0.4, §2, §5, §8.4,
+  §11 #7/#11/#14/#33), `docs/firestore_schema.md` §7.2, `docs/ui_spec.md` §5.5,
+  dan `planning_execution.md` (koreksi 3.6 + 2 blocker baru). **Tidak ada**
+  perubahan schema, rules, indexes, atau kode device.
+- Verifikasi: `dart format .` 251 berkas, 0 berubah; `flutter analyze` No issues;
+  `flutter test` **390 lulus**. Golden tidak diregenerasi.
+
+## 2026-12-04 — Kartu QR Wi-Fi selaras di Aksi cepat
+
+- Tile **QR Wi-Fi** di tab Perangkat tidak lagi memakai `tertiaryContainer`
+  (pink dari palet seed) — kini `primaryContainer`/`onPrimaryContainer`, sama
+  seperti **Sinkronkan sekarang**. Tiga tile lain tetap memakai tone sejuk
+  masing-masing; aksi, rute, dan payload tidak berubah.
+- Label tile disingkat dari "Tampilkan QR Wi-Fi" menjadi **QR Wi-Fi** (sama
+  seperti aksi Beranda) agar tidak terpotong menjadi `Wi- / Fi` pada lebar
+  390 dp. Subtitle penjelas tetap tampil.
+- Test regresi warna badge ditambahkan; golden `device_tab_light` dan
+  `device_tab_phone_light` diregenerasi lalu diinspeksi manual (ikon lavender,
+  judul satu baris, tidak ada overflow).
+- `docs/ui_spec.md` §5.4 diperbarui. Verifikasi: `dart format .` 251 berkas,
+  0 berubah; `flutter analyze` No issues; `flutter test` **391 lulus**.
+
 ## 2026-12-03 — Micro-interaction motion v3
 
 - Menambahkan `PressScale` untuk tombol gradien dan CTA bulat tanpa mengganti
