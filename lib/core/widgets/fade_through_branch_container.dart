@@ -26,6 +26,7 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
   late final AnimationController _controller;
   late final Animation<double> _incomingOpacity;
   late final Animation<double> _outgoingOpacity;
+  late final Animation<double> _incomingScale;
   int? _outgoingIndex;
   bool? _reduceMotion;
 
@@ -45,6 +46,14 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0, 0.35, curve: Curves.easeInCubic),
+      ),
+    );
+    // Skala masuk sangat tipis (1,5%) agar perpindahan tab terasa "menguat",
+    // bukan sekadar cross-fade. Tidak mengubah ukuran layout akhir.
+    _incomingScale = Tween<double>(begin: 0.985, end: 1).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.2, 1, curve: DesignTokens.motionCurve),
       ),
     );
   }
@@ -119,6 +128,9 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
         : isActive && _outgoingIndex != null && _reduceMotion != true
         ? _incomingOpacity
         : const AlwaysStoppedAnimation<double>(1);
+    final scale = isActive && _outgoingIndex != null && _reduceMotion != true
+        ? _incomingScale
+        : const AlwaysStoppedAnimation<double>(1);
 
     return Positioned.fill(
       child: IgnorePointer(
@@ -127,13 +139,16 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
           opacity: isVisible
               ? opacity
               : const AlwaysStoppedAnimation<double>(0),
-          child: Offstage(
-            offstage: !isVisible,
-            child: TickerMode(
-              enabled: isActive,
-              child: ExcludeSemantics(
-                excluding: !isActive,
-                child: widget.children[index],
+          child: ScaleTransition(
+            scale: isVisible ? scale : const AlwaysStoppedAnimation<double>(1),
+            child: Offstage(
+              offstage: !isVisible,
+              child: TickerMode(
+                enabled: isActive,
+                child: ExcludeSemantics(
+                  excluding: !isActive,
+                  child: widget.children[index],
+                ),
               ),
             ),
           ),

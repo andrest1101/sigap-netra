@@ -8,8 +8,11 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/lens_ring.dart';
+import '../../../../core/widgets/pressable_surface.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../devices/presentation/providers/devices_providers.dart';
 import '../../domain/entities/wifi_credentials.dart';
@@ -211,56 +214,61 @@ class _WifiProvisioningScreenState
         title: Text(l10n.provisioningTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DesignTokens.spacePage,
-                DesignTokens.spaceMd,
-                DesignTokens.spacePage,
-                DesignTokens.spaceSm,
-              ),
-              child: _ProvisioningProgress(
-                currentStep: _step,
-                onStepSelected: (index) {
-                  if (index < _step) _leaveWaiting(index);
-                },
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
+      body: StateEntrance(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   DesignTokens.spacePage,
-                  DesignTokens.spaceLg,
+                  DesignTokens.spaceMd,
                   DesignTokens.spacePage,
-                  DesignTokens.spaceXl,
+                  DesignTokens.spaceSm,
                 ),
-                child: AnimatedSwitcher(
-                  duration: DesignTokens.animationMedium,
-                  switchInCurve: DesignTokens.motionCurve,
-                  switchOutCurve: DesignTokens.motionCurve,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.015),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: stepContent,
+                child: _ProvisioningProgress(
+                  currentStep: _step,
+                  onStepSelected: (index) {
+                    if (index < _step) _leaveWaiting(index);
+                  },
                 ),
               ),
-            ),
-          ],
+              const Divider(height: 1),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceLg,
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceXl,
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: MotionPolicy.duration(
+                      context,
+                      DesignTokens.animationMedium,
+                    ),
+                    switchInCurve: MotionPolicy.curve(context),
+                    switchOutCurve: MotionPolicy.curve(context),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.015),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: stepContent,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -309,16 +317,22 @@ class _ProvisioningProgress extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
             ),
-            if (currentStep > 0)
-              Positioned(
-                top: 15,
-                left: firstCenter,
-                width: activeWidth,
-                child: Container(
-                  height: 2,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+            AnimatedPositioned(
+              duration: MotionPolicy.duration(
+                context,
+                DesignTokens.animationMedium,
               ),
+              curve: MotionPolicy.curve(context),
+              top: 15,
+              left: firstCenter,
+              // Lebar 0 di langkah pertama tetap sah: garis tumbuh/menyusut
+              // halus saat pengguna maju atau kembali, bukan melompat.
+              width: activeWidth,
+              child: Container(
+                height: 2,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -378,15 +392,20 @@ class _ProvisioningStepMarker extends StatelessWidget {
       label:
           '${l10n.provisioningStepProgress(index + 1, 3)}. $label'
           '${isComplete ? ', ${l10n.commonDone}' : ''}',
-      child: InkWell(
+      child: PressableSurface(
         onTap: onTap,
         borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+        pressedScale: 0.97,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceXs),
           child: Column(
             children: [
               AnimatedContainer(
-                duration: DesignTokens.animationFast,
+                duration: MotionPolicy.duration(
+                  context,
+                  DesignTokens.animationFast,
+                ),
+                curve: MotionPolicy.curve(context),
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
@@ -400,19 +419,41 @@ class _ProvisioningStepMarker extends StatelessWidget {
                       : null,
                 ),
                 alignment: Alignment.center,
-                child: isComplete
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 18,
-                        color: markerForeground,
-                      )
-                    : Text(
-                        '${index + 1}',
-                        style: textTheme.labelLarge?.copyWith(
+                // Centang menyusul angka dengan fade + skala kecil; warna
+                // penanda sudah dianimasikan `AnimatedContainer` di atas.
+                child: AnimatedSwitcher(
+                  duration: MotionPolicy.duration(
+                    context,
+                    DesignTokens.animationFast,
+                  ),
+                  switchInCurve: MotionPolicy.curve(context),
+                  switchOutCurve: MotionPolicy.curve(context),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(
+                        begin: 0.82,
+                        end: 1,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: isComplete
+                      ? Icon(
+                          Icons.check_rounded,
+                          key: const ValueKey('step-done'),
+                          size: 18,
                           color: markerForeground,
-                          fontWeight: FontWeight.w700,
+                        )
+                      : Text(
+                          '${index + 1}',
+                          key: ValueKey('step-$index'),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: markerForeground,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(height: DesignTokens.spaceSm),
               Text(
@@ -578,43 +619,48 @@ class _QrShell extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: DesignTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DesignTokens.spacePage),
-          decoration: BoxDecoration(
-            // Putih selalu — bukan warna skema — supaya kamera membaca QR.
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
+        // Kode QR "muncul" dengan skala tipis di atas transisi langkah yang
+        // sudah fade + geser. Hanya transformasi, jadi ukuran akhir layout
+        // (dan area pindai) tidak berubah.
+        _RevealScale(
+          child: Container(
+            padding: const EdgeInsets.all(DesignTokens.spacePage),
+            decoration: BoxDecoration(
+              // Putih selalu — bukan warna skema — supaya kamera membaca QR.
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              Semantics(
-                label: l10n.provisioningStepQr,
-                image: true,
-                child: QrImageView(
-                  data: payload,
-                  version: QrVersions.auto,
-                  size: 220,
-                  backgroundColor: Colors.white,
-                  eyeStyle: const QrEyeStyle(
-                    eyeShape: QrEyeShape.square,
-                    color: Colors.black,
-                  ),
-                  dataModuleStyle: const QrDataModuleStyle(
-                    dataModuleShape: QrDataModuleShape.square,
-                    color: Colors.black,
+            child: Column(
+              children: [
+                Semantics(
+                  label: l10n.provisioningStepQr,
+                  image: true,
+                  child: QrImageView(
+                    data: payload,
+                    version: QrVersions.auto,
+                    size: 220,
+                    backgroundColor: Colors.white,
+                    eyeStyle: const QrEyeStyle(
+                      eyeShape: QrEyeShape.square,
+                      color: Colors.black,
+                    ),
+                    dataModuleStyle: const QrDataModuleStyle(
+                      dataModuleShape: QrDataModuleShape.square,
+                      color: Colors.black,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: DesignTokens.spaceSm),
-              Text(
-                kWifiQrPayloadNote,
-                style: textTheme.bodySmall?.copyWith(color: Colors.black87),
-                textAlign: TextAlign.center,
-              ),
-            ],
+                const SizedBox(height: DesignTokens.spaceSm),
+                Text(
+                  kWifiQrPayloadNote,
+                  style: textTheme.bodySmall?.copyWith(color: Colors.black87),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: DesignTokens.spaceSm),
@@ -679,7 +725,9 @@ class _WaitingStep extends StatelessWidget {
       content = _CountingState(countdown: countdown, onBack: onBack);
     }
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
+      duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
+      switchInCurve: MotionPolicy.curve(context),
+      switchOutCurve: MotionPolicy.curve(context),
       child: content,
     );
   }
@@ -700,13 +748,7 @@ class _ConnectedState extends StatelessWidget {
     return Column(
       key: const ValueKey('provisioning-connected'),
       children: [
-        LensRing(
-          diameter: 120,
-          value: 1,
-          progressColor: ok,
-          semanticsLabel: l10n.provisioningSuccess,
-          center: Icon(Icons.check_rounded, size: 44, color: ok),
-        ),
+        _ConnectedRing(color: ok, semanticsLabel: l10n.provisioningSuccess),
         const SizedBox(height: DesignTokens.spaceMd),
         Text(
           l10n.provisioningSuccess,
@@ -724,6 +766,40 @@ class _ConnectedState extends StatelessWidget {
         const SizedBox(height: DesignTokens.spaceMd),
         FilledButton(onPressed: onFinish, child: Text(l10n.commonDone)),
       ],
+    );
+  }
+}
+
+/// Cincin sukses yang terisi dari 0 ke penuh saat koneksi terbukti.
+///
+/// Momen "perangkat benar-benar hidup" adalah puncak layar ini, jadi busur
+/// hijau tumbuh sekali (bukan berdenyut) dan centang menyusul dengan skala
+/// kecil. Reduce Motion langsung menampilkan cincin penuh.
+class _ConnectedRing extends StatelessWidget {
+  const _ConnectedRing({required this.color, required this.semanticsLabel});
+
+  final Color color;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: MotionPolicy.duration(context, DesignTokens.animationSlow),
+      curve: MotionPolicy.curve(context),
+      builder: (context, progress, _) => LensRing(
+        diameter: 120,
+        value: progress,
+        progressColor: color,
+        semanticsLabel: semanticsLabel,
+        center: Opacity(
+          opacity: progress,
+          child: Transform.scale(
+            scale: 0.82 + (0.18 * progress),
+            child: Icon(Icons.check_rounded, size: 44, color: color),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -803,10 +879,23 @@ class _CountingState extends StatelessWidget {
           diameter: 120,
           mode: LensRingMode.focusing,
           semanticsLabel: l10n.provisioningWaiting,
-          center: Text(
-            '$countdown',
-            style: textTheme.headlineSmall?.copyWith(
-              fontFeatures: [FontFeature.tabularFigures()],
+          // Detik baru memudar masuk; angka tetap satu-satunya teks di
+          // tengah cincin sehingga fokus tetap jelas.
+          center: AnimatedSwitcher(
+            duration: MotionPolicy.duration(
+              context,
+              DesignTokens.animationFast,
+            ),
+            switchInCurve: MotionPolicy.curve(context),
+            switchOutCurve: MotionPolicy.curve(context),
+            transitionBuilder: (child, animation) =>
+                FadeTransition(opacity: animation, child: child),
+            child: Text(
+              '$countdown',
+              key: ValueKey('countdown-$countdown'),
+              style: textTheme.headlineSmall?.copyWith(
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
@@ -827,6 +916,30 @@ class _CountingState extends StatelessWidget {
         const SizedBox(height: DesignTokens.spaceMd),
         OutlinedButton(onPressed: onBack, child: Text(l10n.commonBack)),
       ],
+    );
+  }
+}
+
+/// Skala masuk tipis untuk panel yang muncul bersama pergantian langkah.
+///
+/// Tidak memakai fade sendiri karena `AnimatedSwitcher` langkah sudah
+/// memudarkan seluruh panel; menambah fade kedua hanya membuat kode QR terlihat
+/// lebih lambat terbaca.
+class _RevealScale extends StatelessWidget {
+  const _RevealScale({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MotionPolicy.reduceAnimations(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.96, end: 1),
+      duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
+      curve: MotionPolicy.curve(context),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: child,
     );
   }
 }

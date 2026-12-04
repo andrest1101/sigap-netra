@@ -16,8 +16,11 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/thumbnail_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -131,57 +134,67 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               onChanged: (tab) => setState(() => _tab = tab),
             ),
           ),
-          if (deviceId == null)
-            Expanded(
-              child: EmptyView(
-                title: l10n.historyNoDeviceTitle,
-                message: l10n.historyNoDeviceBody,
-                icon: Icons.link_off_rounded,
-                action: FilledButton.tonalIcon(
-                  onPressed: () => const DevicesPath().go(context),
-                  icon: const Icon(Icons.devices_other_rounded),
-                  label: Text(l10n.historyNoDeviceAction),
+          Expanded(
+            child: MotionSwitcher(
+              child: switch ((deviceId, _tab, hasError, isLoadingFirstPage)) {
+                (null, _, _, _) => KeyedSubtree(
+                  key: const ValueKey('history-no-device'),
+                  child: EmptyView(
+                    title: l10n.historyNoDeviceTitle,
+                    message: l10n.historyNoDeviceBody,
+                    icon: Icons.link_off_rounded,
+                    action: FilledButton.tonalIcon(
+                      onPressed: () => const DevicesPath().go(context),
+                      icon: const Icon(Icons.devices_other_rounded),
+                      label: Text(l10n.historyNoDeviceAction),
+                    ),
+                  ),
                 ),
-              ),
-            )
-          else if (_tab == _HistoryTab.stats)
-            Expanded(child: HistoryStatsView(deviceId: deviceId))
-          else if (hasError)
-            Expanded(
-              child: ErrorView(
-                message: _failureText(context, page.error!),
-                onRetry: () => ref.invalidate(historyPageProvider),
-              ),
-            )
-          else if (isLoadingFirstPage)
-            const Expanded(child: _HistorySkeleton())
-          else
-            Expanded(
-              child: _HistoryList(
-                items: items,
-                type: _type,
-                status: _status,
-                hasMore: hasMore,
-                // Cabang deviceId null sudah kembali via EmptyView di atas,
-                // jadi pageKey di sini selalu non-null.
-                // ignore: cast_nullable_to_non_nullable
-                pageKey: pageKey as HistoryPageKey,
-                onLoadMore: () =>
-                    ref.read(historyLimitProvider.notifier).increase(),
-                onTypeChanged: (value) {
-                  setState(() => _type = value);
-                  ref.read(historyLimitProvider.notifier).reset();
-                },
-                onFilterPressed: () => _openStatusSheet(),
-                onClearFilters: () {
-                  setState(() {
-                    _type = null;
-                    _status = null;
-                  });
-                  ref.read(historyLimitProvider.notifier).reset();
-                },
-              ),
+                (_, _HistoryTab.stats, _, _) => KeyedSubtree(
+                  key: const ValueKey('history-stats'),
+                  child: HistoryStatsView(deviceId: deviceId!),
+                ),
+                (_, _, true, _) => KeyedSubtree(
+                  key: const ValueKey('history-error'),
+                  child: ErrorView(
+                    message: _failureText(context, page!.error!),
+                    onRetry: () => ref.invalidate(historyPageProvider),
+                  ),
+                ),
+                (_, _, _, true) => const KeyedSubtree(
+                  key: ValueKey('history-loading'),
+                  child: _HistorySkeleton(),
+                ),
+                _ => KeyedSubtree(
+                  key: ValueKey('history-data-${_type?.name}-${_status?.name}'),
+                  child: _HistoryList(
+                    items: items,
+                    type: _type,
+                    status: _status,
+                    hasMore: hasMore,
+                    // Cabang deviceId null sudah kembali via EmptyView di atas,
+                    // jadi pageKey di sini selalu non-null.
+                    // ignore: cast_nullable_to_non_nullable
+                    pageKey: pageKey as HistoryPageKey,
+                    onLoadMore: () =>
+                        ref.read(historyLimitProvider.notifier).increase(),
+                    onTypeChanged: (value) {
+                      setState(() => _type = value);
+                      ref.read(historyLimitProvider.notifier).reset();
+                    },
+                    onFilterPressed: () => _openStatusSheet(),
+                    onClearFilters: () {
+                      setState(() {
+                        _type = null;
+                        _status = null;
+                      });
+                      ref.read(historyLimitProvider.notifier).reset();
+                    },
+                  ),
+                ),
+              },
             ),
+          ),
         ],
       ),
     );
@@ -545,11 +558,19 @@ class _DayGroupedList extends ConsumerWidget {
             partial: hasMore && i == groups.length - 1,
           ),
           for (final detection in groups[i].items)
-            _HistoryCard(
-              key: ValueKey('history-card-${detection.id}'),
-              detection: detection,
-              number: ++number,
-              onDelete: () => _delete(context, ref, detection),
+            StaggeredIn(
+              // Key per pembacaan: kartu yang sudah tampil tidak beranimasi
+              // ulang saat snapshot/real-time rebuild, sedangkan baris baru
+              // (mis. setelah "Muat lagi") masuk dengan fade + geser halus.
+              key: ValueKey('history-entrance-${detection.id}'),
+              index: number,
+              maxIndex: 8,
+              child: _HistoryCard(
+                key: ValueKey('history-card-${detection.id}'),
+                detection: detection,
+                number: ++number,
+                onDelete: () => _delete(context, ref, detection),
+              ),
             ),
         ],
         Padding(
@@ -833,7 +854,8 @@ class _HistoryCard extends StatelessWidget {
             side: BorderSide(color: scheme.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: PressableSurface(
+            borderRadius: radius,
             onTap: () => HistoryDetailPath(detection.id).push(context),
             child: Padding(
               padding: const EdgeInsets.all(DesignTokens.spaceMd),

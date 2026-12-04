@@ -14,9 +14,11 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/motion_switcher.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/device.dart';
@@ -43,35 +45,53 @@ class DeviceDetailScreen extends ConsumerWidget {
         title: Text(l10n.deviceDetailTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: device.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(DesignTokens.spacePage),
-          child: Column(
-            children: [
-              Skeleton.card(),
-              SizedBox(height: DesignTokens.spaceMd),
-              Skeleton.line(),
-            ],
+      body: StateEntrance(
+        child: MotionSwitcher(
+          child: device.when(
+            loading: () => const KeyedSubtree(
+              key: ValueKey('device-detail-loading'),
+              child: Padding(
+                padding: EdgeInsets.all(DesignTokens.spacePage),
+                child: Column(
+                  children: [
+                    Skeleton.card(),
+                    SizedBox(height: DesignTokens.spaceMd),
+                    Skeleton.line(),
+                  ],
+                ),
+              ),
+            ),
+            error: (error, _) => KeyedSubtree(
+              key: const ValueKey('device-detail-error'),
+              child: ErrorView(
+                message: error is AppFailure
+                    ? failureMessage(error, l10n)
+                    : null,
+                onRetry: () => ref.invalidate(rawDeviceProvider(deviceId)),
+              ),
+            ),
+            data: (device) {
+              if (device == null) {
+                return KeyedSubtree(
+                  key: const ValueKey('device-detail-missing'),
+                  child: EmptyView(
+                    title: l10n.stateErrorNotFound,
+                    message: l10n.deviceDetailTitle,
+                    icon: Icons.device_unknown_outlined,
+                    action: FilledButton(
+                      onPressed: () => context.go(AppRoutes.devices),
+                      child: Text(l10n.commonBack),
+                    ),
+                  ),
+                );
+              }
+              return KeyedSubtree(
+                key: ValueKey('device-detail-data-${device.deviceId}'),
+                child: _DeviceDetailBody(device: device, now: now),
+              );
+            },
           ),
         ),
-        error: (error, _) => ErrorView(
-          message: error is AppFailure ? failureMessage(error, l10n) : null,
-          onRetry: () => ref.invalidate(rawDeviceProvider(deviceId)),
-        ),
-        data: (device) {
-          if (device == null) {
-            return EmptyView(
-              title: l10n.stateErrorNotFound,
-              message: l10n.deviceDetailTitle,
-              icon: Icons.device_unknown_outlined,
-              action: FilledButton(
-                onPressed: () => context.go(AppRoutes.devices),
-                child: Text(l10n.commonBack),
-              ),
-            );
-          }
-          return _DeviceDetailBody(device: device, now: now);
-        },
       ),
     );
   }

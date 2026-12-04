@@ -6,7 +6,9 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/onboarding_providers.dart';
 
@@ -104,117 +106,120 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           fit: StackFit.expand,
           children: [
             const SoftAuroraBackdrop(wave: false),
-            SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final compact = constraints.maxHeight < 700;
-                  return Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          DesignTokens.spacePage,
-                          DesignTokens.spaceSm,
-                          DesignTokens.spacePage,
-                          0,
-                        ),
-                        child: Row(
-                          children: [
-                            const LogoMark(size: 26),
-                            const SizedBox(width: DesignTokens.spaceSm),
-                            Text(
-                              l10n.appTitle,
-                              style: textTheme.labelLarge?.copyWith(
-                                letterSpacing: DesignTokens.letterSpacingBrand,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const Spacer(),
-                            // Tombol lewati hanya di halaman awal; halaman
-                            // terakhir memakai CTA penuh agar tidak ada dua
-                            // ajakan yang bersaing.
-                            AnimatedOpacity(
-                              duration: MotionPolicy.duration(
-                                context,
-                                DesignTokens.animationFast,
-                              ),
-                              opacity: _isLast ? 0 : 1,
-                              child: IgnorePointer(
-                                ignoring: _isLast,
-                                child: TextButton(
-                                  onPressed: _finish,
-                                  child: Text(l10n.onboardingSkip),
+            StateEntrance(
+              child: SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact = constraints.maxHeight < 700;
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            DesignTokens.spacePage,
+                            DesignTokens.spaceSm,
+                            DesignTokens.spacePage,
+                            0,
+                          ),
+                          child: Row(
+                            children: [
+                              const LogoMark(size: 26),
+                              const SizedBox(width: DesignTokens.spaceSm),
+                              Text(
+                                l10n.appTitle,
+                                style: textTheme.labelLarge?.copyWith(
+                                  letterSpacing:
+                                      DesignTokens.letterSpacingBrand,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: PageView.builder(
-                          controller: _controller,
-                          itemCount: slides.length,
-                          onPageChanged: (value) =>
-                              setState(() => _index = value),
-                          itemBuilder: (context, index) => _OnboardingPage(
-                            slide: slides[index],
-                            compact: compact,
+                              const Spacer(),
+                              // Tombol lewati hanya di halaman awal; halaman
+                              // terakhir memakai CTA penuh agar tidak ada dua
+                              // ajakan yang bersaing.
+                              AnimatedOpacity(
+                                duration: MotionPolicy.duration(
+                                  context,
+                                  DesignTokens.animationFast,
+                                ),
+                                opacity: _isLast ? 0 : 1,
+                                child: IgnorePointer(
+                                  ignoring: _isLast,
+                                  child: TextButton(
+                                    onPressed: _finish,
+                                    child: Text(l10n.onboardingSkip),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          DesignTokens.spacePage,
-                          DesignTokens.spaceMd,
-                          DesignTokens.spacePage,
-                          DesignTokens.spacePage,
+                        Expanded(
+                          child: PageView.builder(
+                            controller: _controller,
+                            itemCount: slides.length,
+                            onPageChanged: (value) =>
+                                setState(() => _index = value),
+                            itemBuilder: (context, index) => _OnboardingPage(
+                              slide: slides[index],
+                              compact: compact,
+                            ),
+                          ),
                         ),
-                        child: Column(
-                          children: [
-                            Semantics(
-                              liveRegion: true,
-                              label: l10n.onboardingPageIndicator(
-                                _index + 1,
-                                slides.length,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            DesignTokens.spacePage,
+                            DesignTokens.spaceMd,
+                            DesignTokens.spacePage,
+                            DesignTokens.spacePage,
+                          ),
+                          child: Column(
+                            children: [
+                              Semantics(
+                                liveRegion: true,
+                                label: l10n.onboardingPageIndicator(
+                                  _index + 1,
+                                  slides.length,
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      for (var i = 0; i < slides.length; i++)
+                                        _Dot(active: i == _index),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              child: ExcludeSemantics(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                              const SizedBox(height: DesignTokens.spaceLg),
+                              if (_isLast)
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: GradientPillButton(
+                                    label: l10n.onboardingStart,
+                                    icon: Icons.arrow_forward_rounded,
+                                    onPressed: _finish,
+                                  ),
+                                )
+                              else
+                                Row(
                                   children: [
-                                    for (var i = 0; i < slides.length; i++)
-                                      _Dot(active: i == _index),
+                                    Text(
+                                      '${_index + 1}/${slides.length}',
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    _NextButton(onPressed: _next),
                                   ],
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: DesignTokens.spaceLg),
-                            if (_isLast)
-                              SizedBox(
-                                width: double.infinity,
-                                child: GradientPillButton(
-                                  label: l10n.onboardingStart,
-                                  icon: Icons.arrow_forward_rounded,
-                                  onPressed: _finish,
-                                ),
-                              )
-                            else
-                              Row(
-                                children: [
-                                  Text(
-                                    '${_index + 1}/${slides.length}',
-                                    style: textTheme.labelMedium?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  _NextButton(onPressed: _next),
-                                ],
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -320,8 +325,8 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return AnimatedContainer(
-      duration: DesignTokens.animationMedium,
-      curve: DesignTokens.motionCurve,
+      duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
+      curve: MotionPolicy.curve(context),
       margin: const EdgeInsets.symmetric(horizontal: 3),
       width: active ? 24 : 8,
       height: 8,
@@ -348,35 +353,41 @@ class _NextButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.onboardingNext,
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: Ink(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [BrandColors.headerViolet, BrandColors.headerVioletLight],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: BrandColors.headerViolet.withValues(alpha: 0.3),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-                spreadRadius: -6,
+      child: PressScale(
+        pressedScale: 0.94,
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: Ink(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  BrandColors.headerViolet,
+                  BrandColors.headerVioletLight,
+                ],
               ),
-            ],
-          ),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: Icon(
-              Icons.arrow_forward_rounded,
-              color: colorScheme.onPrimary,
-              size: 24,
+              boxShadow: [
+                BoxShadow(
+                  color: BrandColors.headerViolet.withValues(alpha: 0.3),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                  spreadRadius: -6,
+                ),
+              ],
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                color: colorScheme.onPrimary,
+                size: 24,
+              ),
             ),
           ),
         ),

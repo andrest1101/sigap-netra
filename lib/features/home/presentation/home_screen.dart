@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/animated_number.dart';
 import '../../../../core/widgets/aperture_backdrop.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/logo_mark.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/staggered_in.dart';
@@ -183,7 +185,7 @@ class DeviceHeroCard extends ConsumerWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => DeviceDetailPath(device.deviceId).push(context),
           child: Padding(
@@ -564,7 +566,13 @@ class _HomeKpiRow extends ConsumerWidget {
                   footer: accuracy == null
                       ? l10n.homeNoValidation
                       : l10n.homeAccuracyFromCount(decidedCount),
-                  value: Text(accuracyText, style: numberStyle),
+                  value: accuracy == null
+                      ? Text(accuracyText, style: numberStyle)
+                      : AnimatedNumber(
+                          value: accuracy * 100,
+                          formatter: (value) => '${value.round()}%',
+                          style: numberStyle,
+                        ),
                 ),
               ),
             ),
@@ -914,7 +922,7 @@ class _ActivityRow extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => HistoryDetailPath(detection.id).push(context),
           child: Padding(
@@ -1120,7 +1128,7 @@ class _DeviceStatusBanner extends StatelessWidget {
           ),
           boxShadow: DesignTokens.softShadow,
         ),
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: radius,
           onTap: () => DeviceDetailPath(device.deviceId).push(context),
           child: Padding(
@@ -1148,14 +1156,23 @@ class _DeviceStatusBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                      AnimatedSwitcher(
+                        duration: MotionPolicy.duration(
+                          context,
+                          DesignTokens.animationFast,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        switchInCurve: MotionPolicy.curve(context),
+                        switchOutCurve: MotionPolicy.curve(context),
+                        child: Text(
+                          title,
+                          key: ValueKey(title),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       Text(
                         l10n.homeLastActiveBanner(

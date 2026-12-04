@@ -9,6 +9,7 @@ import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
@@ -38,27 +39,29 @@ class SettingsScreen extends ConsumerWidget {
       // "Tentang / versi" tertutup meski sudah digulir sampai bawah. Padding
       // 24 dp di ListView tetap dipertahankan agar ada ruang napas setelah
       // kartu terakhir, bukan sekadar menempel di tepi inset.
-      body: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: DesignTokens.spaceLg),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.spacePage,
-            DesignTokens.spaceMd,
-            DesignTokens.spacePage,
-            DesignTokens.spaceSection,
+      body: StateEntrance(
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: DesignTokens.spaceLg),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              DesignTokens.spacePage,
+              DesignTokens.spaceMd,
+              DesignTokens.spacePage,
+              DesignTokens.spaceSection,
+            ),
+            children: [
+              const _AccountHeader(),
+              SectionHeader.inset(title: l10n.settingsPrivacyTitle),
+              const _PrivacySection(),
+              SectionHeader.inset(title: l10n.settingsNotificationsTitle),
+              const _NotificationsSection(),
+              SectionHeader.inset(title: l10n.settingsAdvancedTitle),
+              const _AdvancedSection(),
+              SectionHeader.inset(title: l10n.settingsAboutTitle),
+              const _AboutSection(),
+            ],
           ),
-          children: [
-            const _AccountHeader(),
-            SectionHeader.inset(title: l10n.settingsPrivacyTitle),
-            const _PrivacySection(),
-            SectionHeader.inset(title: l10n.settingsNotificationsTitle),
-            const _NotificationsSection(),
-            SectionHeader.inset(title: l10n.settingsAdvancedTitle),
-            const _AdvancedSection(),
-            SectionHeader.inset(title: l10n.settingsAboutTitle),
-            const _AboutSection(),
-          ],
         ),
       ),
     );

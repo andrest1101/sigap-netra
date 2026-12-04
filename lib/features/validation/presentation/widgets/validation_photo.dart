@@ -7,6 +7,7 @@ import '../../../../core/errors/app_failure.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/photo_viewer.dart';
+import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../media/presentation/providers/media_providers.dart';
 
@@ -205,7 +206,7 @@ class _PhotoImage extends StatelessWidget {
           tag: heroTag,
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: PressableSurface(
               onTap: onOpenDetail,
               child: Image.memory(
                 bytes,

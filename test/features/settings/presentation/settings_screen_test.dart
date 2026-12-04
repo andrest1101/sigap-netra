@@ -281,7 +281,13 @@ void main() {
         // Masih ada ruang gulir setelah kartu Tentang, bukan berhenti tepat
         // di tepi inset.
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(scaffold.body, isA<SafeArea>());
+        expect(
+          find.descendant(
+            of: find.byWidget(scaffold),
+            matching: find.byType(SafeArea),
+          ),
+          findsWidgets,
+        );
       },
     );
   });

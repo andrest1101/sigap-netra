@@ -1,5 +1,64 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-03 — Micro-interaction motion v3
+
+- Menambahkan `PressScale` untuk tombol gradien dan CTA bulat tanpa mengganti
+  InkWell/ripple/fokus; Reduce Motion dan tombol nonaktif tidak mengecil.
+- StatusChip kini menghaluskan pergantian warna/label, pesan error/sukses auth
+  tumbuh halus (catatan informasi statis tetap tanpa entrance), dan KPI akurasi
+  Beranda berhitung saat agregat berubah.
+- Grafik Statistik menumbuhkan batang berurutan kiri→kanan; baris Riwayat yang
+  baru muncul memakai entrance bertahap dengan key per deteksi, tanpa mengubah
+  query, pagination, atau perilaku `Dismissible`.
+- Provisioning memperhalus progres/centang langkah, kemunculan QR, perubahan
+  angka countdown, dan cincin sukses satu kali. Ukuran QR, payload, alur, serta
+  timer koneksi tidak berubah. Reduce Motion langsung menampilkan hasil.
+- Menambahkan tes `PressScale`; tes terkait Riwayat, Statistik, provisioning,
+  command, auth lulus. `flutter analyze` bersih dan seluruh **390 tes lulus**.
+  Golden command kembali stabil setelah membuang stagger yang tidak perlu pada
+  riwayat statis; catatan info lupa sandi juga tidak lagi tumbuh saat halaman
+  pertama kali dibuka.
+
+## 2026-12-03 — Motion menyeluruh v2 (navigasi, state, entrance, tekan)
+
+- `PressableSurface` diperluas: `customBorder` untuk bentuk pil dan
+  `pressedScale` yang dapat diatur. Diterapkan pada kartu Riwayat, foto
+  Validasi/Detail Riwayat, langkah stepper Wi-Fi, tombol keputusan Validasi,
+  serta banner status Beranda — ripple/fokus native tetap aktif dan layout tidak
+  bergeser. `dart format`, `flutter analyze`, seluruh tes, dan build APK debug
+  diverifikasi.
+- Menambahkan `MotionSwitcher` untuk pergantian state di dalam layar:
+  cross-fade + geser 2% dengan token motion. Dipakai di Riwayat (Daftar ↔
+  Statistik + loading/error/empty/data), Validasi, Log Koneksi, dan Detail
+  Perangkat. Key mewakili jenis state sehingga snapshot realtime tidak
+  memutar ulang animasi.
+- Entrance satu kali dipasang pada body Pengaturan, Detail Perangkat, Detail
+  Riwayat, QR Wi-Fi, Perintah, Log Koneksi, Login, Onboarding, dan Lupa Sandi;
+  konten `LargeTitleScaffold` tidak dibungkus entrance ganda.
+- Transisi tab fade-through kini menambahkan skala masuk tipis 1,5%. Durasi,
+  kurva, dan animasi status memakai `MotionPolicy`; Reduce Motion meniadakan
+  transformasi tanpa menghilangkan informasi/status.
+- Tes baru `MotionSwitcher` mencakup transisi antar-state, pembaruan key sama
+  tanpa fade ulang, dan Reduce Motion. Tes golden disesuaikan agar menunggu
+  entrance selesai (`pumpAndSettle`).
+- `docs/ui_spec.md` §2.1 diperbarui. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **388 tes** lulus, dan
+  `flutter build apk --debug` berhasil.
+
+## 2026-12-01 — Feedback tekan kartu
+
+- Menambahkan `PressableSurface`: kartu/baris aksi interaktif mengecil halus
+  1,5% selama ditekan, tetap memakai InkWell untuk ripple/fokus native dan
+  tidak mengubah ukuran layout atau target sentuh. Kartu non-interaktif tidak
+  dianimasikan.
+- Diterapkan pada `BentoTile` yang punya aksi dan seluruh `ActionTile` aktif;
+  Reduce Motion meniadakan transformasi. Tes mencakup tekan-lepas dan Reduce
+  Motion.
+- Diterapkan juga pada kartu status/aktivitas Beranda dan kartu status/aksi
+  cepat Perangkat; ripple InkWell tetap dipertahankan. `dart format` bersih,
+  `flutter analyze` tanpa isu, seluruh **385 tes** lulus, dan build APK debug
+  berhasil.
+
 ## 2026-12-01 — Animasi Statistik Riwayat
 
 - Grafik batang tumbuh ketika jendela statistik berganti; perubahan count

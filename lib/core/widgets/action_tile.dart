@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
+import 'pressable_surface.dart';
 
 /// Baris aksi dengan ikon, judul, dan keterangan singkat.
 ///
@@ -48,7 +49,7 @@ class ActionTile extends StatelessWidget {
       enabled: _enabled,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
+      child: PressableSurface(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
