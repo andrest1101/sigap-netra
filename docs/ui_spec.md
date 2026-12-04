@@ -115,6 +115,25 @@ Elemen khas (signature):
   beraksi, baris aksi aktif, kartu Riwayat/Validasi/Beranda/Perangkat, langkah
   Wi-Fi, dan tombol keputusan Validasi (bentuk pil via `customBorder`). Bukan
   kartu statis. Reduce Motion menghilangkan transformasi.
+- Micro-interaction v2: tombol utama bergradien dan CTA bulat onboarding
+  mengecil ringan saat pointer ditekan, tetap mempertahankan ripple dan target
+  sentuh. Chip status memudarkan label/ikon saat status berubah dan
+  menganimasikan warna latar tanpa mengandalkan warna sebagai satu-satunya
+  informasi. Pesan error/sukses auth masuk dengan tinggi yang tumbuh halus;
+  catatan informasi statis tidak dianimasikan.
+- Angka akurasi KPI Beranda berhitung saat agregat berubah. Batang Statistik
+  tumbuh berurutan dari kiri ke kanan dalam satu durasi standar; snapshot pada
+  rentang sama tidak mengulang animasi. Baris Riwayat yang baru dimuat memakai
+  entrance bertahap dengan key stabil agar kartu yang telah tampil tidak
+  mengulang animasi pada rebuild; pola `Dismissible` dan pagination tetap
+  dipertahankan.
+- Provisioning Wi-Fi: garis progres bergerak di antara langkah; angka langkah
+  berganti ke centang dengan fade/skala; panel QR muncul dengan skala tipis
+  (area dan ukuran akhir QR tidak berubah). Countdown hanya memudarkan angka
+  baru, sementara keadaan berhasil menumbuhkan cincin sekali dan menghadirkan
+  centang. Tidak ada gerak berulang baru di luar Lens Ring fokus yang telah
+  ada. Semua motion mengikuti `MotionPolicy`; Reduce Motion langsung
+  menampilkan nilai/state akhir.
 
 ### Warna
 

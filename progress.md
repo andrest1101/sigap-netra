@@ -1,5 +1,24 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-03 — Micro-interaction motion v3
+
+- Menambahkan `PressScale` untuk tombol gradien dan CTA bulat tanpa mengganti
+  InkWell/ripple/fokus; Reduce Motion dan tombol nonaktif tidak mengecil.
+- StatusChip kini menghaluskan pergantian warna/label, pesan error/sukses auth
+  tumbuh halus (catatan informasi statis tetap tanpa entrance), dan KPI akurasi
+  Beranda berhitung saat agregat berubah.
+- Grafik Statistik menumbuhkan batang berurutan kiri→kanan; baris Riwayat yang
+  baru muncul memakai entrance bertahap dengan key per deteksi, tanpa mengubah
+  query, pagination, atau perilaku `Dismissible`.
+- Provisioning memperhalus progres/centang langkah, kemunculan QR, perubahan
+  angka countdown, dan cincin sukses satu kali. Ukuran QR, payload, alur, serta
+  timer koneksi tidak berubah. Reduce Motion langsung menampilkan hasil.
+- Menambahkan tes `PressScale`; tes terkait Riwayat, Statistik, provisioning,
+  command, auth lulus. `flutter analyze` bersih dan seluruh **390 tes lulus**.
+  Golden command kembali stabil setelah membuang stagger yang tidak perlu pada
+  riwayat statis; catatan info lupa sandi juga tidak lagi tumbuh saat halaman
+  pertama kali dibuka.
+
 ## 2026-12-03 — Motion menyeluruh v2 (navigasi, state, entrance, tekan)
 
 - `PressableSurface` diperluas: `customBorder` untuk bentuk pil dan
