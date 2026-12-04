@@ -233,7 +233,7 @@ Heartbeat 30 detik berarti 2.880 penulisan per hari **per perangkat** bila `last
 
 Catatan: heartbeat 120 detik membuat ambang 90 detik tidak bisa dipakai apa adanya (device akan berkedip online dan offline), jadi memilih 120 detik memerlukan hysteresis di `deriveConnectivity`, dan itu perubahan kontrak yang harus dikonfirmasi owner.
 
-Rekomendasi: **tulis `lastSeen` tidak lebih cepat dari 60 detik** (tetap di bawah ambang 90 detik), dan tetapkan batas jumlah perangkat aktif yang dituju. [PERLU KONFIRMASI] berapa perangkat yang harus didukung simultan di kelas produksi, karena parameter ini menentukan biaya utama.
+Rekomendasi: **tulis `lastSeen` tidak lebih cepat dari 60 detik** (tetap di bawah ambang 90 detik), dan tetapkan batas jumlah perangkat aktif yang dituju. Implementasi draf `device/sigap_cloud.py` sudah memakai 60 detik, tetapi `AGENTS.md` §7 masih menulis 30 detik — perlu keputusan owner (lihat `docs/device_protocol.md` §11 #11). [PERLU KONFIRMASI] berapa perangkat yang harus didukung simultan di kelas produksi, karena parameter ini menentukan biaya utama.
 
 ### 7.3 Aturan query yang mengikat
 
