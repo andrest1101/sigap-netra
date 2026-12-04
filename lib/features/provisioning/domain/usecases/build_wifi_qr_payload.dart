@@ -6,10 +6,13 @@ const String kWifiSecurityWpa = 'WPA';
 /// Karakter yang wajib di-escape pada payload QR Wi-Fi (spesifikasi ZXing).
 const Set<String> _specialChars = {r'\', ';', ',', ':', '"'};
 
-/// Fungsi murni: membangun payload QR Wi-Fi sesuai format aplikasi lama.
+/// Fungsi murni: membangun payload QR Wi-Fi dengan format ZXing umum.
 ///
-/// Bentuk payload (format standar ZXing yang juga dipakai aplikasi Kotlin
-/// lama / firmware): `WIFI:T:WPA;S:<ssid>;P:<password>;;`
+/// Bentuk payload saat ini: `WIFI:T:WPA;S:<ssid>;P:<password>;;`
+///
+/// ⚠️ Format ini **belum diverifikasi** terhadap aplikasi Kotlin lama maupun
+/// firmware (PRD §14, `docs/device_protocol.md` §5). Jangan menyebutnya
+/// "format legacy": test di sini hanya mencatat perilaku implementasi app.
 ///
 /// Karakter `\`, `;`, `,`, `:` dan `"` di-escape dengan `\` agar SSID dan
 /// kata sandi yang memuatnya tetap terbaca utuh oleh pemindai. Kata sandi

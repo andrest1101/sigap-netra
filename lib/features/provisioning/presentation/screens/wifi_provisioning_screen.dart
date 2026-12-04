@@ -35,10 +35,11 @@ import '../../domain/usecases/build_wifi_qr_payload.dart';
 /// reprovision: begitu dikonfirmasi, kecocokan SSID bisa dijadikan syarat
 /// tambahan selain detak baru (lihat `progress.md`).
 ///
-/// Payload QR memakai format aplikasi Kotlin lama
-/// (`WIFI:T:WPA;S:<ssid>;P:<sandi>;;`, lihat `buildWifiQrPayload`), tetapi
-/// firmware MaixCAM belum memindai QR — catatan status jujur ditampilkan di
-/// bawah kode.
+/// Payload QR memakai format ZXing umum
+/// (`WIFI:T:WPA;S:<ssid>;P:<sandi>;;`, lihat `buildWifiQrPayload`), yang
+/// **belum diverifikasi** terhadap aplikasi lama/firmware (PRD §14).
+/// Firmware MaixCAM saat ini belum memindai QR — catatan jujur ditampilkan
+/// di bawah kode.
 class WifiProvisioningScreen extends ConsumerStatefulWidget {
   const WifiProvisioningScreen({required this.deviceId, super.key});
 
@@ -655,7 +656,7 @@ class _QrShell extends StatelessWidget {
                 ),
                 const SizedBox(height: DesignTokens.spaceSm),
                 Text(
-                  kWifiQrPayloadNote,
+                  l10n.provisioningQrFormatNote,
                   style: textTheme.bodySmall?.copyWith(color: Colors.black87),
                   textAlign: TextAlign.center,
                 ),

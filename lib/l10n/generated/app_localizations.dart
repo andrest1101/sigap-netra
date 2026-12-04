@@ -1246,6 +1246,12 @@ abstract class AppLocalizations {
   /// **'Kata sandi tidak disimpan di aplikasi.'**
   String get provisioningPasswordNotStored;
 
+  /// No description provided for @provisioningQrFormatNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.'**
+  String get provisioningQrFormatNote;
+
   /// No description provided for @provisioningSuccessHint.
   ///
   /// In id, this message translates to:
@@ -2267,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceShowQr.
   ///
   /// In id, this message translates to:
-  /// **'Tampilkan QR Wi-Fi'**
+  /// **'QR Wi-Fi'**
   String get deviceShowQr;
 
   /// No description provided for @deviceControlTitle.
