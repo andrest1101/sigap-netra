@@ -437,6 +437,41 @@ class _ValidationCard extends ConsumerWidget {
     final now = ref.watch(nowProvider)();
     final radius = BorderRadius.circular(DesignTokens.radiusCard);
 
+    // U6: jalur normal/1,3x memakai Row agar tampilan & golden tidak berubah.
+    // Di 2,0x, judul + nama perangkat tidak muat sebaris — Wrap memindahkan
+    // nama perangkat ke baris berikutnya, bukan memotongnya dengan ellipsis.
+    // scale(16) mengembalikan ukuran terskala (~16), bukan faktor — bagi 16
+    // dulu agar perbandingan 1,5x benar pada skala normal maupun 2,0x.
+    final textScaleFactor = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final wrappedHeader = textScaleFactor > 1.5;
+    final categoryBadge = Container(
+      width: 28,
+      height: 28,
+      decoration: ShapeDecoration(
+        color: colorScheme.secondaryContainer,
+        shape: const CircleBorder(),
+      ),
+      child: Icon(
+        isMoney ? Icons.payments_rounded : Icons.document_scanner_rounded,
+        size: 16,
+        color: colorScheme.onSecondaryContainer,
+      ),
+    );
+    final readingTitle = Text(
+      l10n.validationReadingTitle,
+      style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+    final deviceLabel = Text(
+      detection.deviceName,
+      style: textTheme.labelSmall?.copyWith(
+        color: colorScheme.onSurfaceVariant,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+
     return Semantics(
       label: '${detection.displayLabel}, ${l10n.statusPending}',
       child: Container(
@@ -462,44 +497,22 @@ class _ValidationCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: ShapeDecoration(
-                          color: colorScheme.secondaryContainer,
-                          shape: const CircleBorder(),
-                        ),
-                        child: Icon(
-                          isMoney
-                              ? Icons.payments_rounded
-                              : Icons.document_scanner_rounded,
-                          size: 16,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                      const SizedBox(width: DesignTokens.spaceSm),
-                      Expanded(
-                        child: Text(
-                          l10n.validationReadingTitle,
-                          style: textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        detection.deviceName,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                  if (wrappedHeader)
+                    Wrap(
+                      spacing: DesignTokens.spaceSm,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [categoryBadge, readingTitle, deviceLabel],
+                    )
+                  else
+                    Row(
+                      children: [
+                        categoryBadge,
+                        const SizedBox(width: DesignTokens.spaceSm),
+                        Expanded(child: readingTitle),
+                        deviceLabel,
+                      ],
+                    ),
                   const SizedBox(height: DesignTokens.spaceMd),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
