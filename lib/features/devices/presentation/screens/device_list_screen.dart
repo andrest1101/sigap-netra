@@ -56,7 +56,7 @@ class DeviceListScreen extends ConsumerWidget {
           icon: const Icon(Icons.refresh_rounded),
           tooltip: l10n.commonRefresh,
         ),
-        const SettingsAvatarButton(),
+        const SettingsAvatarButton(onGradient: true),
       ],
       body: devices.when(
         loading: () => const _DevicesLoading(),
@@ -369,8 +369,11 @@ class _QuickActionsCard extends ConsumerWidget {
                             icon: Icons.qr_code_rounded,
                             label: l10n.deviceShowQr,
                             subtitle: l10n.deviceQrActionBody,
-                            background: scheme.tertiaryContainer,
-                            foreground: scheme.onTertiaryContainer,
+                            // tone primer yang sejuk, selaras dengan Sinkronkan;
+                            // tertiaryContainer dari seed memudar ke pink dan
+                            // membuat tile QR terkesan seperti status error.
+                            background: scheme.primaryContainer,
+                            foreground: scheme.onPrimaryContainer,
                             onTap: () => DeviceWifiPath(deviceId).push(context),
                           ),
                         ),

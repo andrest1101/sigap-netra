@@ -79,15 +79,10 @@ const int kNotificationDetectionLimit = 100;
 /// Sinkronkan manual dengan `version:` di `pubspec.yaml` setiap rilis.
 const String kAppVersionDisplay = '1.0.0+1';
 
-/// Catatan status QR Wi-Fi yang ditampilkan di layar provisioning.
+/// Catatan format QR Wi-Fi dipindah ke `l10n.provisioningQrFormatNote`.
 ///
-/// Payload memakai format standar ZXing yang sama dengan aplikasi Kotlin lama
-/// (`WIFI:T:WPA;S:…;P:…;;`), tetapi firmware MaixCAM saat ini belum memindai
-/// QR — provisioning tetap dilakukan dari layar sentuh alat.
-const String kWifiQrPayloadNote =
-    'Format mengikuti aplikasi lama (WIFI:T:WPA;S:…;P:…;;). Firmware alat '
-    'belum memindai QR — bila QR tidak terbaca, masukkan Wi-Fi dari layar '
-    'sentuh alat.';
+/// Semua string yang tampil wajib lewat `app_id.arb` (AGENTS.md §5), dan
+/// teksnya kini menyatakan jujur bahwa format ZXing belum diverifikasi.
 
 /// Logo Google "G" resmi (PNG transparan, 96px) untuk tombol masuk Google.
 ///

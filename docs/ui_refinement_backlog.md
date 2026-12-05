@@ -8,7 +8,7 @@ atau perilaku data produk. Semua string tampil lewat `lib/l10n/app_id.arb`.
 Tidak menambah package tanpa persetujuan. Jangan commit — deskripsi commit
 disiapkan untuk pemilik repo.
 
-**Status:** 28 November 2026 · Batch 3, 4A, 5A, 5A2, 6A Beranda, 6B Validasi, 6C Riwayat, header root dan penyetelan aset hero resmi/header mockup selesai; audit aksesibilitas U6 menunggu.
+**Status:** 4 Desember 2026 · Batch 3, 4A, 5A, 5A2, 6A Beranda, 6B Validasi, 6C Riwayat, header root dan penyetelan aset hero resmi/header mockup selesai; audit aksesibilitas U6 otomatis selesai, uji TalkBack di perangkat fisik masih menunggu.
 
 **Keputusan owner 28 Nov 2026:** untuk refactor ini `ui_spec.md`/`PRD.md` tidak mengikat secara kaku — mockup menjadi acuan utama (~90% mirror) asalkan **fitur dan isi data tetap sama**. Item mockup tanpa sumber data (bell, Live Preview, Waktu Proses, delta +/−, Simpan Hasil, ikon scan) tidak diambil.
 
@@ -22,7 +22,7 @@ disiapkan untuk pemilik repo.
 | 4 | Navigasi layar anak, tablet/landscape, kode mati, konsistensi sisa | ⏳ Sebagian (4A selesai) |
 | 5 | v3.1/v3.2 "Lensa hidup": tekstur ringan, KPI beranimasi, tren, kartu aktivitas | ⏳ Sebagian (5A + 5A2 selesai) |
 | 6 | v4 ~90% mirror mockup (tema, layout, dekorasi) | ⏳ Sebagian (6A Beranda selesai) |
-| U6 | Audit aksesibilitas & semantik lintas layar | ⏳ Belum |
+| U6 | Audit aksesibilitas & semantik lintas layar | ✅ Otomatis / ⏳ TalkBack fisik |
 
 ---
 
@@ -204,17 +204,23 @@ sukses. Tanpa perubahan schema/rules/indexes/kode device/perilaku data.
 
 ## U6 — Aksesibilitas lintas layar
 
-- [ ] Audit `Semantics` header untuk setiap layar: satu judul, aksi punya label,
-      ikon dekoratif di-`ExcludeSemantics`.
-- [ ] Pastikan semua target sentuh ≥48 dp (avatar, chip, tombol ikon, thumbnail).
+- [x] Audit `Semantics` header untuk setiap layar: satu judul, aksi punya label,
+      ikon dekoratif di-`ExcludeSemantics`. Dikunci oleh
+      `test/core/accessibility_u6_test.dart` (header, chip, avatar).
+- [x] Pastikan semua target sentuh ≥48 dp (avatar, chip, tombol ikon, thumbnail)
+      — test `segmented_track_test.dart` dan `accessibility_u6_test.dart`.
 - [ ] Uji TalkBack alur: masuk → Beranda → Validasi (Cocok/Urungkan) → Riwayat →
-      Detail → Pengaturan → QR. Tidak ada kontrol tanpa label.
-- [ ] Kontras: cek `StatusColors` di atas `surfaceContainerLow` dan
-      `primaryContainer`; jangan hanya mengandalkan warna.
-- [ ] Reduced motion: pastikan fade-through, skeleton, dan Lens Ring statis;
-      zoom foto tetap bisa dipakai.
-- [ ] Text scale 1,3× dan 2,0× pada layar kritis; perbaiki overflow, bukan
-      menyembunyikan teks.
+      Detail → Pengaturan → QR. **Masih butuh perangkat fisik**; pohon Semantics
+      sudah diuji di widget test, jadi jangan diklaim selesai sebelum uji nyata.
+- [x] Kontras: `StatusColors.content` lolos AA (≥4,5:1) di atas `container`,
+      `surfaceContainerLow`, dan `primaryContainer` — test di
+      `accessibility_u6_test.dart`; status tetap punya ikon/label.
+- [x] Reduced motion: fade-through, skeleton, Lens Ring, press feedback, dan
+      state switcher sudah punya test `disableAnimations` masing-masing; zoom
+      foto tetap berfungsi tanpa tween.
+- [x] Text scale 1,3× dan 2,0× pada Beranda, Validasi, Riwayat, dan Login. Di
+      2,0× kartu Validasi memakai `Wrap` untuk baris kategori + nama perangkat
+      (sebelumnya overflow 79 px); 1,0×/1,3× dan golden tidak berubah.
 
 ---
 

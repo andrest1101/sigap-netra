@@ -280,6 +280,26 @@ void main() {
       expect(find.text('Perangkat berjalan normal'), findsOneWidget);
     });
 
+    testWidgets('tetap muat pada text scale 2,0x', (tester) async {
+      await pumpHome(tester, textScale: 2.0);
+      repository.emit([
+        Device(
+          deviceId: kDemoDeviceId,
+          name: 'Kacamata Cerdas',
+          connectivity: DeviceConnectivity.online,
+          lastSeen: DateTime.now(),
+          batteryPct: 82,
+        ),
+      ]);
+      await pumpFrames(tester);
+
+      // U6: perbesar teks tanpa menyembunyikannya — kartu status, hero,
+      // KPI, dan banner harus bebas RenderFlex overflow pada 2,0x.
+      expect(tester.takeException(), isNull);
+      expect(find.text('Kecocokan'), findsOneWidget);
+      expect(find.text('Perangkat berjalan normal'), findsOneWidget);
+    });
+
     testWidgets('aktivitas memakai badge status validasi', (tester) async {
       final now = DateTime(2026, 10, 8, 12);
       await pumpHome(tester);

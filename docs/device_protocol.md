@@ -13,7 +13,7 @@ Dokumen terkait:
 - `AGENTS.md` - prinsip produk, aturan git, batasan.
 - `PRD.md` - v1.1 (draft siap eksekusi); anggaran kuota ada di bagian 9.
 - `docs/firestore_schema.md` - definisi tunggal collection, field, dan tipe.
-- `firebase/firestore.rules` - otorisasi (draft v0.2; uji emulator di `firebase/tests/`).
+- `firebase/firestore.rules` - otorisasi v0.4; 29 test emulator di `firebase/tests/`.
 - `device/AGENTS.md` - belum ada; aturan `device/` mengikuti `AGENTS.md` utama.
 
 Semua fakta API di bawah diverifikasi terhadap discovery document resmi
@@ -55,14 +55,23 @@ fitur yang bergantung pada cloud harus punya fallback lokal.
 
 | Parameter | Nilai | Sumber |
 | --- | --- | --- |
-| Interval heartbeat | 30 detik | AGENTS.md bagian 7 |
-| Ambang "online" | 90 detik | AGENTS.md bagian 7 |
-| Perhitungan | Client-side, di app | AGENTS.md bagian 7 |
-| Sumber kebenaran | Waktu server, bukan jam perangkat | AGENTS.md bagian 7 |
+| Interval heartbeat (implementasi) | 60 detik | `device/sigap_cloud.py` (`HEARTBEAT_DETIK`) |
+| Interval heartbeat (dokumen produk) | 30 detik | AGENTS.md §7 — **belum diselaraskan** |
+| Ambang "online" | 90 detik | `deriveConnectivity()` di app |
+| Perhitungan status | Client-side, di app | AGENTS.md §7 |
+| Urutan riwayat (kontrak) | `createdAt` server timestamp | `docs/firestore_schema.md` §1.5 |
+| Urutan riwayat (draf device) | ISO jam perangkat | `device/sigap_cloud.py` — **belum sesuai kontrak** |
 
-Perangkat dianggap **online** bila `now - lastSeen < 90 detik`. Ambang 90 detik
-memberi ruang untuk tiga heartbeat yang hilang (dua heartbeat hilang = 60 detik,
-masih dianggap online).
+Perangkat dianggap **online** bila `now - lastSeen < 90 detik`. Ambang itu
+dihitung client-side dari `lastSeen`, bukan dari field status tersimpan. Dengan
+heartbeat 60 detik, satu detak yang terlewat membuat status offline sampai
+detak berikutnya tiba — disengaja agar "online" tidak diklaim tanpa bukti
+detak segar.
+
+⚠️ Dua ketidaksesuaian masih terbuka dan **tidak boleh ditutup dengan
+mengubah ambang 90 detik**: (1) 30 vs 60 detik heartbeat (§11 #11), dan
+(2) `createdAt`/`lastSeen` yang masih memakai jam perangkat di draf device.
+Keduanya perlu keputusan owner sebelum firmware di-flash (Fase 4).
 
 ### 2.2 Siapa yang menulis `lastSeen`
 
@@ -162,12 +171,13 @@ dengan owner:
 - Heartbeat 120 detik membuat ambang 90 detik tidak bisa dipakai apa adanya,
   karena perangkat akan berkedip online dan offline. Memilihnya memerlukan
   hysteresis di `deriveConnectivity`, dan itu perubahan kontrak.
-- Interval 30 detik berasal dari AGENTS.md bagian 7, sedangkan rekomendasi skema
-  menyebut 60 detik. **Perbedaan ini harus diputuskan owner.** [PERLU KONFIRMASI]
+- Kode device yang ada memakai 60 detik, `AGENTS.md` bagian 7 masih menulis 30
+  detik, dan skema §7.2 merekomendasikan 60 detik. **Perbedaan ini harus
+  diputuskan owner.** [PERLU KONFIRMASI]
 - Jumlah perangkat aktif yang harus didukung simultan juga belum ditetapkan, dan
   parameter itu menentukan biaya utama. [PERLU KONFIRMASI]
-- Anggaran kuota resmi di PRD bagian 9 belum ada karena PRD masih DRAFT.
-  [PERLU KONFIRMASI]
+- Anggaran kuota resmi ada di `PRD.md` v1.1 bagian 9 (baca/tulis/hapus harian
+  dan 1 GiB penyimpanan); angka di tabel ini sudah diverifikasi silang.
 
 ---
 
@@ -523,18 +533,22 @@ di MaixPy. [PERLU KONFIRMASI] setelah benchmark di perangkat.
 
 ## 5. Provisioning Wi-Fi lewat QR code
 
-### 5.1 Status: FORMAT FINAL BELUM DIKETAHUI
+### 5.1 Status: FORMAT FINAL BELUM DIVERIFIKASI
 
-**Payload QR Wi-Fi final tidak boleh dibuat karangan.** AGENTS.md bagian 3 dan
-bagian 13 melarang hal tersebut, karena format payload adalah bagian dari
-kontrak dengan perangkat yang sudah ada. Format ini **wajib diekstrak dari
-aplikasi Kotlin lama atau firmware** yang dirujuk PRD bagian 14.
+**Payload QR Wi-Fi tidak boleh diklaim identik dengan perangkat lama tanpa
+bukti.** AGENTS.md bagian 3 dan 13 melarang mengarang format karena payload
+adalah kontrak dengan firmware yang sudah ada. Format **wajib diekstrak dari
+aplikasi Kotlin lama atau firmware** yang dirujuk PRD bagian 14; sumber itu
+**belum tersedia/terkonfirmasi** sampai dokumen ini diperbarui.
 
-PRD.md saat ini masih DRAFT dan tidak memuat PRD asli maupun bahan bagian 14.
-Sumber kode Kotlin lama dan firmware tidak tersedia di repo ini.
+Yang benar-benar ada di kode saat ini: `buildWifiQrPayload()` merender format
+ZXing umum `WIFI:T:WPA;S:<ssid>;P:<password>;;` dengan escape karakter khusus.
+Ini adalah **asumsi implementasi app**, bukan bukti kompatibilitas. Test payload
+hanya *characterization test* terhadap perilaku app, dan layar provisioning
+menyatakan keterbatasan itu lewat `provisioningQrFormatNote`.
 
-Sebelum ada konfirmasi, **dilarang** menulis payload QR di app, dan use case
-`BuildWifiQrPayload` pada feature `provisioning` harus menunggu format final.
+Sebelum format final dikonfirmasi, **dilarang** mengklaim QR "sesuai firmware"
+atau mengubah bentuk payload demi kecocokan yang ditebak.
 
 ### 5.2 Yang harus dikonfirmasi sebelum menentukan format
 
@@ -554,8 +568,9 @@ Sebelum ada konfirmasi, **dilarang** menulis payload QR di app, dan use case
 ### 5.3 Placeholder struktur payload (BELUM FINAL)
 
 Struktur di bawah **hanya placeholder untuk diskusi dan review**. **Setiap nilai
-ditandai `??`.** Struktur ini **bukan format final** dan **tidak boleh** dipakai
-di kode maupun di golden test.
+ditandai `??`.** Struktur ini **bukan format final**, **bukan** payload yang
+dipakai app saat ini (lihat §5.1), dan **tidak boleh** dipakai di kode maupun di
+golden test.
 
 ```json
 {
@@ -760,9 +775,10 @@ hardware. [PERLU KONFIRMASI]
 - Semua query WAJIB punya `limit`. Query tanpa `limit` bisa menghabiskan kuota read
   seketika (AGENTS.md bagian 5).
 - Device tidak butuh realtime listener (bagian 4.2). Polling `commands` memakai
-  `runQuery` dengan filter status dan `limit` kecil. Interval polling harus cukup
-  jauh dari 30 detik heartbeat agar tidak menambah read signifikan.
-  [PERLU KONFIRMASI]
+  `runQuery` dengan filter status dan `limit` kecil. Implementasi saat ini
+  (`device/sigap_cloud.py`) memakai interval **30 detik**; PRD D4 menargetkan
+  10 detik. Selisih ini berdampak ke latensi perintah dan kuota read, jadi
+  **perlu keputusan owner** (bagian 11 #14) — jangan diubah diam-diam.
 - Device **tidak** perlu membaca `detections`, `media`, atau `events`. Hanya app
   yang membacanya. Ini membuat read quota untuk device hampir nol; device hanya
   membaca `commands` dan dokumen `devices/{deviceId}` miliknya sendiri.
@@ -894,14 +910,14 @@ jawaban ini ditulis.
 | 4 | Opsi auth | API-key-only DITOLAK (deny-by-default) | Rules dan keamanan data | DIPUTUSKAN 2026-10-13 |
 | 5 | `projectId` | ID project Firebase yang sebenarnya | Base URL semua request | BELUM |
 | 6 | Nama field | Cocokkan nama field skema dengan aplikasi Kotlin lama atau firmware | Kompatibilitas firmware | BELUM |
-| 7 | QR payload | Format FINAL QR Wi-Fi dari aplikasi Kotlin lama atau firmware | Feature `provisioning` | BELUM |
+| 7 | QR payload | Format FINAL QR Wi-Fi dari aplikasi Kotlin lama atau firmware (app saat ini memakai ZXing sebagai asumsi) | Feature `provisioning` | BELUM |
 | 8 | QR payload | Field tambahan seperti signature, otp, atau expiresAt? | Keamanan provisioning | BELUM |
 | 9 | Batas payload | Batas panjang SSID, password, QR, encoding, kapitalisasi | UI QR dan parser | BELUM |
 | 10 | Heartbeat | Opsi A server transform atau Opsi B jam perangkat? | Biaya dan kebenaran status online | DIPUTUSKAN 2026-10-13 (Opsi B sementara, kebenaran cadangan `Document.updateTime` — §2.2) |
-| 11 | Kuota | Heartbeat 30 detik (AGENTS.md) atau 60 detik (rekomendasi skema 7.2)? | Skala jumlah perangkat | BELUM |
+| 11 | Kuota | Kode device 60 detik; AGENTS.md §7 30 detik; skema §7.2 merekomendasikan 60 detik | Skala perangkat; ambang app tetap 90 detik | BELUM (perlu keputusan owner) |
 | 12 | Kuota | Berapa perangkat aktif simultan yang harus didukung? | Biaya write utama | BELUM |
 | 13 | Kuota | PRD bagian 9 belum ada, anggaran resmi perlu ditulis | Semua angka kuota | TERTULIS di PRD v1.1 bagian 9 (anggaran baca/tulis + storage) |
-| 14 | Polling perintah | Interval polling `commands` yang disepakati | Read quota | BELUM |
+| 14 | Polling perintah | Kode device 30 detik; PRD D4 menargetkan 10 detik | Latensi perintah + read quota | BELUM (perlu keputusan owner) |
 | 15 | Throttle | Nilai `confidence_min`, `min_interval`, `buffer_max_size`, `buffer_max_age` | Write quota dan UX cloud | BELUM |
 | 16 | Events | Daftar final tipe `events` (skema sudah memberi kandidat) | Write quota dan UI | BELUM |
 | 17 | Events | Panjang maksimum `message`, dan apakah perlu multibahasa | Write quota | BELUM |
@@ -920,6 +936,7 @@ jawaban ini ditulis.
 | 30 | `commit` | Batas resmi jumlah Write per permintaan `commit` | Implementasi batch | BELUM |
 | 31 | Upgrade | Strategi upgrade firmware dan deteksi versi | Bagian 10 | BELUM |
 | 32 | Settings | Default `settings.uploadText`, `false` atau selalu kirim seperti aplikasi lama | Privasi dan kompatibilitas | BELUM |
+| 33 | Waktu | Draf device menulis `createdAt`/`lastSeen` dari jam perangkat, bukan server timestamp | Urutan riwayat & status online | BELUM (sebelum Fase 4) |
 
 Poin 6, 16, 18, 22, 24, dan 27 juga tercatat sebagai `[PERLU KONFIRMASI]` di
 `docs/firestore_schema.md`. Jawabannya harus konsisten antara kedua dokumen.

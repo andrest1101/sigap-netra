@@ -628,6 +628,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Kata sandi tidak disimpan di aplikasi.';
 
   @override
+  String get provisioningQrFormatNote =>
+      'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.';
+
+  @override
   String get provisioningSuccessHint =>
       'Alat sudah mengirim detak dari jaringan ini. Layar ini bisa ditutup.';
 
@@ -1222,7 +1226,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tampilkan QR Wi-Fi ke kamera kacamata untuk menghubungkan perangkat ke jaringan.';
 
   @override
-  String get deviceShowQr => 'Tampilkan QR Wi-Fi';
+  String get deviceShowQr => 'QR Wi-Fi';
 
   @override
   String get deviceControlTitle => 'Kontrol';

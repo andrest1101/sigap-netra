@@ -251,7 +251,7 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 
 ### 5.1 Beranda
 
-1. **Header gradient v4** (`GradientHeader` sebagai panel tetap di atas konten): judul ringkas **"Beranda"** dan avatar Pengaturan. Dekorasi mengikuti mockup berupa bidang lengkung biru-violet yang tenang dan satu gelombang lavender/putih di tepi bawah; tanpa busur lensa, glow, tagline, atau branding berulang. Nama tab NavigationBar tetap "Beranda". Di tablet/landscape konten dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan.
+1. **Header gradient v4** (`GradientHeader` sebagai panel tetap di atas konten): judul ringkas **"Beranda"** dengan caption tagline brand (`homeHeaderTagline`, "Pendamping Cerdas, untuk Akses yang Lebih Inklusif") dan avatar Pengaturan. Dekorasi mengikuti mockup berupa bidang lengkung biru-violet yang tenang dan satu gelombang lavender/putih di tepi bawah; tanpa busur lensa, glow, atau branding berulang. Nama tab NavigationBar tetap "Beranda". **Aturan header bersama empat tab akar:** (a) caption selalu ada — tagline tab atau progres antrean — sehingga tinggi header sama dan konten tidak melompat saat berpindah tab; (b) judul, caption, dan aksi dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan agar sejajar kolom body di tablet/landscape; (c) garis progres Validasi 3 dp memakai ruangnya sendiri di tepi bawah — gelombang dekoratif diberi inset sebesar itu sehingga keduanya tidak bertumpuk. Semua aksi di header gradient memakai `HeaderActionBar`: ikon putih (kontras ≥4,5:1 terhadap violet header), target sentuh 48 dp, dan urutan tetap **penanda simulasi → aksi sekunder → avatar Pengaturan**; aturan ini berlaku untuk Beranda, Validasi, Riwayat, dan Perangkat. `SimulationBadge` menyusut menjadi ikon saja pada skala teks besar (>≈1,4x) atau lebar <360 dp agar judul tab tetap utuh; label semantiknya tidak berubah. Avatar pada header gradient memakai `SettingsAvatarButton(onGradient: true)` (lingkaran putih 16%, isi putih, lencana gear putih) agar satu bahasa dengan ikon aksi lain.
 2. **Kartu status ringkas** (v4): mark + titik status + aura, nama perangkat, waktu relatif `lastSeen`, ikon Wi-Fi; strip tiga sel **Status / Baterai / Terakhir aktif** (jam absolut `HH.mm`). Istilah "Terakhir aktif" dipakai, bukan "Sinkron terakhir" — `lastSeen` adalah heartbeat, bukan bukti sinkronisasi cloud. Tap kartu → detail perangkat. Ring baterai besar tidak dipakai.
 3. **Aksi cepat:** dua pill sejajar **Sinkronkan sekarang** (filled) dan **QR Wi-Fi** (tonal) dengan teks 12/SemiBold. Saat offline, QR menjadi primer dan muncul panel 3 langkah: ① nyalakan hotspot/Wi-Fi ② tampilkan QR ③ arahkan ke kamera SIGAP-NETRA.
 4. **Hero salam v4:** kartu gradient indigo-ke-lavender radius 28 dengan ilustrasi kacamata rancangan SIGAP-NETRA (`assets/images/design_kacamata_beranda_trim.png`, hasil pangkas transparan dari aset desain resmi); `ExcludeSemantics`, bukan indikator kamera aktif. Aksen biru pada bagian tali adalah perlakuan grafis ilustratif, bukan spesifikasi warna perangkat. Judul "Selamat datang" dan subjudul pemantauan. Tidak ada angka/status rekaan.
@@ -269,10 +269,11 @@ label sebaris dan thumb aktif indigo. Kartu pembacaan adalah carousel horizontal
 hanya menjelajahi antrean tanpa menyimpan hasil. Tombol Cocok dan Tidak cocok
 tetap satu-satunya aksi yang mengirim validasi.
 
-- **App bar:** "Validasi" + subjudul progres "1 dari N" yang rata dengan judul,
-  dan garis progres 3 dp full-bleed di tepi bawah header gradient. Keduanya
-  muncul bersama antrean; disembunyikan saat memuat / tanpa perangkat / antrean
-  kosong.
+- **App bar:** "Validasi" + caption yang **selalu ada** agar tinggi header stabil:
+  progres "1 dari N" saat antrean berisi, dan "Pastikan hasil deteksi sesuai"
+  saat memuat / tanpa perangkat / antrean kosong. Garis progres 3 dp full-bleed
+  di tepi bawah header hanya tampil saat antrean berisi; gelombang header
+  di-inset 3 dp agar garis tidak bertumpuk dengan dekorasi.
 - **Filter:** segmented track 48 dp ber-radius stadium dengan `surfaceContainerHigh`,
   tiga segmen sama lebar, thumb `surface` berbayang yang meluncur (250 ms,
   `Curves.easeOutCubic`) ke segmen aktif. Ikon 16 dp + label sebaris; warna
@@ -332,7 +333,7 @@ tetap satu-satunya aksi yang mengirim validasi.
 
 - **Kepala:** kartu hero berpermukaan terang (`surfaceContainerLowest`), hairline dan soft shadow: titik + label status serta ikon Wi-Fi, nama perangkat, terakhir terlihat, model/firmware bila tersedia, dan `BatteryRing` 56 dp bersama Beranda. Tap kartu membuka detail.
 - **Detail perangkat:** hero identitas + tiga kartu seksi ber-`SectionHeader.inset`: **Informasi perangkat** (model, firmware, Wi-Fi, baterai, jumlah boot), **Privasi dan data** (status thumbnail dan catatan read-only), dan **Aksi**. Tindakan **Pasang Wi-Fi**, **Kontrol jarak jauh**, dan **Log koneksi** memakai `ActionTile` (bukan `ActionChip` mengambang).
-- **Aksi cepat:** kartu grid 2×2 berisi **Sinkronkan sekarang**, **Tampilkan QR Wi-Fi**, **Ucapkan teks**, **Mulai ulang**. Setiap tile punya ikon tonal 40 dp, judul, keterangan singkat, dan target sentuh penuh. Perintah memakai `command_actions.dart`, QR membuka `/wifi-qr`; Ucapkan memakai sheet batas 200 karakter dan Mulai ulang tetap meminta konfirmasi.
+- **Aksi cepat:** kartu grid 2×2 berisi **Sinkronkan sekarang**, **QR Wi-Fi**, **Ucapkan teks**, **Mulai ulang**. Setiap tile punya ikon tonal 40 dp, judul, keterangan singkat, dan target sentuh penuh. Label QR disingkat jadi **QR Wi-Fi** (sama seperti aksi Beranda) agar tidak terpotong menjadi `Wi- / Fi` pada tile 390 dp; keterangan tetap menjelaskan tujuannya. Badge ikon memakai tone primer/sekunder/netral yang sejuk; QR **tidak** memakai `tertiaryContainer` (pink) supaya selaras dengan tiga tile lain dan tidak terkesan seperti status error. Perintah memakai `command_actions.dart`, QR membuka `/wifi-qr`; Ucapkan memakai sheet batas 200 karakter dan Mulai ulang tetap meminta konfirmasi.
 - **Volume:** kartu terpisah dengan slider 0–100, angka tabular, dan satu perintah `set_volume` per penyesuaian selesai (bukan per geseran). Perintah boleh dikirim saat alat offline — diantre dan dieksekusi saat alat kembali; catatan offline tampil sekali di bawah Aksi cepat. Status menunggu selalu berbunyi **"Menunggu alat · {waktu}"**, tidak pernah "kedaluwarsa".
 - **Timeline dua kartu terpisah (2026-10-20):** masing-masing kartu `surfaceContainerLowest` + hairline (selaras aktivitas Beranda), padding baris 12/16, leading ikon 40 dp bernada status, divider inset 16, tinggi baris ±56–64 dp.
   - **Kejadian terakhir:** maksimal **4 event terbaru**; pesan SemiBold + meta `waktu · kategori` (Jaringan/Perintah/Sistem/Pembacaan/Kejadian) + chip severity. **Kode mentah** (`wlan_disconnected`, `command_failed`) hanya tampil di Log koneksi, bukan di kartu. "Lihat semua" → Log koneksi.
@@ -351,7 +352,7 @@ Header langkah kustom 3 langkah (bukan `Stepper` Material): penanda 1-2-3 dengan
 1. **Jaringan:** segmen _Hotspot ponsel_ / _Wi-Fi rumah_; isian SSID dan password (sembunyikan/tampilkan). Opsi "Ingat nama jaringan" (password **tidak pernah disimpan**).
 2. **Tampilkan QR:** QR hitam di atas panel putih (selalu putih agar terbaca kamera alat), kecerahan layar dinaikkan bila memungkinkan, petunjuk "Arahkan ke kamera SIGAP-NETRA".
 3. **Menunggu alat:** Lens Ring "fokus" berdenyut + hitung mundur 2 menit. Tiga keadaan jujur: **menunggu** (denyut fokus + tombol Kembali); **Terhubung ✓** (ring penuh `ok.solid` + centang, hanya saat `lastSeen` perangkat maju melewati patokan saat langkah dibuka — bukti detak baru, bukan klaim kosong; tombol Selesai); **Belum tersambung** (hitung mundur habis tanpa detak: ring "Wi-Fi off", penjelasan, tombol Kembali + Coba lagi yang mengambil patokan ulang). App tidak pernah mengklaim "terhubung" tanpa detak baru.
-   ⚠️ Format payload QR **harus identik** dengan yang dibuat aplikasi lama/dipahami firmware (lihat `docs/device_protocol.md` §7).
+   ⚠️ Format payload QR **harus identik** dengan yang dibuat aplikasi lama/dipahami firmware (lihat `docs/device_protocol.md` §5). Format ZXing di app saat ini **belum diverifikasi** terhadap firmware; layar menyatakan hal ini jujur.
 
 ### 5.6 Pengaturan (`/settings`, via avatar)
 
@@ -389,9 +390,9 @@ Halaman dapat digeser; tombol Android kembali di halaman 2/3 mundur satu halaman
 
 ## 6. Inventaris Widget Bersama (`lib/core/widgets/`)
 
-`BackAppBar` · `LargeTitleScaffold` · `LensRing` · `BatteryRing` · `StatusDot` · `StatusChip` · `MetricChip` · `BentoTile` · `BentoNumber` · `SectionHeader` · `SectionCard` (termasuk `elevated` untuk kartu ringkasan) · `ActionTile` · `FilterChipRow` · `ThumbnailTile` · `PhotoViewerScreen` + `PhotoZoomButton` · `ConfirmSheet` · `ConsentSheet` · `EmptyView` · `LoadingView` · `ErrorView` · `Skeleton`/`SkeletonList` · `OfflineBanner` · `LogoMark` · `FadeThroughBranchContainer` · `ApertureBackdrop` · `StatusAura` · `AnimatedNumber` · `StaggeredIn` · `TrendSparkline` · `SoftAuroraBackdrop` · `GradientPillButton`.
+`BackAppBar` · `LargeTitleScaffold` · `HeaderActionBar` · `GradientHeader` · `LensRing` · `BatteryRing` · `StatusDot` · `StatusChip` · `MetricChip` · `BentoTile` · `BentoNumber` · `SectionHeader` · `SectionCard` (termasuk `elevated` untuk kartu ringkasan) · `ActionTile` · `FilterChipRow` · `ThumbnailTile` · `PhotoViewerScreen` + `PhotoZoomButton` · `ConfirmSheet` · `ConsentSheet` · `EmptyView` · `LoadingView` · `ErrorView` · `Skeleton`/`SkeletonList` · `OfflineBanner` · `LogoMark` · `FadeThroughBranchContainer` · `ApertureBackdrop` · `StatusAura` · `AnimatedNumber` · `StaggeredIn` · `TrendSparkline` · `SoftAuroraBackdrop` · `GradientPillButton`.
 
-`DeviceHeroCard` khusus Beranda (`features/home/presentation/home_screen.dart`). Grup harian, tumpukan kartu geser, dan snackbar Urungkan bukan widget bersama; implementasinya privat di layar Riwayat, Validasi, dan detail Riwayat. Alur masuk punya widget privat fitur: `LoginHero`, `AuthDeviceHero`, `AuthTextField`, `AuthMessageCard` (`features/auth/presentation/widgets/`), dan `OnboardingScreen` (`features/onboarding/presentation/screens/`).
+Widget khusus Beranda (`DeviceHeroCard`, `WelcomeHeroCard`, `HomeKpiRow`, `RecentActivitySection`, `DeviceStatusBanner`) kini tinggal di `features/home/presentation/widgets/` dan diekspor ulang dari `home_screen.dart` agar API publik tidak berubah. Grup harian, tumpukan kartu geser, dan snackbar Urungkan bukan widget bersama; implementasinya privat di layar Riwayat, Validasi, dan detail Riwayat. Alur masuk punya widget privat fitur: `LoginHero`, `AuthDeviceHero`, `AuthTextField`, `AuthMessageCard` (`features/auth/presentation/widgets/`), dan `OnboardingScreen` (`features/onboarding/presentation/screens/`).
 
 Semua widget menerima data lewat parameter; tidak ada akses Firebase di dalamnya.
 

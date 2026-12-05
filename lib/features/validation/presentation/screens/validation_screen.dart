@@ -67,24 +67,22 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
 
     return LargeTitleScaffold(
       title: l10n.validationTitle,
-      headerTitle: Text(
-        l10n.validationTitle,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      // Progres antrean tinggal di chrome header (subjudul "1 dari N" + garis
-      // tipis di tepi bawah), bukan menempel di kartu. Disembunyikan saat
-      // antrean kosong agar tidak ada klaim angka yang menyesatkan.
+      // Caption header selalu ada supaya tinggi header tidak berubah saat
+      // antrean muncul/hilang: progres "1 dari N" saat ada antrean, dan
+      // pengingat netral saat antrean kosong/memuat.
       subtitle: visibleQueue.isEmpty
-          ? null
+          ? l10n.validationHeaderSubtitle
           : l10n.validationProgressValue(clamped + 1, visibleQueue.length),
+      // Progres antrean tinggal di chrome header (garis tipis di tepi bawah),
+      // bukan menempel di kartu. Garis hanya tampil saat ada antrean nyata.
       headerProgress: visibleQueue.isEmpty
           ? null
           : (clamped + 1) / visibleQueue.length,
       gradientHeader: true,
-      actions: const [SimulationBadge(), SettingsAvatarButton()],
+      actions: const [
+        SimulationBadge(),
+        SettingsAvatarButton(onGradient: true),
+      ],
       // Body memakai `Expanded` (carousel mengisi sisa layar), jadi wajib
       // `fillRemaining` agar constraint vertikal terbatas.
       fillRemaining: true,
@@ -437,6 +435,41 @@ class _ValidationCard extends ConsumerWidget {
     final now = ref.watch(nowProvider)();
     final radius = BorderRadius.circular(DesignTokens.radiusCard);
 
+    // U6: jalur normal/1,3x memakai Row agar tampilan & golden tidak berubah.
+    // Di 2,0x, judul + nama perangkat tidak muat sebaris — Wrap memindahkan
+    // nama perangkat ke baris berikutnya, bukan memotongnya dengan ellipsis.
+    // scale(16) mengembalikan ukuran terskala (~16), bukan faktor — bagi 16
+    // dulu agar perbandingan 1,5x benar pada skala normal maupun 2,0x.
+    final textScaleFactor = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final wrappedHeader = textScaleFactor > 1.5;
+    final categoryBadge = Container(
+      width: 28,
+      height: 28,
+      decoration: ShapeDecoration(
+        color: colorScheme.secondaryContainer,
+        shape: const CircleBorder(),
+      ),
+      child: Icon(
+        isMoney ? Icons.payments_rounded : Icons.document_scanner_rounded,
+        size: 16,
+        color: colorScheme.onSecondaryContainer,
+      ),
+    );
+    final readingTitle = Text(
+      l10n.validationReadingTitle,
+      style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+    final deviceLabel = Text(
+      detection.deviceName,
+      style: textTheme.labelSmall?.copyWith(
+        color: colorScheme.onSurfaceVariant,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+
     return Semantics(
       label: '${detection.displayLabel}, ${l10n.statusPending}',
       child: Container(
@@ -462,44 +495,22 @@ class _ValidationCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: ShapeDecoration(
-                          color: colorScheme.secondaryContainer,
-                          shape: const CircleBorder(),
-                        ),
-                        child: Icon(
-                          isMoney
-                              ? Icons.payments_rounded
-                              : Icons.document_scanner_rounded,
-                          size: 16,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                      const SizedBox(width: DesignTokens.spaceSm),
-                      Expanded(
-                        child: Text(
-                          l10n.validationReadingTitle,
-                          style: textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        detection.deviceName,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                  if (wrappedHeader)
+                    Wrap(
+                      spacing: DesignTokens.spaceSm,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [categoryBadge, readingTitle, deviceLabel],
+                    )
+                  else
+                    Row(
+                      children: [
+                        categoryBadge,
+                        const SizedBox(width: DesignTokens.spaceSm),
+                        Expanded(child: readingTitle),
+                        deviceLabel,
+                      ],
+                    ),
                   const SizedBox(height: DesignTokens.spaceMd),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

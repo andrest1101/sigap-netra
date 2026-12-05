@@ -55,7 +55,7 @@ sekaligus (wajib AGENTS.md §7): `docs/firestore_schema.md`,
 | 3.3 | Build APK debug | DONE-VERIFIED | `flutter build apk --debug` sukses 15 Okt (NDK 27 + minSdk 23) |
 | 3.4 | Login owner di HP → mode Firebase aktif | TODO | UID owner muncul di console Users |
 | 3.5 | Buat dokumen `devices/sigap-maixcam-01` manual via console (bypass rules) | TODO | Screenshot dokumen di console |
-| 3.6 | App cloud-ready: satu graf repository di `main.dart` (simulasi/Firebase) + QR payload format lama terender | DONE-VERIFIED | 169 test lulus + analyze bersih 15 Okt |
+| 3.6 | App cloud-ready: satu graf repository di `main.dart` (simulasi/Firebase) + QR ZXing dirender (format lama **belum diverifikasi**) | DONE-VERIFIED | 169 test lulus + analyze bersih 15 Okt; klaim dikoreksi 4 Des |
 
 Isi dokumen bootstrap 3.5 (field persis, tanpa tambahan):
 
@@ -167,4 +167,6 @@ flutter build apk --debug
 | 2026-10-13 | Baterai belum dibeli | Fase 6 ditunda, `batteryPct: null` | OPEN |
 | 2026-10-15 | deviceId `sigap-maixcam-01` belum dikonfirmasi eksplisit owner | 3.5 + 4.5 tertahan; setelah dipakai tidak boleh berubah | OPEN |
 | 2026-10-15 | Kacamata masih dipakai tim PKM | Semua Fase 4–6 (flash/test/backup) tertahan | OPEN |
+| 2026-12-04 | Format QR Wi-Fi belum diverifikasi terhadap Kotlin/firmware; app memakai ZXing sebagai asumsi | F3 tidak boleh dinyatakan lolos sebelum format diekstrak | OPEN |
+| 2026-12-04 | Heartbeat (60 dtk di device vs 30 dtk di AGENTS.md) dan poll command (30 dtk vs 10 dtk di PRD D4) belum diputuskan; draf device juga masih memakai jam lokal untuk `createdAt`/`lastSeen` | Kontrak waktu tidak konsisten; latensi & kuota belum final | OPEN |
 | 2026-10-15 | Regresi P1: perangkat dummy hilang setelah login (semua akun) | PresentasiUI tanpa alat terancam | DONE — `currentUserProvider` reaktif + fake tanpa filter uid + sampel validasi; 174 test hijau |

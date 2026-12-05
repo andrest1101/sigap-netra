@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/features/provisioning/domain/entities/wifi_credentials.dart';
 import 'package:sigap_netra_app/features/provisioning/domain/usecases/build_wifi_qr_payload.dart';
 
-/// Payload QR Wi-Fi harus identik dengan format aplikasi Kotlin lama
-/// (`WIFI:T:WPA;S:<ssid>;P:<sandi>;;`) — jangan pernah mengubah bentuknya
-/// tanpa mengekstrak format baru dari aplikasi lama / firmware.
+/// Characterization test untuk payload QR yang saat ini dirender aplikasi.
+/// Format ZXing umum ini BELUM diverifikasi terhadap Kotlin/firmware (PRD §14),
+/// jadi jangan mengklaim "identik dengan aplikasi lama" sebelum ada sumber.
 void main() {
   group('buildWifiQrPayload', () {
-    test('format dasar identik dengan aplikasi lama', () {
+    test('format dasar sesuai implementasi saat ini', () {
       expect(
         buildWifiQrPayload(
           const WifiCredentials(ssid: 'Hotspot-Andre', password: 'rahasia123'),

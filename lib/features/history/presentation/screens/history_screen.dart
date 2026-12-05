@@ -93,7 +93,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       fillRemaining: true,
       actions: [
         const SimulationBadge(),
-        const SettingsAvatarButton(),
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert_rounded),
           onSelected: (value) => _onMenu(value),
@@ -106,6 +105,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
           ],
         ),
+        // Avatar selalu paling kanan agar posisinya sama di keempat tab akar.
+        const SettingsAvatarButton(onGradient: true),
       ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
