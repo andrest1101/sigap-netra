@@ -36,18 +36,14 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final devices = ref.watch(myDevicesProvider);
-    final textTheme = Theme.of(context).textTheme;
 
     return LargeTitleScaffold(
       title: l10n.homeTitle,
       gradientHeader: true,
-      headerTitle: Text(
-        l10n.homeTitle,
-        style: textTheme.titleLarge?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      // Tagline brand mengisi caption header. Selain mengikuti mockup, caption
+      // yang selalu ada membuat tinggi header sama dengan tiga tab lain
+      // sehingga konten tidak melompat saat berpindah tab.
+      tagline: l10n.homeHeaderTagline,
       actions: const [
         SimulationBadge(),
         SettingsAvatarButton(onGradient: true),

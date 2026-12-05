@@ -14,10 +14,17 @@ class GradientHeader extends StatelessWidget {
     super.key,
     this.start = BrandColors.headerViolet,
     this.end = BrandColors.headerVioletLight,
+    this.bottomInset = 0,
   });
 
   final Color start;
   final Color end;
+
+  /// Ruang di tepi bawah (dp) yang dibiarkan tanpa gelombang.
+  ///
+  /// Dipakai tab Validasi: garis progres 3 dp duduk di tepi bawah header, jadi
+  /// gelombang ditarik naik sebesar itu agar tidak menumpuk di bawah garis.
+  final double bottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,7 @@ class GradientHeader extends StatelessWidget {
             ),
           ),
           child: CustomPaint(
-            painter: const _HeaderWavePainter(),
+            painter: _HeaderWavePainter(bottomInset: bottomInset),
             child: const SizedBox.expand(),
           ),
         ),
@@ -43,7 +50,9 @@ class GradientHeader extends StatelessWidget {
 }
 
 class _HeaderWavePainter extends CustomPainter {
-  const _HeaderWavePainter();
+  const _HeaderWavePainter({this.bottomInset = 0});
+
+  final double bottomInset;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -68,7 +77,9 @@ class _HeaderWavePainter extends CustomPainter {
     );
 
     // Satu bidang gelombang rendah di tepi bawah, seperti peralihan header
-    // mockup ke permukaan konten yang terang.
+    // mockup ke permukaan konten yang terang. `bottomInset` menyisakan ruang
+    // untuk garis progres agar tidak bertumpuk.
+    final waveBottom = (size.height - bottomInset).clamp(0.0, size.height);
     final wave = Path()
       ..moveTo(0, size.height * 0.88)
       ..cubicTo(
@@ -79,12 +90,13 @@ class _HeaderWavePainter extends CustomPainter {
         size.width,
         size.height * 0.80,
       )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+      ..lineTo(size.width, waveBottom)
+      ..lineTo(0, waveBottom)
       ..close();
     canvas.drawPath(wave, Paint()..color = const Color(0x22FFFFFF));
   }
 
   @override
-  bool shouldRepaint(covariant _HeaderWavePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _HeaderWavePainter oldDelegate) =>
+      oldDelegate.bottomInset != bottomInset;
 }

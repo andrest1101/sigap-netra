@@ -67,19 +67,14 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
 
     return LargeTitleScaffold(
       title: l10n.validationTitle,
-      headerTitle: Text(
-        l10n.validationTitle,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      // Progres antrean tinggal di chrome header (subjudul "1 dari N" + garis
-      // tipis di tepi bawah), bukan menempel di kartu. Disembunyikan saat
-      // antrean kosong agar tidak ada klaim angka yang menyesatkan.
+      // Caption header selalu ada supaya tinggi header tidak berubah saat
+      // antrean muncul/hilang: progres "1 dari N" saat ada antrean, dan
+      // pengingat netral saat antrean kosong/memuat.
       subtitle: visibleQueue.isEmpty
-          ? null
+          ? l10n.validationHeaderSubtitle
           : l10n.validationProgressValue(clamped + 1, visibleQueue.length),
+      // Progres antrean tinggal di chrome header (garis tipis di tepi bawah),
+      // bukan menempel di kartu. Garis hanya tampil saat ada antrean nyata.
       headerProgress: visibleQueue.isEmpty
           ? null
           : (clamped + 1) / visibleQueue.length,

@@ -33,6 +33,13 @@ class SimulationBadge extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final status = StatusColors.of(context).warn;
     final label = l10n.simulationBadgeLabel;
+    // App bar terpadat (Riwayat/Perangkat: pil + aksi + avatar) harus tetap
+    // memuat judul di 360 dp. Saat skala teks besar (>≈1,4x) atau lebar sangat
+    // sempit, label teks dilepas dan ikon menjadi penanda; pembaca layar tetap
+    // membacakan label utuh lewat Semantics di bawah.
+    final textScaler = MediaQuery.textScalerOf(context);
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 || textScaler.scale(14) > 20;
 
     return Semantics(
       container: true,
@@ -41,7 +48,9 @@ class SimulationBadge extends ConsumerWidget {
       child: Container(
         height: 26,
         margin: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceXs),
-        padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spaceSm),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? DesignTokens.spaceXs : DesignTokens.spaceSm,
+        ),
         decoration: ShapeDecoration(
           color: status.container,
           shape: StadiumBorder(
@@ -52,15 +61,17 @@ class SimulationBadge extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.science_rounded, size: 14, color: status.content),
-            const SizedBox(width: DesignTokens.spaceXs),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: status.content,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
+            if (!compact) ...[
+              const SizedBox(width: DesignTokens.spaceXs),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: status.content,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
