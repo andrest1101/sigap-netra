@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
 import 'package:sigap_netra_app/core/theme/design_tokens.dart';
+import 'package:sigap_netra_app/core/widgets/gradient_header.dart';
 import 'package:sigap_netra_app/core/widgets/large_title_scaffold.dart';
 
 double _luminance(Color color) {
@@ -119,20 +120,35 @@ void main() {
   });
 
   group('LargeTitleScaffold header gradient', () {
-    Future<void> pumpGradient(WidgetTester tester) async {
+    Future<void> pumpGradient(
+      WidgetTester tester, {
+      String? subtitle = 'Lihat semua hasil pembacaan',
+      double? progress,
+      Size size = const Size(390, 844),
+      TextScaler textScaler = const TextScaler.linear(1.0),
+    }) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
-          home: LargeTitleScaffold(
-            title: 'Riwayat',
-            gradientHeader: true,
-            actions: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(Icons.more_vert_rounded),
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+              child: LargeTitleScaffold(
+                title: 'Riwayat',
+                subtitle: subtitle,
+                headerProgress: progress,
+                gradientHeader: true,
+                actions: [
+                  IconButton(
+                    onPressed: () {},
+                    icon: const Icon(Icons.more_vert_rounded),
+                  ),
+                ],
+                body: const SizedBox(height: 800),
               ),
-            ],
-            body: const SizedBox(height: 800),
+            ),
           ),
         ),
       );
@@ -171,6 +187,37 @@ void main() {
           .getCenter(find.byIcon(Icons.more_vert_rounded))
           .dy;
       expect((titleCenter - actionCenter).abs(), lessThan(12));
+    });
+
+    testWidgets('garis progres tidak mengubah tinggi header', (tester) async {
+      await pumpGradient(tester, progress: null);
+      final withoutProgress = tester
+          .getSize(find.byType(GradientHeader))
+          .height;
+
+      await pumpGradient(tester, progress: 0.4);
+      final withProgress = tester.getSize(find.byType(GradientHeader)).height;
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      // Garis progres adalah lapisan `Positioned` (chrome), bukan anak layout,
+      // jadi kemunculannya tidak boleh menggeser konten di bawah header.
+      expect(withProgress, withoutProgress);
+    });
+
+    testWidgets('isi header sejajar kolom konten 640 di tablet', (
+      tester,
+    ) async {
+      await pumpGradient(tester, size: const Size(800, 1280));
+
+      expect(tester.takeException(), isNull);
+      // Padding halaman 20 dp di dalam kolom 640 yang dipusatkan.
+      final expectedLeft =
+          (800 - DesignTokens.maxContentWidth) / 2 + DesignTokens.spacePage;
+      expect(
+        tester.getTopLeft(find.text('Riwayat')).dx,
+        closeTo(expectedLeft, 0.5),
+      );
     });
   });
 }

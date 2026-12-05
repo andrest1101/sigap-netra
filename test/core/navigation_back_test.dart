@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/widgets/gradient_header.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/commands/presentation/screens/commands_screen.dart';
@@ -24,6 +25,7 @@ import 'package:sigap_netra_app/features/settings/presentation/widgets/settings_
 import 'package:sigap_netra_app/features/validation/presentation/screens/validation_screen.dart';
 import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
 
+import '../helpers/app_fonts.dart';
 import '../helpers/fake_app_graph.dart';
 
 /// Repository tiruan: satu perangkat online agar tab Perangkat terisi penuh
@@ -62,6 +64,9 @@ void main() {
   late SharedPreferences preferences;
 
   setUpAll(() async {
+    // Metrik font nyata (bukan Ahem) supaya perbandingan tinggi header dan
+    // uji muat 360 dp mengukur layout yang benar-benar dipakai aplikasi.
+    await loadAppFonts();
     SharedPreferences.setMockInitialValues({});
     preferences = await SharedPreferences.getInstance();
   });
@@ -275,6 +280,51 @@ void main() {
         expect(find.byType(SettingsAvatarButton), findsOneWidget);
       });
     }
+  });
+
+  group('Header tab akar konsisten', () {
+    testWidgets('empat tab memakai tinggi header yang sama', (tester) async {
+      // Ukuran ponsel acuan: caption tagline Beranda yang paling panjang ikut
+      // diuji di lebar nyata, bukan kanvas 800x600 bawaan test.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final heights = <String, double>{};
+      for (final entry in <(String, Widget)>[
+        ('Beranda', const HomeScreen()),
+        ('Validasi', const ValidationScreen()),
+        ('Riwayat', const HistoryScreen()),
+        ('Perangkat', const DeviceListScreen()),
+      ]) {
+        await pumpScreen(tester, entry.$2);
+        heights[entry.$1] = tester.getSize(find.byType(GradientHeader)).height;
+      }
+
+      // Caption selalu ada di keempat tab (tagline tab / progres validasi),
+      // jadi header tidak boleh berubah tinggi saat berpindah tab.
+      expect(
+        heights.values.toSet().length,
+        1,
+        reason: 'tinggi header per tab: $heights',
+      );
+    });
+
+    testWidgets('setiap tab punya caption header yang terbaca', (tester) async {
+      final screens = <(String, Widget)>[
+        ('Beranda', const HomeScreen()),
+        ('Validasi', const ValidationScreen()),
+        ('Riwayat', const HistoryScreen()),
+        ('Perangkat', const DeviceListScreen()),
+      ];
+      for (final entry in screens) {
+        await pumpScreen(tester, entry.$2);
+        final caption = tester.widget<Text>(
+          find.byKey(const ValueKey('header-caption')),
+        );
+        expect(caption.data, isNotEmpty, reason: entry.$1);
+      }
+    });
   });
 
   group('Detail perangkat terjangkau', () {

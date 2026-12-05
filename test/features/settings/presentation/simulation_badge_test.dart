@@ -12,8 +12,9 @@ import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
 void main() {
   Future<void> pumpMarkers(
     WidgetTester tester,
-    DataSourceSelection selection,
-  ) async {
+    DataSourceSelection selection, {
+    double textScale = 1.0,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [dataSourceSelectionProvider.overrideWithValue(selection)],
@@ -22,6 +23,12 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: AppTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Scaffold(
             appBar: AppBar(actions: const [SimulationBadge()]),
             body: const SimulationNotice(showLoginHint: true),
@@ -90,6 +97,31 @@ void main() {
       const DataSourceSelection.simulation(SimulationReason.developerMode),
     );
 
+    expect(
+      find.bySemanticsLabel('Mode simulasi: data demo, bukan perangkat nyata.'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('skala teks besar: badge menyusut jadi ikon, label tetap', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpMarkers(
+      tester,
+      const DataSourceSelection.simulation(SimulationReason.developerMode),
+      textScale: 1.8,
+    );
+
+    // Label teks dilepas agar judul tab tetap muat; ikon + semantik tetap
+    // memberi tahu mode simulasi.
+    expect(tester.takeException(), isNull);
+    expect(find.text('SIMULASI'), findsNothing);
     expect(
       find.bySemanticsLabel('Mode simulasi: data demo, bukan perangkat nyata.'),
       findsOneWidget,
