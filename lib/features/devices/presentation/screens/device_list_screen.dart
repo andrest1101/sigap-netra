@@ -56,7 +56,7 @@ class DeviceListScreen extends ConsumerWidget {
           icon: const Icon(Icons.refresh_rounded),
           tooltip: l10n.commonRefresh,
         ),
-        const SettingsAvatarButton(),
+        const SettingsAvatarButton(onGradient: true),
       ],
       body: devices.when(
         loading: () => const _DevicesLoading(),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/design_tokens.dart';
 import 'gradient_header.dart';
+import 'header_action_bar.dart';
 import 'state_entrance.dart';
 
 /// Scaffold app bar rapat untuk empat tab akar.
@@ -19,6 +20,9 @@ import 'state_entrance.dart';
 /// Sejak v4, mode [gradientHeader] merender header ungu bergelombang **tetap**
 /// di atas konten (bukan `SliverAppBar`). Header tetap dipakai agar warna
 /// status bar selalu kontras dengan gradient; body di bawahnya yang bergulir.
+///
+/// Semua [actions] dirender lewat [HeaderActionBar]: ikon putih + target sentuh
+/// 48 dp, karena ikon tema di atas violet hanya punya kontras ≈1,2:1.
 class LargeTitleScaffold extends StatelessWidget {
   const LargeTitleScaffold({
     required this.title,
@@ -163,7 +167,7 @@ class LargeTitleScaffold extends StatelessWidget {
                             ),
                       ),
                     ),
-                    ...actions,
+                    if (actions.isNotEmpty) HeaderActionBar(actions: actions),
                   ],
                 ),
                 if (caption != null) ...[

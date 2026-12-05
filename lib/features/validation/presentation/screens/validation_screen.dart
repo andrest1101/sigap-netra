@@ -84,7 +84,10 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
           ? null
           : (clamped + 1) / visibleQueue.length,
       gradientHeader: true,
-      actions: const [SimulationBadge(), SettingsAvatarButton()],
+      actions: const [
+        SimulationBadge(),
+        SettingsAvatarButton(onGradient: true),
+      ],
       // Body memakai `Expanded` (carousel mengisi sisa layar), jadi wajib
       // `fillRemaining` agar constraint vertikal terbatas.
       fillRemaining: true,

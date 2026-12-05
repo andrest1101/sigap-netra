@@ -48,7 +48,10 @@ class HomeScreen extends ConsumerWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      actions: const [SimulationBadge(), SettingsAvatarButton()],
+      actions: const [
+        SimulationBadge(),
+        SettingsAvatarButton(onGradient: true),
+      ],
       body: devices.when(
         loading: () => const HomeLoading(),
         error: (error, _) => ErrorView(
