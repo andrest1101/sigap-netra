@@ -1,5 +1,37 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-05 — Batch 1 UI: aksi header gradient terbaca
+
+- **Masalah:** ikon `refresh` (tab Perangkat) dan menu `⋯` (tab Riwayat) memakai
+  warna tema `onSurfaceVariant` di atas violet `#3337D6` → kontras **≈1,2:1**,
+  jauh di bawah WCAG 1.4.11 (≥3:1 untuk komponen antarmuka). Avatar Pengaturan
+  memakai `primaryContainer` terang sehingga tidak satu bahasa dengan ikon
+  header.
+- Widget baru `lib/core/widgets/header_action_bar.dart`: `IconButtonTheme`
+  putih untuk **seluruh** aksi header gradient. Tema lokal *menggantikan* tema
+  global, jadi target sentuh 48 dp ditulis ulang di dalamnya agar audit U6 tetap
+  terjaga. `LargeTitleScaffold` merender aksi lewat widget ini, sehingga aksi
+  baru otomatis ikut aturan tanpa mengingat `color:` per pemanggil.
+- `SettingsAvatarButton` mendapat varian `onGradient` (lingkaran putih 16%,
+  border putih 45%, isi putih, lencana gear putih + ikon violet). Varian bawaan
+  untuk app bar terang **tidak berubah**. Empat tab akar memakai varian gradient
+  dan urutan aksi diseragamkan: penanda simulasi → aksi sekunder → avatar
+  (sebelumnya avatar mendahului menu di tab Riwayat).
+- `docs/ui_spec.md`: aturan warna/urutan aksi header + inventaris
+  `HeaderActionBar`.
+- Test baru: warna ikon aksi header gradient = putih (kontras putih↔violet
+  **7,9:1**), target sentuh 48 dp tetap ada, judul/aksi sebaris, dan avatar
+  `onGradient` berisi putih.
+- Golden `home_tab`, `home_tablet`, `device_tab_phone`, `device_tab`,
+  `history_tab`, `history_stats`, `validation_tab`, `validation_swipe`
+  diregenerasi karena perubahan warna aksi yang disengaja, lalu diinspeksi satu
+  per satu.
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **402 lulus** (+3 test baru); `flutter build apk --debug`
+  menghasilkan `app-debug.apk` (exit code PowerShell 1 hanya dari peringatan
+  Android x86, seperti entri sebelumnya). Tidak menyentuh skema, rules,
+  protokol perangkat, atau menambah package.
+
 ## 2026-12-04 — Fase 3: refactor Beranda
 
 - `lib/features/home/presentation/home_screen.dart` menyusut dari **1.289 ke 123
