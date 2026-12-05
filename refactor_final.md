@@ -1,0 +1,172 @@
+# Refactor Final UI/UX — Catatan Eksekusi 6 Batch
+
+Dokumen kerja sementara untuk menyelesaikan audit UI/UX Desember 2026.
+**Hapus file ini setelah seluruh batch selesai dan diverifikasi.**
+
+Aturan yang berlaku sama dengan `docs/ui_refinement_backlog.md`:
+
+- Tidak mengubah skema Firestore, rules, protokol perangkat, atau perilaku data.
+- Semua string tampil lewat `lib/l10n/app_id.arb`.
+- Tidak menambah package tanpa persetujuan owner.
+- Setiap batch diverifikasi: `dart format .` → `flutter analyze` → `flutter test`
+  → inspeksi golden satu per satu → update `progress.md`.
+- AI tidak melakukan `git commit`/`git push`. `git add` dan deskripsi commit
+  disiapkan untuk pemilik repo.
+- Satu batch satu tema; jangan mencampur refactor yang tidak berhubungan.
+
+**Status:** Batch 1 selesai · Batch 2–5 belum · Batch 6 menunggu keputusan owner.
+
+---
+
+## Batch 1 — Header P0 + sistem aksi header (selesai 5 Des 2026)
+
+**Masalah:** ikon aksi header gradient (`refresh` di tab Perangkat, `⋯` di tab
+Riwayat) memakai warna default `onSurfaceVariant` di atas violet `#3337D6` →
+kontras ≈1,2:1 (WCAG 1.4.11 butuh ≥3:1). Avatar Pengaturan memakai
+`primaryContainer` terang sehingga tidak satu bahasa dengan ikon putih.
+
+**Pekerjaan:**
+
+- [x] Widget baru `core/widgets/header_action_bar.dart`: lingkungan
+      `IconButtonTheme` putih untuk seluruh aksi header gradient, lengkap dengan
+      target sentuh 48 dp (tema lokal menggantikan tema global, bukan
+      menggabungkan, jadi `minimumSize` ditulis ulang di sini).
+- [x] `LargeTitleScaffold` merender aksi lewat `HeaderActionBar` sehingga aksi
+      baru otomatis ikut aturan putih.
+- [x] `SettingsAvatarButton(onGradient: true)`: lingkaran putih 16%, border
+      putih 45%, inisial/ikon putih, lencana gear putih dengan ikon violet.
+      Varian default (tanpa `onGradient`) tidak berubah.
+- [x] Empat tab akar memakai `onGradient: true`; urutan aksi diseragamkan
+      menjadi `penanda simulasi → aksi sekunder → avatar Pengaturan`.
+- [x] `docs/ui_spec.md`: aturan warna/urutan aksi header + inventaris widget.
+- [x] Test: kontras ikon aksi header, avatar mode gradient, target sentuh.
+- [x] Golden empat tab + Statistik Riwayat diregenerasi dan diinspeksi.
+
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` No issues;
+`flutter test` **402 lulus** (+3 test baru: kontras ikon header, judul/aksi
+sebaris di header gradient, avatar `onGradient`); `flutter build apk --debug`
+menghasilkan `app-debug.apk`. 8 golden diregenerasi dan diinspeksi manual.
+Tanpa perubahan skema/rules/device/package.
+
+**Commit (siap copy-paste oleh owner):**
+
+- `fix(header): make root header actions readable on violet gradient`
+- `test(header): lock header action contrast and gradient avatar`
+- `docs(ui): document header action rules and batch plan`
+
+---
+
+## Batch 2 — Konsistensi tinggi & grid header (belum)
+
+**Masalah:** tinggi header berbeda antar tab (Beranda tanpa caption), header
+Validasi berubah tinggi saat antrean muncul/hilang, isi header tidak mengikuti
+`maxContentWidth` di tablet, dan judul header terpotong pada teks 1,3×–2,0×
+saat penanda simulasi tampil.
+
+**Pekerjaan:**
+
+- [ ] Caption header selalu ada → tinggi seragam:
+      Beranda memakai `homeHeaderTagline` (atau subtitle pendek baru sesuai
+      keputusan owner), Validasi memakai `validationHeaderSubtitle` saat antrean
+      kosong dan progres saat antrean ada.
+- [ ] Isi header dibungkus `maxContentWidth` + dipusatkan agar judul sejajar
+      kolom konten di tablet/landscape.
+- [ ] `headerProgress` dipisah dari gelombang dekoratif (tidak bertumpuk).
+- [ ] Judul header memakai `maxLines` seragam; penanda simulasi menyusut
+      (ikon saja) pada lebar sempit/skala teks besar.
+- [ ] Test tinggi header sama antar tab + test skala teks; golden 4 tab dan
+      tablet.
+
+**Commit:**
+
+- `fix(header): equalize header height and align with content grid`
+
+---
+
+## Batch 3 — Layar anak (belum)
+
+**Masalah:** `BackAppBar` menyatu dengan body (latar sama, elevation 0,
+`scrolledUnderElevation` 0) sehingga tidak ada batas visual; delapan layar
+belum dibatasi `maxContentWidth`; Log Koneksi menampilkan judul ganda
+(AppBar dan tab pertama memakai `eventsTitle`).
+
+**Pekerjaan:**
+
+- [ ] `BackAppBar`: latar `surface` + hairline bawah (atau
+      `scrolledUnderElevation`) supaya batas judul/konten terbaca.
+- [ ] Wrapper lebar konten diterapkan ke Pengaturan, Detail Perangkat, Kontrol,
+      Detail Riwayat, Log Koneksi, Pasang Wi-Fi, Validasi, Riwayat.
+- [ ] Log Koneksi: hilangkan judul ganda (label tab dipersingkat, key l10n baru).
+- [ ] Padding atas body layar anak diseragamkan.
+- [ ] Test 800×1280 + golden tablet baru (Pengaturan, Validasi).
+
+**Commit:**
+
+- `fix(navigation): add visible child app bar and content width`
+
+---
+
+## Batch 4 — Perbaikan defect per halaman (belum)
+
+- [ ] **Hero Beranda tablet:** teks tertimpa gambar kacamata (`Transform.scale`
+      1,2 tanpa clip). Hapus scale/clip; tambah test geometri bahwa rect teks
+      tidak beririsan dengan rect gambar.
+- [ ] **Lupa kata sandi:** lencana amber `Positioned` relatif lebar layar
+      sehingga mengambang jauh dari ilustrasi; pindahkan ke dalam kotak 132 dp.
+- [ ] **Istilah `lastSeen`:** "Terakhir terlihat" (Perangkat) → "Terakhir aktif"
+      agar sama dengan Beranda.
+- [ ] **Riwayat:** chip "Saring" tidak lagi jatuh sendirian ke baris kedua.
+- [ ] **Login:** tepi foto hero di-mask agar tidak terbaca sebagai kotak tempel.
+- [ ] **Opsional (keputusan owner):** banner status di bawah Beranda yang
+      menduplikasi kartu status atas.
+
+**Commit:**
+
+- `fix(ui): resolve hero overlap, stray badge, and wording drift`
+
+---
+
+## Batch 5 — Test & dokumentasi (belum)
+
+- [ ] Test path header gradient (sekarang yang diuji justru cabang non-gradient
+      yang tidak dipakai aplikasi).
+- [ ] Putuskan `DesignTokens.headerHeight` (dipakai atau dihapus) dan cabang
+      non-gradient `LargeTitleScaffold` (hapus atau tandai legacy).
+- [ ] Sinkronkan `docs/ui_spec.md`: warna header (`#4534D8 → #6C5DF0` di dokumen
+      vs `#3337D6 → #5558E8` di kode), tinggi header, caption per tab,
+      bullet "app bar tanpa gradien" yang sudah tidak berlaku.
+- [ ] Golden tablet: precache thumbnail agar representasi sama dengan tampilan
+      nyata; inspeksi PNG satu per satu.
+- [ ] `progress.md` + backlog disinkronkan.
+
+**Commit:**
+
+- `test(ui): cover gradient header path and refresh tablet goldens`
+- `docs(ui): sync header spec with implementation`
+
+---
+
+## Batch 6 — Offline banner (belum, butuh keputusan + menyentuh data layer)
+
+**Masalah:** `OfflineBanner` tidak pernah dipakai dan `isFromCache` tidak pernah
+dibaca, sehingga data cache tampil tanpa peringatan "mungkin sudah tidak
+terbaru" (AGENTS §8).
+
+- [ ] Stream repository mengembalikan status cache (`(items, isFromCache)`).
+- [ ] Tampilkan `OfflineBanner` di empat tab akar dan layar anak yang memuat data.
+- [ ] Test mapping `isFromCache` (data layer) + widget test banner.
+
+**Commit:**
+
+- `feat(offline): surface cached and stale data state`
+
+---
+
+## Keputusan owner yang masih terbuka
+
+1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong).
+2. Header tetap saat scroll (rekomendasi) atau collapse.
+3. Banner status bawah Beranda: pertahankan / hapus / ubah isi.
+4. Warna header: pertahankan sampel mockup + perbaiki dokumen (rekomendasi) atau
+   selaraskan ke seed `#4A47D6`.
+5. Batch 6 sekarang atau ditunda.
