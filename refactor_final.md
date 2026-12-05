@@ -14,7 +14,7 @@ Aturan yang berlaku sama dengan `docs/ui_refinement_backlog.md`:
   disiapkan untuk pemilik repo.
 - Satu batch satu tema; jangan mencampur refactor yang tidak berhubungan.
 
-**Status:** Batch 1 selesai · Batch 2–5 belum · Batch 6 menunggu keputusan owner.
+**Status:** Batch 1–2 selesai · Batch 3–5 belum · Batch 6 menunggu keputusan owner.
 
 ---
 
@@ -56,7 +56,7 @@ Tanpa perubahan skema/rules/device/package.
 
 ---
 
-## Batch 2 — Konsistensi tinggi & grid header (belum)
+## Batch 2 — Konsistensi tinggi & grid header (selesai 5 Des 2026)
 
 **Masalah:** tinggi header berbeda antar tab (Beranda tanpa caption), header
 Validasi berubah tinggi saat antrean muncul/hilang, isi header tidak mengikuti
@@ -65,21 +65,34 @@ saat penanda simulasi tampil.
 
 **Pekerjaan:**
 
-- [ ] Caption header selalu ada → tinggi seragam:
-      Beranda memakai `homeHeaderTagline` (atau subtitle pendek baru sesuai
-      keputusan owner), Validasi memakai `validationHeaderSubtitle` saat antrean
-      kosong dan progres saat antrean ada.
-- [ ] Isi header dibungkus `maxContentWidth` + dipusatkan agar judul sejajar
-      kolom konten di tablet/landscape.
-- [ ] `headerProgress` dipisah dari gelombang dekoratif (tidak bertumpuk).
-- [ ] Judul header memakai `maxLines` seragam; penanda simulasi menyusut
-      (ikon saja) pada lebar sempit/skala teks besar.
-- [ ] Test tinggi header sama antar tab + test skala teks; golden 4 tab dan
-      tablet.
+- [x] Caption header selalu ada → tinggi seragam: Beranda memakai
+      `homeHeaderTagline`, Validasi memakai `validationHeaderSubtitle` saat
+      antrean kosong dan progres "1 dari N" saat antrean ada.
+- [x] Isi header dibungkus `maxContentWidth` + dipusatkan (`Center` +
+      `ConstrainedBox`) agar judul dan avatar sejajar kolom body di tablet.
+- [x] `GradientHeader(bottomInset: 3)` + `_HeaderWavePainter.bottomInset`:
+      gelombang ditarik naik sebesar garis progres sehingga keduanya tidak
+      bertumpuk; garis tetap `Positioned` (tidak mengubah tinggi header).
+- [x] Judul header seragam lewat `LargeTitleScaffold` (satu `maxLines: 1` +
+      ellipsis); override `headerTitle` duplikat di Beranda/Validasi dihapus.
+      `SimulationBadge` menyusut menjadi ikon pada skala teks >≈1,4× atau lebar
+      <360 dp, label Semantics tetap utuh.
+- [x] Test: tinggi header empat tab sama, caption ada di setiap tab, garis
+      progres tidak mengubah tinggi, header tablet sejajar kolom 640, badge
+      ringkas pada teks 1,8×.
+- [x] Golden `home_tab`, `home_tablet`, `device_tab*`, `history_*`,
+      `validation_tab`, `validation_swipe` diregenerasi dan diinspeksi.
 
-**Commit:**
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+`flutter test` **407 lulus** (+5 test baru); `flutter build apk --debug`
+menghasilkan `app-debug.apk`; golden diinspeksi satu per satu. Tanpa perubahan
+skema/rules/device/package.
+
+**Commit (siap copy-paste oleh owner):**
 
 - `fix(header): equalize header height and align with content grid`
+- `test(header): lock equal header height and compact simulation badge`
+- `docs(ui): document uniform header caption and grid`
 
 ---
 

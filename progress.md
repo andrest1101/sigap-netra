@@ -1,5 +1,44 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-05 — Batch 2 UI: tinggi & grid header konsisten
+
+- **Masalah:** tinggi header berbeda antar tab karena Beranda tanpa caption
+  (≈72 dp vs ≈95 dp), header Validasi berubah tinggi saat antrean muncul/hilang,
+  isi header tidak dibatasi `maxContentWidth` sehingga di tablet judul di kiri
+  layar sementara avatar menempel kanan, dan garis progres 3 dp menumpuk di atas
+  gelombang dekoratif.
+- **Caption selalu ada:** Beranda memakai `homeHeaderTagline` ("Pendamping
+  Cerdas, untuk Akses yang Lebih Inklusif" — key lama yang sebelumnya orphan);
+  Validasi memakai `validationHeaderSubtitle` saat antrean kosong/memuat dan
+  progres "1 dari N" saat antrean berisi. Tinggi header empat tab kini sama
+  (test mengukur 95 dp di 390 dp).
+- **Grid:** isi header (judul + caption + aksi) dibungkus `Center` +
+  `ConstrainedBox(maxContentWidth: 640)`, jadi di tablet judul dan avatar
+  sejajar kolom body (x = 100 pada layar 800).
+- **Progres vs gelombang:** `GradientHeader` dan `_HeaderWavePainter` menerima
+  `bottomInset`; garis progres 3 dp memakai ruangnya sendiri sehingga tidak
+  bertumpuk dengan gelombang. Garis tetap `Positioned` agar kemunculannya tidak
+  mengubah tinggi header.
+- **Judul seragam:** override `headerTitle` duplikat di Beranda/Validasi dihapus;
+  semua tab memakai jalur judul `LargeTitleScaffold` (18/SemiBold, putih,
+  `maxLines: 1` + ellipsis). `SimulationBadge` menyusut menjadi ikon saja pada
+  skala teks >≈1,4× atau lebar <360 dp agar judul tab tetap utuh; label
+  Semantics tetap membacakan "Mode simulasi".
+- **Test baru (+5):** tinggi header empat tab sama, caption ada di setiap tab,
+  garis progres tidak mengubah tinggi header, isi header sejajar kolom 640 di
+  tablet, dan badge ringkas pada teks 1,8×. `navigation_back_test` kini memuat
+  font aplikasi agar pengukuran memakai metrik nyata (bukan Ahem).
+- **Golden** `home_tab`, `home_tablet`, `device_tab`, `device_tab_phone`,
+  `history_tab`, `history_stats`, `validation_tab`, `validation_swipe`
+  diregenerasi karena perubahan tinggi/caption header yang disengaja, lalu
+  diinspeksi satu per satu.
+- `docs/ui_spec.md` §5.1/§5.2 disinkronkan (caption selalu ada, grid 640,
+  progres terpisah dari gelombang, perilaku badge).
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **407 lulus** (+5); `flutter build apk --debug` menghasilkan
+  `app-debug.apk` (exit code PowerShell 1 hanya dari peringatan Android x86).
+  Tidak menyentuh skema, rules, protokol perangkat, atau menambah package.
+
 ## 2026-12-05 — Batch 1 UI: aksi header gradient terbaca
 
 - **Masalah:** ikon `refresh` (tab Perangkat) dan menu `⋯` (tab Riwayat) memakai

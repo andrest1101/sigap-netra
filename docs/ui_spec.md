@@ -251,7 +251,7 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 
 ### 5.1 Beranda
 
-1. **Header gradient v4** (`GradientHeader` sebagai panel tetap di atas konten): judul ringkas **"Beranda"** dan avatar Pengaturan. Dekorasi mengikuti mockup berupa bidang lengkung biru-violet yang tenang dan satu gelombang lavender/putih di tepi bawah; tanpa busur lensa, glow, tagline, atau branding berulang. Nama tab NavigationBar tetap "Beranda". Di tablet/landscape konten dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan. Semua aksi di header gradient memakai `HeaderActionBar`: ikon putih (kontras ≥4,5:1 terhadap violet header), target sentuh 48 dp, dan urutan tetap **penanda simulasi → aksi sekunder → avatar Pengaturan**; aturan ini berlaku untuk Beranda, Validasi, Riwayat, dan Perangkat. Avatar pada header gradient memakai `SettingsAvatarButton(onGradient: true)` (lingkaran putih 16%, isi putih, lencana gear putih) agar satu bahasa dengan ikon aksi lain.
+1. **Header gradient v4** (`GradientHeader` sebagai panel tetap di atas konten): judul ringkas **"Beranda"** dengan caption tagline brand (`homeHeaderTagline`, "Pendamping Cerdas, untuk Akses yang Lebih Inklusif") dan avatar Pengaturan. Dekorasi mengikuti mockup berupa bidang lengkung biru-violet yang tenang dan satu gelombang lavender/putih di tepi bawah; tanpa busur lensa, glow, atau branding berulang. Nama tab NavigationBar tetap "Beranda". **Aturan header bersama empat tab akar:** (a) caption selalu ada — tagline tab atau progres antrean — sehingga tinggi header sama dan konten tidak melompat saat berpindah tab; (b) judul, caption, dan aksi dibatasi `DesignTokens.maxContentWidth` (640) dan dipusatkan agar sejajar kolom body di tablet/landscape; (c) garis progres Validasi 3 dp memakai ruangnya sendiri di tepi bawah — gelombang dekoratif diberi inset sebesar itu sehingga keduanya tidak bertumpuk. Semua aksi di header gradient memakai `HeaderActionBar`: ikon putih (kontras ≥4,5:1 terhadap violet header), target sentuh 48 dp, dan urutan tetap **penanda simulasi → aksi sekunder → avatar Pengaturan**; aturan ini berlaku untuk Beranda, Validasi, Riwayat, dan Perangkat. `SimulationBadge` menyusut menjadi ikon saja pada skala teks besar (>≈1,4x) atau lebar <360 dp agar judul tab tetap utuh; label semantiknya tidak berubah. Avatar pada header gradient memakai `SettingsAvatarButton(onGradient: true)` (lingkaran putih 16%, isi putih, lencana gear putih) agar satu bahasa dengan ikon aksi lain.
 2. **Kartu status ringkas** (v4): mark + titik status + aura, nama perangkat, waktu relatif `lastSeen`, ikon Wi-Fi; strip tiga sel **Status / Baterai / Terakhir aktif** (jam absolut `HH.mm`). Istilah "Terakhir aktif" dipakai, bukan "Sinkron terakhir" — `lastSeen` adalah heartbeat, bukan bukti sinkronisasi cloud. Tap kartu → detail perangkat. Ring baterai besar tidak dipakai.
 3. **Aksi cepat:** dua pill sejajar **Sinkronkan sekarang** (filled) dan **QR Wi-Fi** (tonal) dengan teks 12/SemiBold. Saat offline, QR menjadi primer dan muncul panel 3 langkah: ① nyalakan hotspot/Wi-Fi ② tampilkan QR ③ arahkan ke kamera SIGAP-NETRA.
 4. **Hero salam v4:** kartu gradient indigo-ke-lavender radius 28 dengan ilustrasi kacamata rancangan SIGAP-NETRA (`assets/images/design_kacamata_beranda_trim.png`, hasil pangkas transparan dari aset desain resmi); `ExcludeSemantics`, bukan indikator kamera aktif. Aksen biru pada bagian tali adalah perlakuan grafis ilustratif, bukan spesifikasi warna perangkat. Judul "Selamat datang" dan subjudul pemantauan. Tidak ada angka/status rekaan.
@@ -269,10 +269,11 @@ label sebaris dan thumb aktif indigo. Kartu pembacaan adalah carousel horizontal
 hanya menjelajahi antrean tanpa menyimpan hasil. Tombol Cocok dan Tidak cocok
 tetap satu-satunya aksi yang mengirim validasi.
 
-- **App bar:** "Validasi" + subjudul progres "1 dari N" yang rata dengan judul,
-  dan garis progres 3 dp full-bleed di tepi bawah header gradient. Keduanya
-  muncul bersama antrean; disembunyikan saat memuat / tanpa perangkat / antrean
-  kosong.
+- **App bar:** "Validasi" + caption yang **selalu ada** agar tinggi header stabil:
+  progres "1 dari N" saat antrean berisi, dan "Pastikan hasil deteksi sesuai"
+  saat memuat / tanpa perangkat / antrean kosong. Garis progres 3 dp full-bleed
+  di tepi bawah header hanya tampil saat antrean berisi; gelombang header
+  di-inset 3 dp agar garis tidak bertumpuk dengan dekorasi.
 - **Filter:** segmented track 48 dp ber-radius stadium dengan `surfaceContainerHigh`,
   tiga segmen sama lebar, thumb `surface` berbayang yang meluncur (250 ms,
   `Curves.easeOutCubic`) ke segmen aktif. Ikon 16 dp + label sebaris; warna
