@@ -1,7 +1,25 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/theme/design_tokens.dart';
 import 'package:sigap_netra_app/core/widgets/large_title_scaffold.dart';
+
+double _luminance(Color color) {
+  double channel(double value) => value <= 0.04045
+      ? value / 12.92
+      : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(color.r) +
+      0.7152 * channel(color.g) +
+      0.0722 * channel(color.b);
+}
+
+double _contrast(Color a, Color b) {
+  final first = _luminance(a);
+  final second = _luminance(b);
+  return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+}
 
 void main() {
   Future<void> pumpHeader(
@@ -97,6 +115,62 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Riwayat'), findsOneWidget);
       expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
+    });
+  });
+
+  group('LargeTitleScaffold header gradient', () {
+    Future<void> pumpGradient(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: LargeTitleScaffold(
+            title: 'Riwayat',
+            gradientHeader: true,
+            actions: [
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.more_vert_rounded),
+              ),
+            ],
+            body: const SizedBox(height: 800),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('aksi header putih di atas violet dan tetap target 48 dp', (
+      tester,
+    ) async {
+      await pumpGradient(tester);
+
+      // Warna yang benar-benar dipakai ikon, bukan warna tema global
+      // (`onSurfaceVariant` hanya ≈1,2:1 di atas violet header).
+      final iconContext = tester.element(find.byIcon(Icons.more_vert_rounded));
+      expect(IconTheme.of(iconContext).color, Colors.white);
+
+      // HeaderActionBar memakai IconButtonTheme lokal yang menggantikan tema
+      // global, jadi target sentuh 48 dp harus tetap ada.
+      final size = tester.getSize(find.byType(IconButton));
+      expect(size.width, greaterThanOrEqualTo(DesignTokens.minTouchTarget));
+      expect(size.height, greaterThanOrEqualTo(DesignTokens.minTouchTarget));
+
+      expect(
+        _contrast(Colors.white, BrandColors.headerViolet),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    testWidgets('judul tetap sebaris dengan aksi di dalam header gradient', (
+      tester,
+    ) async {
+      await pumpGradient(tester);
+
+      expect(tester.takeException(), isNull);
+      final titleCenter = tester.getCenter(find.text('Riwayat')).dy;
+      final actionCenter = tester
+          .getCenter(find.byIcon(Icons.more_vert_rounded))
+          .dy;
+      expect((titleCenter - actionCenter).abs(), lessThan(12));
     });
   });
 }

@@ -120,4 +120,18 @@ void main() {
     expect(rect.width, DesignTokens.minTouchTarget);
     expect(rect.height, DesignTokens.minTouchTarget);
   });
+
+  testWidgets('avatar header gradient memakai isi putih dan target 48 dp', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(const SettingsAvatarButton(onGradient: true)));
+
+    // Varian gradient: isi putih agar satu bahasa dengan ikon aksi header.
+    final icon = tester.widget<Icon>(find.byIcon(Icons.person_outline_rounded));
+    expect(icon.color, Colors.white);
+
+    final rect = tester.getRect(find.byKey(const ValueKey('settings-avatar')));
+    expect(rect.width, DesignTokens.minTouchTarget);
+    expect(rect.height, DesignTokens.minTouchTarget);
+  });
 }
