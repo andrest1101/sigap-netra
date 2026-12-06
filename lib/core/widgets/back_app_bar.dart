@@ -39,7 +39,17 @@ class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return AppBar(
+      // Latar putih + hairline bawah: layar anak butuh batas visual yang jelas
+      // terhadap scaffold lavender. Tanpa ini judul dan konten menyatu dan
+      // baris pertama seolah menghilang saat digulir.
+      backgroundColor: colorScheme.surfaceContainerLowest,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: colorScheme.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shape: Border(bottom: BorderSide(color: colorScheme.outlineVariant)),
       title: title,
       actions: actions,
       bottom: bottom,

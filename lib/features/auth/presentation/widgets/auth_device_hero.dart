@@ -6,9 +6,10 @@ import '../../../../core/theme/design_tokens.dart';
 /// Foto device pada hero layar masuk, dilebur ke latar tema.
 ///
 /// Aset mockup memiliki latar lavender sendiri. Agar tidak terlihat sebagai
-/// gambar tempel, tepi atas/bawah/kiri/kanan di-mask memakai gradien warna
-/// `BrandColors.background` — hasilnya foto menyatu dengan aurora di
-/// belakangnya, bukan kotak dengan sudut keras.
+/// gambar tempel, seluruh tepi di-fade ke transparan memakai dua `ShaderMask`
+/// (`dstIn`) — horizontal dan vertikal. Berbeda dari lapisan warna solid,
+/// alpha-fade memperlihatkan latar aurora yang sebenarnya di belakang foto,
+/// sehingga tidak ada garis sambungan meski gradien halaman berubah.
 ///
 /// Dekoratif: `ExcludeSemantics` karena bukan bukti kamera aktif atau
 /// perangkat sedang terhubung.
@@ -20,60 +21,50 @@ class AuthDeviceHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = BrandColors.background;
-    // Warna latar aurora tepat di ketinggian hero (gradien halaman sangat
-    // tipis, jadi satu nilai cukup) — dipakai sebagai warna tepi mask agar
-    // foto melebur tanpa garis sambungan.
-    final edge = Color.lerp(
-      background,
-      Theme.of(context).colorScheme.primary,
-      0.05,
-    )!;
-    final transparent = edge.withValues(alpha: 0);
-
     return ExcludeSemantics(
       child: AspectRatio(
         aspectRatio: aspectRatio,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              kAuthDeviceHeroAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              filterQuality: FilterQuality.medium,
-              gaplessPlayback: true,
-            ),
-            // Tepi kiri/kanan melebur ke latar halaman.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [edge, transparent, transparent, edge],
-                  stops: const [0, 0.13, 0.87, 1],
-                ),
+        child: ClipRRect(
+          // Sudut membulat cadangan: bila fade tepi tidak menutup sempurna
+          // pada rasio ekstrem, bingkai tetap terbaca sebagai kartu lembut,
+          // bukan kotak dengan sudut keras.
+          borderRadius: BorderRadius.circular(DesignTokens.radiusHero),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.white,
+                Colors.white,
+                Colors.transparent,
+              ],
+              // Bagian atas lebih lebar: latar aset paling pekat di sana.
+              stops: [0, 0.2, 0.8, 1],
+            ).createShader(rect),
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.transparent,
+                  Colors.white,
+                  Colors.white,
+                  Colors.transparent,
+                ],
+                stops: [0, 0.12, 0.88, 1],
+              ).createShader(rect),
+              child: Image.asset(
+                kAuthDeviceHeroAsset,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                filterQuality: FilterQuality.medium,
+                gaplessPlayback: true,
               ),
             ),
-            // Tepi atas/bawah melebur ke latar halaman. Bagian atas dibuat
-            // lebih lebar karena latar aset paling pekat di sana.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    edge,
-                    transparent,
-                    transparent,
-                    edge.withValues(alpha: 0.72),
-                    edge,
-                  ],
-                  stops: const [0, 0.17, 0.7, 0.89, 1],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -48,6 +48,14 @@ void main() {
     test('lupa sandi saat sudah masuk dialihkan ke beranda', () {
       expect(redirectFor(signedIn, AppRoutes.forgotPassword), AppRoutes.home);
     });
+
+    test('halaman daftar tetap dapat diakses tanpa sesi', () {
+      expect(redirectFor(signedOut, AppRoutes.signUp), isNull);
+    });
+
+    test('halaman daftar saat sudah masuk dialihkan ke beranda', () {
+      expect(redirectFor(signedIn, AppRoutes.signUp), AppRoutes.home);
+    });
   });
 
   group('redirectFor onboarding', () {

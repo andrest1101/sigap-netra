@@ -12,6 +12,7 @@ import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -89,7 +90,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ? l10n.historyStoredCountMore(items.length)
                 : l10n.historyStoredCount(items.length)
           : l10n.historyHeaderSubtitle,
-      gradientHeader: true,
       fillRemaining: true,
       actions: [
         const SimulationBadge(),
@@ -108,95 +108,99 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         // Avatar selalu paling kanan agar posisinya sama di keempat tab akar.
         const SettingsAvatarButton(onGradient: true),
       ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DesignTokens.spacePage,
-              DesignTokens.spaceSm,
-              DesignTokens.spacePage,
-              0,
+      body: ContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DesignTokens.spacePage,
+                DesignTokens.spaceSm,
+                DesignTokens.spacePage,
+                0,
+              ),
+              child: SegmentedTrack<_HistoryTab>(
+                options: [
+                  SegmentedTrackOption(
+                    value: _HistoryTab.list,
+                    label: l10n.historyListTab,
+                    icon: Icons.list_rounded,
+                  ),
+                  SegmentedTrackOption(
+                    value: _HistoryTab.stats,
+                    label: l10n.historyStatsTab,
+                    icon: Icons.bar_chart_rounded,
+                  ),
+                ],
+                selected: _tab,
+                onChanged: (tab) => setState(() => _tab = tab),
+              ),
             ),
-            child: SegmentedTrack<_HistoryTab>(
-              options: [
-                SegmentedTrackOption(
-                  value: _HistoryTab.list,
-                  label: l10n.historyListTab,
-                  icon: Icons.list_rounded,
-                ),
-                SegmentedTrackOption(
-                  value: _HistoryTab.stats,
-                  label: l10n.historyStatsTab,
-                  icon: Icons.bar_chart_rounded,
-                ),
-              ],
-              selected: _tab,
-              onChanged: (tab) => setState(() => _tab = tab),
-            ),
-          ),
-          Expanded(
-            child: MotionSwitcher(
-              child: switch ((deviceId, _tab, hasError, isLoadingFirstPage)) {
-                (null, _, _, _) => KeyedSubtree(
-                  key: const ValueKey('history-no-device'),
-                  child: EmptyView(
-                    title: l10n.historyNoDeviceTitle,
-                    message: l10n.historyNoDeviceBody,
-                    icon: Icons.link_off_rounded,
-                    action: FilledButton.tonalIcon(
-                      onPressed: () => const DevicesPath().go(context),
-                      icon: const Icon(Icons.devices_other_rounded),
-                      label: Text(l10n.historyNoDeviceAction),
+            Expanded(
+              child: MotionSwitcher(
+                child: switch ((deviceId, _tab, hasError, isLoadingFirstPage)) {
+                  (null, _, _, _) => KeyedSubtree(
+                    key: const ValueKey('history-no-device'),
+                    child: EmptyView(
+                      title: l10n.historyNoDeviceTitle,
+                      message: l10n.historyNoDeviceBody,
+                      icon: Icons.link_off_rounded,
+                      action: FilledButton.tonalIcon(
+                        onPressed: () => const DevicesPath().go(context),
+                        icon: const Icon(Icons.devices_other_rounded),
+                        label: Text(l10n.historyNoDeviceAction),
+                      ),
                     ),
                   ),
-                ),
-                (_, _HistoryTab.stats, _, _) => KeyedSubtree(
-                  key: const ValueKey('history-stats'),
-                  child: HistoryStatsView(deviceId: deviceId!),
-                ),
-                (_, _, true, _) => KeyedSubtree(
-                  key: const ValueKey('history-error'),
-                  child: ErrorView(
-                    message: _failureText(context, page!.error!),
-                    onRetry: () => ref.invalidate(historyPageProvider),
+                  (_, _HistoryTab.stats, _, _) => KeyedSubtree(
+                    key: const ValueKey('history-stats'),
+                    child: HistoryStatsView(deviceId: deviceId!),
                   ),
-                ),
-                (_, _, _, true) => const KeyedSubtree(
-                  key: ValueKey('history-loading'),
-                  child: _HistorySkeleton(),
-                ),
-                _ => KeyedSubtree(
-                  key: ValueKey('history-data-${_type?.name}-${_status?.name}'),
-                  child: _HistoryList(
-                    items: items,
-                    type: _type,
-                    status: _status,
-                    hasMore: hasMore,
-                    // Cabang deviceId null sudah kembali via EmptyView di atas,
-                    // jadi pageKey di sini selalu non-null.
-                    // ignore: cast_nullable_to_non_nullable
-                    pageKey: pageKey as HistoryPageKey,
-                    onLoadMore: () =>
-                        ref.read(historyLimitProvider.notifier).increase(),
-                    onTypeChanged: (value) {
-                      setState(() => _type = value);
-                      ref.read(historyLimitProvider.notifier).reset();
-                    },
-                    onFilterPressed: () => _openStatusSheet(),
-                    onClearFilters: () {
-                      setState(() {
-                        _type = null;
-                        _status = null;
-                      });
-                      ref.read(historyLimitProvider.notifier).reset();
-                    },
+                  (_, _, true, _) => KeyedSubtree(
+                    key: const ValueKey('history-error'),
+                    child: ErrorView(
+                      message: _failureText(context, page!.error!),
+                      onRetry: () => ref.invalidate(historyPageProvider),
+                    ),
                   ),
-                ),
-              },
+                  (_, _, _, true) => const KeyedSubtree(
+                    key: ValueKey('history-loading'),
+                    child: _HistorySkeleton(),
+                  ),
+                  _ => KeyedSubtree(
+                    key: ValueKey(
+                      'history-data-${_type?.name}-${_status?.name}',
+                    ),
+                    child: _HistoryList(
+                      items: items,
+                      type: _type,
+                      status: _status,
+                      hasMore: hasMore,
+                      // Cabang deviceId null sudah kembali via EmptyView di atas,
+                      // jadi pageKey di sini selalu non-null.
+                      // ignore: cast_nullable_to_non_nullable
+                      pageKey: pageKey as HistoryPageKey,
+                      onLoadMore: () =>
+                          ref.read(historyLimitProvider.notifier).increase(),
+                      onTypeChanged: (value) {
+                        setState(() => _type = value);
+                        ref.read(historyLimitProvider.notifier).reset();
+                      },
+                      onFilterPressed: () => _openStatusSheet(),
+                      onClearFilters: () {
+                        setState(() {
+                          _type = null;
+                          _status = null;
+                        });
+                        ref.read(historyLimitProvider.notifier).reset();
+                      },
+                    ),
+                  ),
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -451,34 +455,43 @@ class _HistoryList extends StatelessWidget {
             DesignTokens.spacePage,
             0,
           ),
-          child: Wrap(
-            spacing: DesignTokens.spaceSm,
-            runSpacing: DesignTokens.spaceSm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ChoiceChip(
-                label: Text(l10n.historyFilterAll),
-                selected: type == null,
-                onSelected: (_) => onTypeChanged(null),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.payments_rounded, size: 16),
-                label: Text(l10n.historyTypeMoney),
-                selected: type == DetectionType.money,
-                onSelected: (_) => onTypeChanged(DetectionType.money),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.document_scanner_rounded, size: 16),
-                label: Text(l10n.historyTypeText),
-                selected: type == DetectionType.text,
-                onSelected: (_) => onTypeChanged(DetectionType.text),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.tune_rounded, size: 16),
-                label: Text(l10n.commonFilter),
-                onPressed: onFilterPressed,
-              ),
-            ],
+          // Empat chip harus muat satu baris pada 360 dp (lebar konten
+          // 320 dp). Tema chip global memakai padding 8/8; di baris ini
+          // padding dirapatkan (5/4, jarak antar-chip 6) dan chip kategori
+          // tidak memakai ikon avatar — ikon menambah ~24 dp per chip dan
+          // label teks sudah cukup jelas. Hasilnya "Saring" tidak lagi jatuh
+          // sendirian ke baris kedua, tanpa mengecilkan tinggi tap target.
+          child: ChipTheme(
+            data: Theme.of(context).chipTheme.copyWith(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: DesignTokens.spaceSm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.historyFilterAll),
+                  selected: type == null,
+                  onSelected: (_) => onTypeChanged(null),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.historyTypeMoney),
+                  selected: type == DetectionType.money,
+                  onSelected: (_) => onTypeChanged(DetectionType.money),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.historyTypeText),
+                  selected: type == DetectionType.text,
+                  onSelected: (_) => onTypeChanged(DetectionType.text),
+                ),
+                ActionChip(
+                  label: Text(l10n.commonFilter),
+                  onPressed: onFilterPressed,
+                ),
+              ],
+            ),
           ),
         ),
         if (items.isEmpty)

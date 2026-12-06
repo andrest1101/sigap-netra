@@ -11,6 +11,7 @@ import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -75,7 +76,7 @@ class HistoryDetailScreen extends ConsumerWidget {
           title: Text(l10n.historyDetailTitle),
           fallbackRoute: AppRoutes.history,
         ),
-        body: StateEntrance(child: body),
+        body: ContentWidth(child: StateEntrance(child: body)),
       );
     }
 
@@ -96,103 +97,104 @@ class HistoryDetailScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: StateEntrance(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.spacePage,
-            DesignTokens.spaceSm,
-            DesignTokens.spacePage,
-            DesignTokens.spaceSection,
-          ),
-          children: [
-            _DetailImage(detection: detection),
-            const SizedBox(height: DesignTokens.spaceLg),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    detection.displayLabel,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontSize: DesignTokens.displayLabelSize,
+      body: ContentWidth(
+        child: StateEntrance(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              DesignTokens.spacePage,
+              DesignTokens.spaceMd,
+              DesignTokens.spacePage,
+              DesignTokens.spaceSection,
+            ),
+            children: [
+              _DetailImage(detection: detection),
+              const SizedBox(height: DesignTokens.spaceLg),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      detection.displayLabel,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontSize: DesignTokens.displayLabelSize),
+                      maxLines: DesignTokens.displayLabelMaxLines,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: DesignTokens.displayLabelMaxLines,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(width: DesignTokens.spaceMd),
-                StatusChip(
-                  label: switch (detection.validationStatus) {
-                    ValidationStatus.pending => l10n.statusPending,
-                    ValidationStatus.match => l10n.statusMatch,
-                    ValidationStatus.mismatch => l10n.statusMismatch,
-                  },
-                  tone: switch (detection.validationStatus) {
-                    ValidationStatus.pending => AppStatusTone.warn,
-                    ValidationStatus.match => AppStatusTone.ok,
-                    ValidationStatus.mismatch => AppStatusTone.bad,
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: DesignTokens.spaceMd),
-            _OcrCard(detection: detection),
-            const SizedBox(height: DesignTokens.spaceMd),
-            Wrap(
-              spacing: DesignTokens.spaceSm,
-              runSpacing: DesignTokens.spaceSm,
-              children: [
-                MetricChip(
-                  icon: detection.type == DetectionType.money
-                      ? Icons.payments_rounded
-                      : Icons.document_scanner_rounded,
-                  label: detection.type == DetectionType.money
-                      ? l10n.historyTypeMoney
-                      : l10n.historyTypeText,
-                ),
-                MetricChip(
-                  icon: Icons.speed_rounded,
-                  label: detection.confidence == null
-                      ? l10n.validationConfidenceNoValue
-                      : NumberFormatId.percentWithSign(
-                          detection.confidence! * 100,
-                        ),
-                ),
-                if (detection.distanceCm != null)
-                  MetricChip(
-                    icon: Icons.straighten_rounded,
-                    label: '${detection.distanceCm} cm',
+                  const SizedBox(width: DesignTokens.spaceMd),
+                  StatusChip(
+                    label: switch (detection.validationStatus) {
+                      ValidationStatus.pending => l10n.statusPending,
+                      ValidationStatus.match => l10n.statusMatch,
+                      ValidationStatus.mismatch => l10n.statusMismatch,
+                    },
+                    tone: switch (detection.validationStatus) {
+                      ValidationStatus.pending => AppStatusTone.warn,
+                      ValidationStatus.match => AppStatusTone.ok,
+                      ValidationStatus.mismatch => AppStatusTone.bad,
+                    },
                   ),
-                MetricChip(
-                  icon: Icons.schedule_rounded,
-                  label: RelativeTime.format(
-                    detection.createdAt,
-                    ref.watch(nowProvider)(),
-                    l10n: l10n,
-                  ),
-                ),
-                MetricChip(
-                  icon: Icons.devices_other_outlined,
-                  label: detection.deviceName,
-                ),
-              ],
-            ),
-            if (detection.validatedBy != null) ...[
-              const SizedBox(height: DesignTokens.spaceSm),
-              Text(
-                l10n.historyValidatedByAt(
-                  detection.validatedBy!,
-                  detection.validatedAt == null
-                      ? l10n.timeNever
-                      : RelativeTime.dateTime(detection.validatedAt!),
-                ),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                ],
               ),
+              const SizedBox(height: DesignTokens.spaceMd),
+              _OcrCard(detection: detection),
+              const SizedBox(height: DesignTokens.spaceMd),
+              Wrap(
+                spacing: DesignTokens.spaceSm,
+                runSpacing: DesignTokens.spaceSm,
+                children: [
+                  MetricChip(
+                    icon: detection.type == DetectionType.money
+                        ? Icons.payments_rounded
+                        : Icons.document_scanner_rounded,
+                    label: detection.type == DetectionType.money
+                        ? l10n.historyTypeMoney
+                        : l10n.historyTypeText,
+                  ),
+                  MetricChip(
+                    icon: Icons.speed_rounded,
+                    label: detection.confidence == null
+                        ? l10n.validationConfidenceNoValue
+                        : NumberFormatId.percentWithSign(
+                            detection.confidence! * 100,
+                          ),
+                  ),
+                  if (detection.distanceCm != null)
+                    MetricChip(
+                      icon: Icons.straighten_rounded,
+                      label: '${detection.distanceCm} cm',
+                    ),
+                  MetricChip(
+                    icon: Icons.schedule_rounded,
+                    label: RelativeTime.format(
+                      detection.createdAt,
+                      ref.watch(nowProvider)(),
+                      l10n: l10n,
+                    ),
+                  ),
+                  MetricChip(
+                    icon: Icons.devices_other_outlined,
+                    label: detection.deviceName,
+                  ),
+                ],
+              ),
+              if (detection.validatedBy != null) ...[
+                const SizedBox(height: DesignTokens.spaceSm),
+                Text(
+                  l10n.historyValidatedByAt(
+                    detection.validatedBy!,
+                    detection.validatedAt == null
+                        ? l10n.timeNever
+                        : RelativeTime.dateTime(detection.validatedAt!),
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: DesignTokens.spaceSection),
+              _ValidationActions(detection: detection),
             ],
-            const SizedBox(height: DesignTokens.spaceSection),
-            _ValidationActions(detection: detection),
-          ],
+          ),
         ),
       ),
     );

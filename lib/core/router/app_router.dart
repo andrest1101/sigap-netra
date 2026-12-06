@@ -6,6 +6,7 @@ import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/commands/presentation/screens/commands_screen.dart';
 import '../../features/devices/presentation/providers/devices_providers.dart';
 import '../../features/devices/presentation/screens/device_detail_screen.dart';
@@ -37,6 +38,7 @@ abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String forgotPassword = '/lupa-sandi';
+  static const String signUp = '/daftar';
   static const String home = '/beranda';
   static const String validation = '/validasi';
   static const String history = '/riwayat';
@@ -109,6 +111,7 @@ String? redirectFor(
   final isOnboarding = location == AppRoutes.onboarding;
   final isLogin = location == AppRoutes.login;
   final isForgotPassword = location == AppRoutes.forgotPassword;
+  final isSignUp = location == AppRoutes.signUp;
 
   return switch (authState) {
     AuthUnknown() => isSplash ? null : AppRoutes.splash,
@@ -119,13 +122,13 @@ String? redirectFor(
       // Sudah onboarding: jangan pernah kembali ke sambutan.
       (true, _) when isOnboarding => AppRoutes.login,
       (true, _) when isSplash => AppRoutes.login,
-      // Lupa sandi tetap dapat diakses tanpa sesi.
-      (true, _) when isLogin || isForgotPassword => null,
+      // Daftar dan lupa sandi tetap dapat diakses tanpa sesi.
+      (true, _) when isLogin || isForgotPassword || isSignUp => null,
       (true, _) => AppRoutes.login,
     },
     // Pengguna yang sudah masuk tidak pernah melihat onboarding/login lagi.
     AuthSignedIn() =>
-      isSplash || isOnboarding || isLogin || isForgotPassword
+      isSplash || isOnboarding || isLogin || isForgotPassword || isSignUp
           ? AppRoutes.home
           : null,
   };
@@ -372,6 +375,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: const SignUpScreen(),
+        ),
+      ),
+      // Alur fokus (pasang Wi-Fi) sengaja di luar shell tab: bottom navigation
+      // disembunyikan selama wizard 3 langkah, sama seperti layar masuk.
+      GoRoute(
+        path: AppRoutes.deviceWifi,
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: WifiProvisioningScreen(
+            deviceId: state.pathParameters['deviceId']!,
+          ),
+        ),
+      ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             AppBottomNavShell(navigationShell: navigationShell),
@@ -427,16 +450,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   context: context,
                   key: state.pageKey,
                   child: DeviceDetailScreen(
-                    deviceId: state.pathParameters['deviceId']!,
-                  ),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.deviceWifi,
-                pageBuilder: (context, state) => motionPage<void>(
-                  context: context,
-                  key: state.pageKey,
-                  child: WifiProvisioningScreen(
                     deviceId: state.pathParameters['deviceId']!,
                   ),
                 ),

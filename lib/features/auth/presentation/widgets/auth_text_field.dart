@@ -17,6 +17,7 @@ class AuthTextField extends StatefulWidget {
     super.key,
     this.hint,
     this.errorText,
+    this.helperText,
     this.prefixIcon,
     this.keyboardType,
     this.textInputAction,
@@ -30,6 +31,10 @@ class AuthTextField extends StatefulWidget {
   final String label;
   final String? hint;
   final String? errorText;
+
+  /// Petunjuk tetap di bawah field (mis. aturan panjang kata sandi). Tidak
+  /// tampil saat [errorText] aktif; Material mendahulukan pesan kesalahan.
+  final String? helperText;
   final IconData? prefixIcon;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -79,6 +84,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
             ),
             errorText: widget.errorText,
+            helperText: widget.helperText,
             filled: true,
             fillColor: colorScheme.surfaceContainerLowest,
             contentPadding: const EdgeInsets.symmetric(

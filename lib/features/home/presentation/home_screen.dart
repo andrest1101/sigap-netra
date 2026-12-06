@@ -26,9 +26,9 @@ export 'widgets/home_status_cards.dart';
 /// Layar Beranda — identitas visual v4 (mockup SIGAP-NETRA).
 ///
 /// Komposisi mengikuti mockup: header ungu tetap → kartu status perangkat →
-/// hero salam + ilustrasi kacamata → tiga KPI → aktivitas terbaru → banner
-/// status perangkat. Tidak ada query Firestore di file ini; semuanya lewat
-/// provider. Widget detail ada di `presentation/widgets/`.
+/// hero salam + ilustrasi kacamata → tiga KPI → aktivitas terbaru. Tidak ada
+/// query Firestore di file ini; semuanya lewat provider. Widget detail ada di
+/// `presentation/widgets/`.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -39,7 +39,6 @@ class HomeScreen extends ConsumerWidget {
 
     return LargeTitleScaffold(
       title: l10n.homeTitle,
-      gradientHeader: true,
       // Tagline brand mengisi caption header. Selain mengikuti mockup, caption
       // yang selalu ada membuat tinggi header sama dengan tiga tab lain
       // sehingga konten tidak melompat saat berpindah tab.
@@ -98,18 +97,6 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   HomeKpiRow(devices: list),
                   const RecentActivitySection(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DesignTokens.spacePage,
-                      DesignTokens.spaceSection,
-                      DesignTokens.spacePage,
-                      0,
-                    ),
-                    child: StaggeredIn(
-                      index: 3,
-                      child: DeviceStatusBanner(device: device, now: now),
-                    ),
-                  ),
                   const SizedBox(height: DesignTokens.spaceXxl),
                 ],
               ),

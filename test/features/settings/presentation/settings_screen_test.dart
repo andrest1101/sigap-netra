@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
+import 'package:sigap_netra_app/core/theme/design_tokens.dart';
+import 'package:sigap_netra_app/core/widgets/logo_mark.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/notifications/presentation/providers/notification_providers.dart';
@@ -136,6 +138,9 @@ void main() {
 
       expect(switchTileOf(tester, 'Notifikasi pembacaan').value, isFalse);
 
+      await tester.scrollUntilVisible(find.text('Notifikasi pembacaan'), 300);
+      await tester.ensureVisible(find.text('Notifikasi pembacaan'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Notifikasi pembacaan'));
       await tester.pumpAndSettle();
 
@@ -153,6 +158,9 @@ void main() {
         notificationGateway: gateway,
       );
 
+      await tester.scrollUntilVisible(find.text('Notifikasi pembacaan'), 300);
+      await tester.ensureVisible(find.text('Notifikasi pembacaan'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Notifikasi pembacaan'));
       await tester.pumpAndSettle();
 
@@ -290,5 +298,67 @@ void main() {
         );
       },
     );
+  });
+
+  group('Pengaturan — identitas v4', () {
+    testWidgets('hero akun: eyebrow, nama, email tersamar, dan Keluar', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+
+      expect(find.text('AKUN'), findsOneWidget);
+      expect(find.text('U'), findsOneWidget);
+      expect(find.text('us***@example.com'), findsOneWidget);
+      expect(find.text('Keluar'), findsOneWidget);
+
+      // Tombol Keluar tetap meminta konfirmasi, bukan langsung memutus sesi.
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari aplikasi?'), findsOneWidget);
+    });
+
+    testWidgets('setiap seksi memakai ikon penanda yang konsisten', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+
+      expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Notifikasi'), 300);
+      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Lanjutan'), 300);
+      expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Tentang'), 300);
+      expect(find.byIcon(Icons.info_outline_rounded), findsWidgets);
+    });
+
+    testWidgets('kartu Tentang memuat mark, tagline, dan versi', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+
+      await tester.scrollUntilVisible(find.text('Tentang'), 300);
+      await tester.scrollUntilVisible(find.text('1.0.0+1'), 300);
+      expect(find.byType(LogoMark), findsOneWidget);
+      expect(find.text('SIGAP-NETRA'), findsOneWidget);
+      expect(find.text('Aplikasi pendamping kacamata cerdas'), findsOneWidget);
+    });
+
+    testWidgets('tablet 1000 dp: konten dibatasi 640 dan dipusatkan', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pumpSettings(tester);
+      await tester.pump();
+
+      final list = tester.getRect(find.byType(ListView));
+      expect(list.width, DesignTokens.maxContentWidth);
+      expect(list.left, (1000 - DesignTokens.maxContentWidth) / 2);
+    });
   });
 }

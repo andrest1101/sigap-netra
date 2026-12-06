@@ -87,7 +87,10 @@ void main() {
       await pumpHeader(tester);
       final before = tester.getTopLeft(find.text('Riwayat')).dy;
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -320),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -139,7 +142,6 @@ void main() {
                 title: 'Riwayat',
                 subtitle: subtitle,
                 headerProgress: progress,
-                gradientHeader: true,
                 actions: [
                   IconButton(
                     onPressed: () {},

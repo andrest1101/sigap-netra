@@ -14,7 +14,7 @@ Aturan yang berlaku sama dengan `docs/ui_refinement_backlog.md`:
   disiapkan untuk pemilik repo.
 - Satu batch satu tema; jangan mencampur refactor yang tidak berhubungan.
 
-**Status:** Batch 1–2 selesai · Batch 3–5 belum · Batch 6 menunggu keputusan owner.
+**Status:** Batch 1–4 selesai · Batch 5 belum · Batch 6 menunggu keputusan owner.
 
 ---
 
@@ -96,66 +96,131 @@ skema/rules/device/package.
 
 ---
 
-## Batch 3 — Layar anak (belum)
+## Batch 3 — Layar anak + Pengaturan v4 (selesai 5 Des 2026)
 
 **Masalah:** `BackAppBar` menyatu dengan body (latar sama, elevation 0,
 `scrolledUnderElevation` 0) sehingga tidak ada batas visual; delapan layar
 belum dibatasi `maxContentWidth`; Log Koneksi menampilkan judul ganda
-(AppBar dan tab pertama memakai `eventsTitle`).
+(AppBar dan tab pertama memakai `eventsTitle`); header terasa tinggi; kartu QR
+Wi-Fi lebih kecil dari kartu Sinkronkan; Pengaturan belum di-refactor.
 
 **Pekerjaan:**
 
-- [ ] `BackAppBar`: latar `surface` + hairline bawah (atau
-      `scrolledUnderElevation`) supaya batas judul/konten terbaca.
-- [ ] Wrapper lebar konten diterapkan ke Pengaturan, Detail Perangkat, Kontrol,
-      Detail Riwayat, Log Koneksi, Pasang Wi-Fi, Validasi, Riwayat.
-- [ ] Log Koneksi: hilangkan judul ganda (label tab dipersingkat, key l10n baru).
-- [ ] Padding atas body layar anak diseragamkan.
-- [ ] Test 800×1280 + golden tablet baru (Pengaturan, Validasi).
+- [x] `BackAppBar`: permukaan putih `surfaceContainerLowest` + hairline bawah
+      `outlineVariant`, `elevation`/`scrolledUnderElevation` 0.
+- [x] Widget bersama `ContentWidth` (640 dp, dipusatkan) diterapkan ke
+      Pengaturan, Detail Perangkat, Kontrol, Detail Riwayat, Log Koneksi,
+      Pasang Wi-Fi, Validasi, dan Riwayat.
+- [x] Log Koneksi: tab pertama menjadi **Koneksi** (`eventsTabLabel`),
+      menghilangkan judul ganda dengan app bar.
+- [x] Header akar dirampingkan: padding atas 4 dp, jarak judul→caption 4 dp,
+      padding bawah 12 dp.
+- [x] Tagline Beranda dipersingkat: "Pantau, validasi, dan kelola perangkat".
+- [x] Aksi cepat Perangkat: label **Sinkronkan** (`commandsSyncNowShort`) dan
+      baris `IntrinsicHeight` + `Expanded` sehingga kartu QR Wi-Fi dan
+      Sinkronkan sama tinggi.
+- [x] Avatar Pengaturan: glyph gear penuh (`settings_rounded`) menggantikan
+      inisial "S"/orang, dua varian warna (terang & gradient).
+- [x] Pengaturan di-refactor v4: hero akun bergradient + cincin lensa,
+      eyebrow AKUN, tombol Keluar outlined stadium; header seksi berikon;
+      subtitle menyatu di saklar; kartu Tentang dengan `LogoMark`, tagline,
+      dan versi; `ContentWidth` 640.
+- [x] Test: `child_screen_shell_test` (ContentWidth 390/1000, tinggi
+      diteruskan ke ListView, BackAppBar hairline + tombol kembali), tinggi
+      kartu QR = Sinkronkan, Pengaturan v4 (hero, ikon seksi, kartu Tentang,
+      tablet 640), label tab Koneksi.
+- [x] Golden seluruh suite diregenerasi dan diinspeksi satu per satu.
 
-**Commit:**
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+`flutter test` **418 lulus** (+11 test baru); `flutter build apk --debug`
+menghasilkan `app-debug.apk`; golden diinspeksi satu per satu. Tanpa perubahan
+skema/rules/device/package.
 
-- `fix(navigation): add visible child app bar and content width`
+**Commit (siap copy-paste oleh owner):**
+
+- `fix(ui): add child app bar boundary and content grid`
+- `feat(settings): rebuild settings as v4 account hero and icon sections`
+- `fix(devices): equalize quick action cards and shorten sync label`
+- `test(ui): cover content width, child app bar, and settings v4`
+- `docs(ui): document child screen shell and settings v4`
 
 ---
 
-## Batch 4 — Perbaikan defect per halaman (belum)
+## Batch 4 — Perbaikan defect per halaman (selesai 6 Des 2026)
 
-- [ ] **Hero Beranda tablet:** teks tertimpa gambar kacamata (`Transform.scale`
-      1,2 tanpa clip). Hapus scale/clip; tambah test geometri bahwa rect teks
-      tidak beririsan dengan rect gambar.
-- [ ] **Lupa kata sandi:** lencana amber `Positioned` relatif lebar layar
-      sehingga mengambang jauh dari ilustrasi; pindahkan ke dalam kotak 132 dp.
-- [ ] **Istilah `lastSeen`:** "Terakhir terlihat" (Perangkat) → "Terakhir aktif"
-      agar sama dengan Beranda.
-- [ ] **Riwayat:** chip "Saring" tidak lagi jatuh sendirian ke baris kedua.
-- [ ] **Login:** tepi foto hero di-mask agar tidak terbaca sebagai kotak tempel.
+**Masalah:** ilustrasi hero Beranda diskalakan 1,2 sehingga menimpa teks di
+tablet; lencana amber lupa sandi mengambang di tepi layar; istilah
+"Terakhir terlihat" berbeda dari Beranda; chip "Saring" jatuh sendirian ke
+baris kedua; tepi foto login masih terbaca sebagai kotak tempel.
+
+**Pekerjaan:**
+
+- [x] **Hero Beranda tablet:** hapus `Transform.scale` 1,2; ilustrasi memakai
+      `BoxFit.contain` di kolomnya. Test geometri memastikan rect teks tidak
+      beririsan dengan rect gambar dan gambar tetap di dalam kartu.
+- [x] **Lupa kata sandi:** bingkai ilustrasi 132 dp dipusatkan; lencana amber
+      menempel di sudut kartu, bukan mengambang di tepi layar. Test jarak
+      pusat lencana ke pusat amplop.
+- [x] **Istilah `lastSeen`:** `deviceLastSeenLabel` → **"Terakhir aktif"**
+      (selaras dengan Beranda), termasuk l10n generated.
+- [x] **Riwayat:** empat chip filter selalu satu baris pada 360 dp — chip
+      kategori tanpa ikon avatar, padding 5/4, jarak 6 dp, tap target tetap.
+- [x] **Login:** `AuthDeviceHero` memakai dua `ShaderMask` `dstIn`
+      (horizontal + vertikal) dan `ClipRRect` radius hero; tepi foto memudar
+      ke latar aurora sebenarnya, bukan ditutup lapisan warna solid.
+- [x] Test baru (+3) dan `history_screen_test` memuat font aplikasi.
+- [x] Golden Beranda ponsel/tablet, Login, Lupa Kata Sandi, Riwayat, dan tab
+      Perangkat diregenerasi lalu diinspeksi satu per satu.
 - [ ] **Opsional (keputusan owner):** banner status di bawah Beranda yang
-      menduplikasi kartu status atas.
+      menduplikasi kartu status atas — belum diubah, menunggu keputusan.
 
-**Commit:**
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+`flutter test` **421 lulus** (+3); `flutter build apk --debug` menghasilkan
+`app-debug.apk`. Tanpa perubahan skema/rules/device/package.
 
-- `fix(ui): resolve hero overlap, stray badge, and wording drift`
+**Commit (siap copy-paste oleh owner):**
+
+- `fix(home): keep hero illustration inside its column on tablet`
+- `fix(auth): anchor reset badge and feather login photo edges`
+- `fix(history): keep all filter chips on one row at 360 dp`
+- `fix(devices): align last active wording with home`
+- `test(ui): lock hero geometry, reset badge, and chip row`
+- `docs(ui): document batch 4 page fixes`
 
 ---
 
-## Batch 5 — Test & dokumentasi (belum)
+## Batch 5 — Test & dokumentasi (selesai 6 Des 2026)
 
-- [ ] Test path header gradient (sekarang yang diuji justru cabang non-gradient
-      yang tidak dipakai aplikasi).
-- [ ] Putuskan `DesignTokens.headerHeight` (dipakai atau dihapus) dan cabang
-      non-gradient `LargeTitleScaffold` (hapus atau tandai legacy).
-- [ ] Sinkronkan `docs/ui_spec.md`: warna header (`#4534D8 → #6C5DF0` di dokumen
-      vs `#3337D6 → #5558E8` di kode), tinggi header, caption per tab,
-      bullet "app bar tanpa gradien" yang sudah tidak berlaku.
-- [ ] Golden tablet: precache thumbnail agar representasi sama dengan tampilan
-      nyata; inspeksi PNG satu per satu.
-- [ ] `progress.md` + backlog disinkronkan.
+- [x] Test path header gradient: cabang non-gradient dihapus dari
+      `LargeTitleScaffold`, `gradientHeader`/`headerTitle`/`bottom` ikut dihapus,
+      dan `large_title_scaffold_test` kini menguji jalur render yang dipakai
+      aplikasi.
+- [x] `DesignTokens.headerHeight` dihapus (tidak dipakai; tinggi header
+      mengikuti isi).
+- [x] `docs/ui_spec.md` disinkronkan: warna header `#3337D6 → #5558E8`, bullet
+      "app bar tanpa gradien" dihapus, caption dijelaskan di header tetap,
+      tinggi header mengikuti isi.
+- [x] Golden Beranda ponsel/tablet diregenerasi setelah aset hero berubah;
+      golden baru halaman Daftar dibuat dan diinspeksi. Golden lain tidak
+      berubah sehingga tetap sama.
+- [x] `progress.md` diperbarui.
+
+**Permintaan owner tambahan (6 Des 2026) yang ikut diselesaikan:**
+
+- [x] Daftar akun tidak lagi bottom sheet: `SignUpSheet` dihapus, diganti
+      halaman penuh `SignUpScreen` di route `/daftar` (aurora, lockup merek,
+      eyebrow AKUN PENDAMPING, strip manfaat, kartu form, kartu privasi,
+      footer Masuk). Router mengizinkan tanpa sesi dan mengalihkan pengguna
+      aktif ke Beranda.
+- [x] Latar putih di belakang ilustrasi kacamata Beranda dihapus dari aset
+      (`design_kacamata_beranda_trim.png`), sehingga gradient kartu tampil
+      menembus rongga tali dan ilustrasi menyatu dengan kartu biru.
 
 **Commit:**
 
 - `test(ui): cover gradient header path and refresh tablet goldens`
 - `docs(ui): sync header spec with implementation`
+- `feat(auth): replace sign-up sheet with full page`
 
 ---
 
@@ -177,9 +242,9 @@ terbaru" (AGENTS §8).
 
 ## Keputusan owner yang masih terbuka
 
-1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong).
-2. Header tetap saat scroll (rekomendasi) atau collapse.
-3. Banner status bawah Beranda: pertahankan / hapus / ubah isi.
+1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong). **Diputuskan Batch 3: tagline pendek "Pantau, validasi, dan kelola perangkat".**
+2. Header tetap saat scroll (rekomendasi) atau collapse. **Diputuskan Batch 2: tetap.**
+3. Banner status bawah Beranda: pertahankan / hapus / ubah isi. **Diputuskan 6 Des 2026: dihapus** (duplikasi kartu status atas); waktu terakhir aktif dipindah ke kartu status.
 4. Warna header: pertahankan sampel mockup + perbaiki dokumen (rekomendasi) atau
    selaraskan ke seed `#4A47D6`.
 5. Batch 6 sekarang atau ditunda.

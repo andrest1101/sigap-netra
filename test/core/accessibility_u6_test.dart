@@ -126,8 +126,8 @@ void main() {
   ) async {
     await tester.pumpWidget(wrap(const SettingsAvatarButton(onGradient: true)));
 
-    // Varian gradient: isi putih agar satu bahasa dengan ikon aksi header.
-    final icon = tester.widget<Icon>(find.byIcon(Icons.person_outline_rounded));
+    // Varian gradient: gear putih agar satu bahasa dengan ikon aksi header.
+    final icon = tester.widget<Icon>(find.byIcon(Icons.settings_rounded));
     expect(icon.color, Colors.white);
 
     final rect = tester.getRect(find.byKey(const ValueKey('settings-avatar')));

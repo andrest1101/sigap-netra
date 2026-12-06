@@ -18,6 +18,7 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     super.key,
     this.action,
+    this.icon,
     this.dense = false,
   }) : inset = false;
 
@@ -25,6 +26,7 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     super.key,
     this.action,
+    this.icon,
     this.dense = false,
   }) : inset = true;
 
@@ -33,9 +35,14 @@ class SectionHeader extends StatelessWidget {
   final bool inset;
   final bool dense;
 
+  /// Ikon kecil di depan judul seksi. Dipakai layar yang perlu menegaskan
+  /// pengelompokan (mis. Pengaturan), tetap satu bahasa dengan header lain.
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -46,6 +53,19 @@ class SectionHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
+          if (icon != null) ...[
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 14, color: colorScheme.primary),
+            ),
+            const SizedBox(width: DesignTokens.spaceSm),
+          ],
           Expanded(
             child: Semantics(
               header: true,

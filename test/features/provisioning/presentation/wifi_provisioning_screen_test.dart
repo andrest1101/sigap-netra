@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sigap_netra_app/features/devices/domain/entities/device.dart';
 import 'package:sigap_netra_app/features/devices/domain/repositories/device_repository.dart';
 import 'package:sigap_netra_app/features/devices/presentation/providers/devices_providers.dart';
 import 'package:sigap_netra_app/features/provisioning/presentation/screens/wifi_provisioning_screen.dart';
+import 'package:sigap_netra_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
 
 /// Repository perangkat tiruan dengan `lastSeen` yang hanya bergerak saat test
@@ -46,8 +48,13 @@ class _FakeDeviceRepository implements DeviceRepository {
 
 void main() {
   late _FakeDeviceRepository repository;
+  late SharedPreferences preferences;
 
-  setUp(() => repository = _FakeDeviceRepository());
+  setUp(() async {
+    repository = _FakeDeviceRepository();
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+  });
   tearDown(() => repository.close());
 
   Future<void> pumpScreen(WidgetTester tester, {double textScale = 1.0}) async {
@@ -56,7 +63,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [deviceRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          deviceRepositoryProvider.overrideWithValue(repository),
+          sharedPreferencesProvider.overrideWithValue(preferences),
+        ],
         child: const MaterialApp(
           locale: Locale('id'),
           supportedLocales: AppLocalizations.supportedLocales,
@@ -109,7 +119,9 @@ void main() {
     // isi payload diuji di build_wifi_qr_payload_test).
     final qr = tester.widget<QrImageView>(find.byType(QrImageView));
     expect(qr.size, 220);
-    expect(find.textContaining('WIFI:T:WPA;S:…;P:…;;'), findsOneWidget);
+    expect(find.textContaining('format Wi-Fi standar'), findsOneWidget);
+    // Kata sandi tidak pernah ditampilkan di panel QR.
+    expect(find.text('rahasia123'), findsNothing);
 
     // Pembungkus Semantics untuk pembaca layar ikut terpasang pada kode QR.
     final wrappers = tester.widgetList<Semantics>(find.byType(Semantics));
@@ -185,6 +197,63 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('120'), findsOneWidget);
     expect(find.textContaining('Menunggu 120 dtk'), findsOneWidget);
+  });
+
+  testWidgets('mode Wi-Fi rumah mengubah panduan isian', (tester) async {
+    await pumpScreen(tester);
+
+    expect(
+      find.text(
+        'Nyalakan hotspot ponsel, lalu masukkan nama dan kata sandi hotspotnya.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Wi-Fi rumah'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Masukkan nama dan kata sandi Wi-Fi rumah yang akan dipakai kacamata.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ingat nama jaringan menyimpan SSID dan mem-prefill', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Hotspot-Andre');
+    await tester.enterText(find.byType(TextFormField).last, 'rahasia123');
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+
+    final next = find.text('Lanjut');
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+
+    // Hanya SSID yang disimpan; kata sandi tidak pernah ditulis.
+    expect(
+      preferences.getString('provisioning.remembered_ssid.hotspot'),
+      'Hotspot-Andre',
+    );
+    expect(
+      preferences.getKeys().any(
+        (key) => key.toLowerCase().contains('password'),
+      ),
+      isFalse,
+    );
+
+    // Buka ulang layar: SSID terisi otomatis dan switch aktif kembali.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpScreen(tester);
+
+    expect(find.text('Hotspot-Andre'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
   testWidgets('detak baru setelah QR dipindai menampilkan "terhubung"', (

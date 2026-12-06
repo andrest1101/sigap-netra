@@ -7,6 +7,8 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/utils/mask_email.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
+import '../../../../core/widgets/content_width.dart';
+import '../../../../core/widgets/logo_mark.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/state_entrance.dart';
@@ -16,11 +18,17 @@ import '../../../notifications/presentation/providers/notification_providers.dar
 import '../../domain/entities/data_source.dart';
 import '../providers/settings_providers.dart';
 
-/// Layar Pengaturan — identitas visual v3.
+/// Layar Pengaturan — identitas visual v4.
 ///
-/// Dibuka lewat avatar (bukan tab). Header akun tetap hero `primaryContainer`;
-/// Privasi, Lanjutan, dan Tentang dikelompokkan menjadi kartu tonal dengan
-/// divider inset agar tidak lagi terlihat seperti daftar `ListTile` polos.
+/// Dibuka lewat avatar (bukan tab). Komposisi ulang:
+/// - hero akun bergradient violet dengan avatar inisial, identitas tersamar,
+///   dan tombol Keluar;
+/// - tiga kartu preferensi (Privasi, Notifikasi, Lanjutan) dengan saklar
+///   berjudul + keterangan menyatu, bukan catatan terpisah yang berjauhan;
+/// - kartu Tentang berisi mark produk, tagline, dan versi;
+/// - lebar konten dibatasi [DesignTokens.maxContentWidth] agar di tablet tidak
+///   melebar sampai tepi layar.
+///
 /// Tidak ada pemilih tema: aplikasi terang-saja (keputusan produk 2026-10-18).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -36,31 +44,43 @@ class SettingsScreen extends ConsumerWidget {
       ),
       // SafeArea bawah wajib: pada Android edge-to-edge, body Scaffold dapat
       // berada di belakang navigation bar sistem. Tanpa inset ini baris
-      // "Tentang / versi" tertutup meski sudah digulir sampai bawah. Padding
-      // 24 dp di ListView tetap dipertahankan agar ada ruang napas setelah
-      // kartu terakhir, bukan sekadar menempel di tepi inset.
-      body: StateEntrance(
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: DesignTokens.spaceLg),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              DesignTokens.spacePage,
-              DesignTokens.spaceMd,
-              DesignTokens.spacePage,
-              DesignTokens.spaceSection,
+      // "Tentang / versi" tertutup meski sudah digulir sampai bawah.
+      body: ContentWidth(
+        child: StateEntrance(
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: DesignTokens.spaceLg),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                DesignTokens.spacePage,
+                DesignTokens.spaceMd,
+                DesignTokens.spacePage,
+                DesignTokens.spaceSection,
+              ),
+              children: [
+                const _AccountHero(),
+                SectionHeader.inset(
+                  title: l10n.settingsPrivacyTitle,
+                  icon: Icons.shield_outlined,
+                ),
+                const _PrivacySection(),
+                SectionHeader.inset(
+                  title: l10n.settingsNotificationsTitle,
+                  icon: Icons.notifications_none_rounded,
+                ),
+                const _NotificationsSection(),
+                SectionHeader.inset(
+                  title: l10n.settingsAdvancedTitle,
+                  icon: Icons.tune_rounded,
+                ),
+                const _AdvancedSection(),
+                SectionHeader.inset(
+                  title: l10n.settingsAboutTitle,
+                  icon: Icons.info_outline_rounded,
+                ),
+                const _AboutSection(),
+              ],
             ),
-            children: [
-              const _AccountHeader(),
-              SectionHeader.inset(title: l10n.settingsPrivacyTitle),
-              const _PrivacySection(),
-              SectionHeader.inset(title: l10n.settingsNotificationsTitle),
-              const _NotificationsSection(),
-              SectionHeader.inset(title: l10n.settingsAdvancedTitle),
-              const _AdvancedSection(),
-              SectionHeader.inset(title: l10n.settingsAboutTitle),
-              const _AboutSection(),
-            ],
           ),
         ),
       ),
@@ -68,40 +88,39 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Ikon leading berwarna tonal untuk baris Pengaturan.
+/// Kotak ikon leading bernada untuk baris Pengaturan.
 ///
-/// Kotak 36 dp dengan radius 12 dp (bukan lingkaran generik) memberi bobot
+/// Kotak 40 dp dengan radius 12 dp (bukan lingkaran generik) memberi bobot
 /// visual yang sama dengan ikon aksi di Detail perangkat dan Kontrol.
 class _SettingsLeading extends StatelessWidget {
-  const _SettingsLeading({required this.icon});
+  const _SettingsLeading({required this.icon, this.tone});
 
   final IconData icon;
+  final Color? tone;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final color = tone ?? colorScheme.onSurfaceVariant;
 
     return Container(
-      width: 36,
-      height: 36,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(DesignTokens.spaceMd),
       ),
-      child: Icon(icon, size: 20, color: colorScheme.onSurfaceVariant),
+      child: Icon(icon, size: 20, color: color),
     );
   }
 }
 
 const EdgeInsets _settingsTilePadding = EdgeInsets.symmetric(
   horizontal: DesignTokens.spaceLg,
-  vertical: DesignTokens.spaceXs,
+  vertical: DesignTokens.spaceSm,
 );
 
 /// Catatan penjelas di dalam kartu seksi.
-///
-/// Sengaja bukan `ListTile` dan bukan subtitle saklar: teks penjelas panjang
-/// mendapat lebar penuh agar tidak terhimpit oleh switch di kanan.
 class _SettingsNoteLine extends StatelessWidget {
   const _SettingsNoteLine({required this.text, this.icon});
 
@@ -113,22 +132,30 @@ class _SettingsNoteLine extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
-          const SizedBox(width: DesignTokens.spaceSm),
-        ],
-        Expanded(
-          child: Text(
-            text,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DesignTokens.spaceLg,
+        DesignTokens.spaceSm,
+        DesignTokens.spaceLg,
+        DesignTokens.spaceLg,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: colorScheme.onSurfaceVariant),
+            const SizedBox(width: DesignTokens.spaceSm),
+          ],
+          Expanded(
+            child: Text(
+              text,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -149,6 +176,7 @@ class _PrivacySection extends ConsumerWidget {
           contentPadding: _settingsTilePadding,
           secondary: const _SettingsLeading(icon: Icons.photo_library_outlined),
           title: Text(l10n.settingsUploadThumbnails),
+          subtitle: Text(l10n.settingsUploadThumbnailsBody),
           value: uploads,
           onChanged: (value) async {
             if (value) {
@@ -170,24 +198,9 @@ class _PrivacySection extends ConsumerWidget {
             }
           },
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.spaceLg,
-            DesignTokens.spaceMd,
-            DesignTokens.spaceLg,
-            DesignTokens.spaceLg,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SettingsNoteLine(text: l10n.settingsUploadThumbnailsBody),
-              const SizedBox(height: DesignTokens.spaceMd),
-              _SettingsNoteLine(
-                icon: Icons.schedule_rounded,
-                text: l10n.settingsRetentionBody,
-              ),
-            ],
-          ),
+        _SettingsNoteLine(
+          icon: Icons.schedule_rounded,
+          text: l10n.settingsRetentionBody,
         ),
       ],
     );
@@ -212,6 +225,7 @@ class _NotificationsSection extends ConsumerWidget {
             icon: Icons.notifications_active_outlined,
           ),
           title: Text(l10n.settingsDetectionNotifications),
+          subtitle: Text(l10n.settingsDetectionNotificationsBody),
           value: enabled,
           onChanged: (value) async {
             if (!value) {
@@ -237,24 +251,9 @@ class _NotificationsSection extends ConsumerWidget {
                 .set(true);
           },
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.spaceLg,
-            DesignTokens.spaceMd,
-            DesignTokens.spaceLg,
-            DesignTokens.spaceLg,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SettingsNoteLine(text: l10n.settingsDetectionNotificationsBody),
-              const SizedBox(height: DesignTokens.spaceMd),
-              _SettingsNoteLine(
-                icon: Icons.schedule_rounded,
-                text: l10n.settingsDetectionNotificationsNote,
-              ),
-            ],
-          ),
+        _SettingsNoteLine(
+          icon: Icons.schedule_rounded,
+          text: l10n.settingsDetectionNotificationsNote,
         ),
       ],
     );
@@ -275,6 +274,7 @@ class _AdvancedSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
     final developerMode = ref.watch(developerModeProvider);
     // Sumber data dibaca dari hasil resolusi `main.dart`, bukan disimpulkan
     // dari toggle: build tanpa Firebase tetap simulasi walau toggle mati.
@@ -286,24 +286,14 @@ class _AdvancedSection extends ConsumerWidget {
       children: [
         SwitchListTile(
           contentPadding: _settingsTilePadding,
-          secondary: const _SettingsLeading(icon: Icons.science_outlined),
+          secondary: _SettingsLeading(
+            icon: Icons.science_outlined,
+            tone: colorScheme.primary,
+          ),
           title: Text(l10n.settingsDeveloperMode),
+          subtitle: Text(l10n.settingsDeveloperModeBody),
           value: developerMode,
           onChanged: (_) => ref.read(developerModeProvider.notifier).toggle(),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.spaceLg,
-            DesignTokens.spaceMd,
-            DesignTokens.spaceLg,
-            DesignTokens.spaceLg,
-          ),
-          child: _SettingsNoteLine(
-            icon: Icons.restart_alt_rounded,
-            text:
-                '${l10n.settingsDeveloperModeBody} · '
-                '${l10n.settingsAppliesAfterRestart}',
-          ),
         ),
         ListTile(
           contentPadding: _settingsTilePadding,
@@ -311,6 +301,9 @@ class _AdvancedSection extends ConsumerWidget {
             icon: selection.isSimulation
                 ? Icons.science_outlined
                 : Icons.cloud_done_outlined,
+            tone: selection.isSimulation
+                ? colorScheme.tertiary
+                : colorScheme.primary,
           ),
           title: Text(l10n.settingsSourceTitle),
           subtitle: Text(switch (selection.simulationReason) {
@@ -321,23 +314,27 @@ class _AdvancedSection extends ConsumerWidget {
             null => l10n.settingsSourceLive,
           }),
         ),
+        _SettingsNoteLine(
+          icon: Icons.restart_alt_rounded,
+          text: l10n.settingsAppliesAfterRestart,
+        ),
       ],
     );
   }
 }
 
-/// Header akun di puncak Pengaturan: avatar inisial + identitas + tombol Keluar.
+/// Hero akun di puncak Pengaturan.
 ///
-/// Satu-satunya tempat info akun tampil — menggantikan kartu akun yang dulu
-/// disebar di 3 tab. Tombol Keluar diletakkan di baris terpisah agar identitas
-/// panjang dan text scale 1,3x tidak saling menghimpit.
-class _AccountHeader extends ConsumerWidget {
-  const _AccountHeader();
+/// Gradient violet yang sama dengan header empat tab akar membuat Pengaturan
+/// terasa bagian dari aplikasi, bukan layar generik. Identitas tetap tersamar
+/// (email di-mask) dan tombol Keluar berada di dalam kartu agar satu tempat
+/// untuk semua hal akun.
+class _AccountHero extends ConsumerWidget {
+  const _AccountHero();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final currentUser = ref.watch(currentUserProvider);
     final email = currentUser?.email ?? '';
@@ -358,90 +355,158 @@ class _AccountHeader extends ConsumerWidget {
     final initial = initialSource.isNotEmpty
         ? initialSource[0].toUpperCase()
         : '?';
-    final onHero = colorScheme.onPrimaryContainer;
+    const onHero = Colors.white;
 
     return Container(
-      padding: const EdgeInsets.all(DesignTokens.spaceLg),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-        border: Border.all(color: colorScheme.outlineVariant),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [BrandColors.headerViolet, BrandColors.headerVioletLight],
+        ),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusHero),
+        boxShadow: DesignTokens.softShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: colorScheme.surface,
-                child: Text(
-                  initial,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              const SizedBox(width: DesignTokens.spaceMd),
-              Expanded(
-                child: Column(
+          Positioned(
+            top: -46,
+            right: -32,
+            child: _HeroRing(size: 148, opacity: 0.10),
+          ),
+          Positioned(
+            bottom: -58,
+            right: 42,
+            child: _HeroRing(size: 112, opacity: 0.08),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(DesignTokens.spacePage),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.settingsAccountTitle,
-                      style: textTheme.labelMedium?.copyWith(color: onHero),
-                    ),
-                    const SizedBox(height: DesignTokens.spaceXs),
-                    Text(
-                      identity,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: onHero,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (secondary != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        secondary,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: onHero.withValues(alpha: 0.78),
+                    Container(
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.42),
+                          width: 1.5,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
+                      child: Text(
+                        initial,
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: onHero,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: DesignTokens.spaceLg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.settingsAccountTitle.toUpperCase(),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: onHero.withValues(alpha: 0.78),
+                              letterSpacing: DesignTokens.letterSpacingLabel,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: DesignTokens.spaceXs),
+                          Text(
+                            identity,
+                            style: textTheme.titleLarge?.copyWith(
+                              color: onHero,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (secondary != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              secondary,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: onHero.withValues(alpha: 0.78),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          if (currentUser != null) ...[
-            const SizedBox(height: DesignTokens.spaceMd),
-            Divider(height: 1, color: onHero.withValues(alpha: 0.18)),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () async {
-                  final confirmed = await ConfirmSheet.show(
-                    context,
-                    title: l10n.settingsSignOutConfirmTitle,
-                    message: l10n.settingsSignOutConfirmBody,
-                    confirmLabel: l10n.loginSignOut,
-                  );
-                  if (confirmed && context.mounted) {
-                    await ref.read(signOutProvider).call();
-                  }
-                },
-                style: TextButton.styleFrom(foregroundColor: onHero),
-                icon: const Icon(Icons.logout_rounded, size: 18),
-                label: Text(l10n.loginSignOut),
-              ),
+                if (currentUser != null) ...[
+                  const SizedBox(height: DesignTokens.spaceLg),
+                  Divider(height: 1, color: onHero.withValues(alpha: 0.18)),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final confirmed = await ConfirmSheet.show(
+                          context,
+                          title: l10n.settingsSignOutConfirmTitle,
+                          message: l10n.settingsSignOutConfirmBody,
+                          confirmLabel: l10n.loginSignOut,
+                        );
+                        if (confirmed && context.mounted) {
+                          await ref.read(signOutProvider).call();
+                        }
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: onHero,
+                        side: BorderSide(color: onHero.withValues(alpha: 0.55)),
+                        shape: const StadiumBorder(),
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DesignTokens.spaceLg,
+                        ),
+                      ),
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: Text(l10n.loginSignOut),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Cincin dekoratif lensa di hero akun.
+class _HeroRing extends StatelessWidget {
+  const _HeroRing({required this.size, required this.opacity});
+
+  final double size;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: opacity),
+            width: 18,
+          ),
+        ),
       ),
     );
   }
@@ -453,17 +518,62 @@ class _AboutSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return SectionCard(
       children: [
-        ListTile(
-          contentPadding: _settingsTilePadding,
-          leading: const _SettingsLeading(icon: Icons.info_outline_rounded),
-          title: Text(l10n.settingsVersion),
-          // Satu-satunya sumber versi tampil. Disarankan `package_info_plus`
-          // agar selalu sinkron dengan pubspec (perlu persetujuan penambahan
-          // package sesuai AGENTS.md).
-          subtitle: const Text(kAppVersionDisplay),
+        Padding(
+          padding: const EdgeInsets.all(DesignTokens.spaceLg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LogoMark(size: 48, semanticsLabel: l10n.appTitle),
+              const SizedBox(width: DesignTokens.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.appTitle,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.settingsAboutTagline,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: DesignTokens.spaceSm),
+                    Row(
+                      children: [
+                        Text(
+                          l10n.settingsVersion,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: DesignTokens.spaceXs),
+                        // Satu-satunya sumber versi tampil. Disarankan
+                        // `package_info_plus` agar selalu sinkron dengan
+                        // pubspec (perlu persetujuan package sesuai AGENTS.md).
+                        Text(
+                          kAppVersionDisplay,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

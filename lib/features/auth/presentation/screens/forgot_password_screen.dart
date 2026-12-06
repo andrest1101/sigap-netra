@@ -307,60 +307,69 @@ class _ResetIllustration extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ExcludeSemantics(
-      child: SizedBox(
-        height: 132,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 132,
-              height: 132,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    colorScheme.primary.withValues(alpha: 0.16),
-                    colorScheme.primary.withValues(alpha: 0.04),
-                  ],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
-              ),
-            ),
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-                boxShadow: DesignTokens.softShadow,
-              ),
-              child: Icon(
-                Icons.mark_email_unread_rounded,
-                size: 40,
-                color: colorScheme.primary,
-              ),
-            ),
-            Positioned(
-              right: 20,
-              bottom: 22,
-              child: Container(
-                width: 40,
-                height: 40,
+      // Bingkai ilustrasi 132 dp dipusatkan. Sebelumnya `Stack` mengikuti
+      // lebar kolom penuh sehingga lencana amber `Positioned` mengambang di
+      // tepi kanan layar, jauh dari amplop. Dengan lebar tetap 132 dp,
+      // lencana selalu menempel di sudut kartu amplop.
+      child: Center(
+        child: SizedBox(
+          width: 132,
+          height: 132,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 132,
+                height: 132,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: BrandColors.accent,
-                  border: Border.all(color: Colors.white, width: 3),
-                ),
-                child: const Icon(
-                  Icons.lock_reset_rounded,
-                  size: 20,
-                  color: Color(0xFF3B2A00),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      colorScheme.primary.withValues(alpha: 0.16),
+                      colorScheme.primary.withValues(alpha: 0.04),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
-            ),
-          ],
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+                  boxShadow: DesignTokens.softShadow,
+                ),
+                child: Icon(
+                  Icons.mark_email_unread_rounded,
+                  size: 40,
+                  color: colorScheme.primary,
+                ),
+              ),
+              Positioned(
+                right: 18,
+                bottom: 18,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: BrandColors.accent,
+                    border: Border.all(color: Colors.white, width: 3),
+                  ),
+                  child: const Icon(
+                    Icons.lock_reset_rounded,
+                    size: 20,
+                    color: Color(0xFF3B2A00),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

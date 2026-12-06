@@ -1,5 +1,154 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-06 — QR Wi-Fi: halaman profesional + bottom nav disembunyikan
+
+- **Alur fokus penuh:** route `/perangkat/:deviceId/wifi` dipindah keluar
+  `StatefulShellRoute`, jadi bottom navigation tidak lagi tampil selama wizard
+  tiga langkah (sama seperti layar masuk). Deep link dan tombol kembali tidak
+  berubah.
+- **Konteks nyata:** kartu "Perangkat tujuan" menampilkan nama perangkat dan
+  chip status konektivitas dari `deviceProvider`; tidak tampil sebelum data ada
+  (tanpa placeholder rekaan).
+- **Visual:** stepper kustom kini berada di `SectionCard` dengan penanda aktif
+  terisi, langkah selesai bercentang; form dikelompokkan dalam kartu berjudul
+  seksi, memakai `SegmentedTrack` (bukan `SegmentedButton`), field berikon
+  dengan helper sandi, dan `GradientPillButton` di **bilah aksi lengket**.
+- **Cacat fitur diperbaiki:** "Ingat nama jaringan" dulu tidak berefek apa pun.
+  Sekarang SSID disimpan per mode (hotspot/rumah) di `shared_preferences` dan
+  diprefill saat layar dibuka; kata sandi tetap tidak pernah disimpan.
+  Pilihan mode kini mengubah panduan isian, bukan sekadar dekorasi.
+- **Langkah QR:** kartu putih besar + pil SSID + catatan privasi berikon;
+  catatan teknis payload diganti bahasa pengguna.
+- **Langkah menunggu:** `LensRing` menampilkan progres hitung mundur (bukan
+  sekadar denyut), dengan daftar periksa nyata; state terhubung/timeout memakai
+  kartu dan aksi yang sama jelasnya.
+- **Test:** +4 (mode mengubah panduan, simpan/prefill SSID, golden form, golden
+  QR). Total **434 lulus**, `flutter analyze` bersih, APK debug terbangun.
+  Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
+## 2026-12-06 — Batch 5 UI + halaman Daftar + aset hero menyatu
+
+- **Satu jalur header:** cabang app bar datar `LargeTitleScaffold` yang tidak
+  pernah dipakai aplikasi dihapus (parameter `gradientHeader`, `headerTitle`,
+  `bottom`, dan method render non-gradient). Empat tab akar kini benar-benar
+  melewati satu jalur render; test `large_title_scaffold_test` diarahkan ke jalur
+  itu sehingga menguji tampilan yang dilihat pengguna. Token
+  `DesignTokens.headerHeight` yang tidak dipakai dihapus — tinggi header memang
+  mengikuti isi (safe area + judul + caption).
+- **Dokumen header disinkronkan:** `docs/ui_spec.md` memakai warna sebenarnya
+  `#3337D6 → #5558E8` (bukan `#4534D8 → #6C5DF0`), bullet "app bar tanpa
+  gradien" dihapus, dan caption dijelaskan berada di header tetap (tidak ikut
+  tergulir).
+- **Aset hero Beranda:** latar putih di dalam lingkar tali pada
+  `design_kacamata_beranda_trim.png` dibuat transparan (piksel putih opak
+  dibersihkan dengan dilasi 2 px agar tepi tidak menyisakan garis putih).
+  Gradient kartu sekarang terlihat menembus rongga tali, jadi ilustrasi menyatu
+  di ponsel maupun tablet. Test baru `hero_asset_test` memeriksa alpha 0 di
+  rongga tali dan alpha 255 di badan alat.
+- **Halaman Daftar (`/daftar`) baru:** `SignUpSheet` (bottom sheet) dihapus dan
+  diganti `SignUpScreen` halaman penuh bergaya aurora — baris atas tombol
+  kembali + lockup merek, chip eyebrow **AKUN PENDAMPING**, judul "Buat akun
+  pendamping", strip tiga manfaat berikon, kartu form radius hero (Nama, Email,
+  Kata sandi + helper, Konfirmasi), `AuthMessageCard` untuk error, CTA gradien,
+  kartu privasi, dan footer "Sudah punya akun? Masuk". Form dapat digulir;
+  validasi dan use case `SignUpWithEmail` tidak berubah. Router mengizinkan
+  `/daftar` tanpa sesi dan mengalihkan pengguna yang sudah masuk ke Beranda.
+- **l10n:** 12 kunci baru (`signUp*`) + `AuthTextField.helperText` untuk aturan
+  kata sandi. Tidak ada string hardcoded.
+- **Test baru (+9):** 6 test `SignUpScreen` (render, email invalid, konfirmasi
+  beda, akun valid, 360×640 @1,3×, golden baru), 2 test redirect `/daftar`, dan
+  1 test aset hero. Test login yang semula membuka sheet diperbarui menjadi
+  navigasi halaman.
+- **Golden:** Beranda ponsel/tablet diregenerasi setelah aset hero berubah; golden
+  baru `sign_up_light.png` diinspeksi. Riwayat, Perangkat, Login, dan Lupa Sandi
+  tetap sama (tidak ada perubahan visual).
+- **Banner status bawah Beranda dihapus (keputusan owner 6 Des 2026):**
+  `DeviceStatusBanner` menduplikasi kartu status atas (status konektivitas +
+  navigasi ke detail perangkat). Satu-satunya informasi uniknya — waktu
+  terakhir aktif — dipindah ke kartu status atas sebagai baris kecil berikon
+  di bawah nama perangkat. Dua kunci l10n yang hanya dipakai banner dihapus
+  (`homeLastActiveBanner` tetap dipakai di kartu atas).
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **430 lulus**; `flutter build apk --debug` menghasilkan
+  `app-debug.apk`. Tanpa perubahan skema, rules, protokol perangkat, atau package.
+- **Masih terbuka:** Batch 6 (offline banner) menunggu keputusan owner.
+
+## 2026-12-06 — Batch 4 UI: defect per halaman (hero, lupa sandi, istilah, chip, login)
+
+- **Hero Beranda tablet:** `WelcomeHeroCard` tidak lagi memakai `Transform.scale`
+  1,2 pada ilustrasi kacamata. Skala itu melebarkan gambar melewati kolomnya dan
+  menimpa subjudul di tablet; `BoxFit.contain` di dalam `Expanded` kini menjaga
+  gambar tetap di kolomnya. Dikunci test geometri: rect teks salam tidak
+  beririsan dengan rect gambar, dan gambar tetap di dalam kartu hero.
+- **Lupa kata sandi:** bingkai ilustrasi amplop dikunci 132 dp dan dipusatkan,
+  jadi lencana amber `lock_reset` menempel di sudut kartu — bukan mengambang di
+  tepi kanan layar seperti sebelumnya (dulu `Positioned` relatif terhadap lebar
+  kolom penuh). Test mengunci jarak pusat lencana ke pusat amplop.
+- **Istilah `lastSeen`:** `deviceLastSeenLabel` di tab Perangkat berubah dari
+  "Terakhir terlihat" menjadi **"Terakhir aktif"**, sama dengan Beranda
+  (`homeLastActiveBanner`) — `lastSeen` adalah heartbeat, bukan bukti
+  sinkronisasi cloud. l10n ARB + hasil generate ikut diperbarui.
+- **Chip Riwayat:** empat chip filter kini selalu satu baris pada 360 dp (lebar
+  konten 320 dp). Chip kategori tidak lagi memakai ikon avatar, padding baris
+  dirapatkan (5/4) dan jarak 6 dp; tinggi tap target 48 dp tetap. Test
+  mengukur baseline keempat label sama.
+- **Login:** tepi foto hero dilebur dengan dua `ShaderMask` `dstIn` (fade alfa
+  horizontal + vertikal) plus `ClipRRect` radius hero, menggantikan lapisan
+  warna solid. Foto memudar ke latar aurora yang sebenarnya sehingga tidak lagi
+  terbaca sebagai kotak tempel, termasuk saat warna latar berubah.
+- **Test baru (+3):** geometri hero tablet, posisi lencana lupa sandi, dan chip
+  Riwayat satu baris. `history_screen_test` kini memuat font aplikasi agar
+  pengukuran chip memakai metrik Plus Jakarta Sans yang sebenarnya.
+- **Golden terdampak** diregenerasi dan diinspeksi satu per satu: Beranda
+  ponsel/tablet, Login, Lupa Kata Sandi, Riwayat, dan tab Perangkat (istilah
+  "Terakhir aktif").
+- `docs/ui_spec.md` (§5.1 hero, §Riwayat daftar, §5.4 Perangkat, §5.7 Login &
+  Lupa Kata Sandi) disinkronkan.
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **421 lulus** (+3); `flutter build apk --debug` menghasilkan
+  `app-debug.apk`. Tidak menyentuh skema, rules, protokol perangkat, atau
+  menambah package.
+- **Belum diputuskan owner:** banner status di bawah Beranda yang menduplikasi
+  informasi kartu status atas (tetap dipertahankan sampai ada keputusan).
+
+## 2026-12-05 — Batch 3 UI: layar anak, header ramping, Pengaturan v4
+
+- **Batas visual layar anak:** `BackAppBar` kini berpermukaan putih
+  (`surfaceContainerLowest`) dengan hairline bawah `outlineVariant` dan
+  `elevation`/`scrolledUnderElevation` 0, sehingga judul dan konten tidak lagi
+  menyatu dengan scaffold lavender.
+- **Grid konten:** widget bersama `ContentWidth` (maks 640 dp, dipusatkan)
+  diterapkan ke Pengaturan, Detail Perangkat, Kontrol, Detail Riwayat,
+  Log Koneksi, Pasang Wi-Fi, Validasi, dan Riwayat agar di tablet konten tetap
+  satu kolom terbaca dan sejajar header.
+- **Judul ganda Log Koneksi:** tab pertama kini **Koneksi** (`eventsTabLabel`);
+  app bar tetap "Koneksi dan sinkronisasi".
+- **Header lebih ramping:** padding atas 4 dp, jarak judul→caption 4 dp,
+  padding bawah 12 dp. Tagline Beranda dipersingkat menjadi
+  **"Pantau, validasi, dan kelola perangkat"** (lebih mudah dipahami, satu baris).
+- **Aksi cepat Perangkat:** label **Sinkronkan** (`commandsSyncNowShort`) dan
+  baris `IntrinsicHeight` + `Expanded` sehingga kartu QR Wi-Fi sama tinggi
+  dengan kartu Sinkronkan.
+- **Avatar Pengaturan:** glyph **gear penuh** (`settings_rounded`) menggantikan
+  inisial "S"/ikon orang, dengan dua varian warna (app bar terang & header
+  gradient).
+- **Pengaturan v4:** hero akun bergradient violet dengan cincin lensa, eyebrow
+  AKUN, identitas tersamar, tombol Keluar outlined stadium; header seksi
+  berikon (shield/bel/tune/info); keterangan menyatu sebagai subtitle saklar;
+  kartu Tentang memuat `LogoMark`, tagline, dan versi; body dibatasi 640 dp.
+- **Test baru (+11):** `child_screen_shell_test` (ContentWidth 390/1000 +
+  tinggi diteruskan ke ListView, BackAppBar hairline dan tombol kembali), tinggi
+  kartu QR = Sinkronkan, Pengaturan v4 (hero, ikon seksi, kartu Tentang, tablet
+  640), dan label tab Koneksi.
+- **Golden** seluruh suite (commands, device detail, device tab, history,
+  home, settings, validation) diregenerasi setelah perubahan yang disengaja dan
+  diinspeksi satu per satu.
+- `docs/ui_spec.md` (§ App bar, 5.1, 5.4, 5.6) disinkronkan.
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **418 lulus** (+11); `flutter build apk --debug` menghasilkan
+  `app-debug.apk` (exit code PowerShell 1 hanya dari peringatan Android x86).
+  Tidak menyentuh skema, rules, protokol perangkat, atau menambah package.
+
 ## 2026-12-05 — Batch 2 UI: tinggi & grid header konsisten
 
 - **Masalah:** tinggi header berbeda antar tab karena Beranda tanpa caption
@@ -958,7 +1107,7 @@ Laporan user: ikon tombol Google (`g_mobiledata`) bukan logo Google; logo resmi 
 Laporan user: halaman login terlalu polos; Google langsung masuk tanpa pilih akun; minta alur profesional (tamu bebas, daftar bagi yang belum punya akun) mengikuti referensi tanpa meniru 100% dan tanpa Apple.
 
 - Layar baru: `LoginHero` (LensRing focusing 88 + SIGAP-NETRA + kartu 3 poin nilai), judul "Selamat datang kembali", `AuthTextField` (label di atas field pil + toggle intip sandi + error inline), tombol Masuk penuh, `OrDivider`, tombol Google outlined, "Lanjutkan sebagai tamu", link "Belum punya akun? Daftar", footer privasi. `login_form.dart` lama dihapus.
-- Sheet daftar (`SignUpSheet`, bottom sheet radiusSheet): Nama opsional + Email + Kata sandi + Konfirmasi; validasi berlapis (field + use case); error Firebase tampil di dalam sheet.
+- Sheet daftar (`SignUpSheet`, bottom sheet radiusSheet): Nama opsional + Email + Kata sandi + Konfirmasi; validasi berlapis (field + use case); error Firebase tampil di dalam sheet. **Sejak 6 Des 2026 diganti halaman penuh `SignUpScreen` (`/daftar`) — lihat entri Batch 5 di atas.**
 - Domain: `AuthRepository` + `signUpWithEmail`/`signInAnonymously`; use case `SignUpWithEmail` (email valid + min 6 + konfirmasi cocok) dan `SignInAnonymously`; `isValidEmail` bersama; `SignInWithEmail` kini menolak format salah dengan kunci l10n.
 - Data: `FirebaseAuthDataSource` + create user (isi displayName) / signInAnonymously; `AuthRepositoryImpl` + fake mengikuti (tamu = `guest-demo` tanpa email). PERLU: aktifkan provider Anonymous di Firebase console.
 - Header akun Pengaturan: identitas utama = displayName → email tersamar → UID (tamu).

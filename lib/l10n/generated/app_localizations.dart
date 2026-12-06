@@ -502,6 +502,84 @@ abstract class AppLocalizations {
   /// **'Hanya email untuk login perangkat. Tanpa video, audio, atau lokasi.'**
   String get loginPrivacyNote;
 
+  /// No description provided for @signUpEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'AKUN PENDAMPING'**
+  String get signUpEyebrow;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun pendamping'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @signUpBenefitMonitor.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau perangkat'**
+  String get signUpBenefitMonitor;
+
+  /// No description provided for @signUpBenefitValidate.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi bacaan'**
+  String get signUpBenefitValidate;
+
+  /// No description provided for @signUpBenefitHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat aman'**
+  String get signUpBenefitHistory;
+
+  /// No description provided for @signUpSectionAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'DETAIL AKUN'**
+  String get signUpSectionAccount;
+
+  /// No description provided for @signUpPasswordHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 6 karakter.'**
+  String get signUpPasswordHelper;
+
+  /// No description provided for @signUpSubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get signUpSubmit;
+
+  /// No description provided for @signUpHaveAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah punya akun?'**
+  String get signUpHaveAccount;
+
+  /// No description provided for @signUpSignInLink.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get signUpSignInLink;
+
+  /// No description provided for @signUpPrivacyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Privasi tetap terjaga'**
+  String get signUpPrivacyTitle;
+
+  /// No description provided for @signUpPrivacyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun hanya dipakai untuk masuk. Kami tidak mengunggah video, audio, atau lokasi.'**
+  String get signUpPrivacyBody;
+
   /// No description provided for @loginGuestFailed.
   ///
   /// In id, this message translates to:
@@ -649,7 +727,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHeaderTagline.
   ///
   /// In id, this message translates to:
-  /// **'Pendamping Cerdas, untuk Akses yang Lebih Inklusif'**
+  /// **'Pantau, validasi, dan kelola perangkat'**
   String get homeHeaderTagline;
 
   /// No description provided for @homeGreetingEyebrow.
@@ -687,18 +765,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Status perangkat belum diketahui'**
   String get homeDeviceUnknown;
-
-  /// No description provided for @homeStatusBannerOnline.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat berjalan normal'**
-  String get homeStatusBannerOnline;
-
-  /// No description provided for @homeStatusBannerOffline.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat sedang terputus'**
-  String get homeStatusBannerOffline;
 
   /// No description provided for @homeLastActiveBanner.
   ///
@@ -1192,6 +1258,18 @@ abstract class AppLocalizations {
   /// **'Pasang Wi-Fi'**
   String get provisioningTitle;
 
+  /// No description provided for @provisioningTargetDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat tujuan'**
+  String get provisioningTargetDevice;
+
+  /// No description provided for @provisioningSectionNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Jaringan tujuan'**
+  String get provisioningSectionNetwork;
+
   /// No description provided for @provisioningIntro.
   ///
   /// In id, this message translates to:
@@ -1209,6 +1287,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kata sandi Wi-Fi'**
   String get provisioningPasswordLabel;
+
+  /// No description provided for @provisioningPasswordHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 8 karakter.'**
+  String get provisioningPasswordHelper;
 
   /// No description provided for @provisioningShowPassword.
   ///
@@ -1246,11 +1330,47 @@ abstract class AppLocalizations {
   /// **'Kata sandi tidak disimpan di aplikasi.'**
   String get provisioningPasswordNotStored;
 
-  /// No description provided for @provisioningQrFormatNote.
+  /// No description provided for @provisioningPrivacyTitle.
   ///
   /// In id, this message translates to:
-  /// **'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.'**
-  String get provisioningQrFormatNote;
+  /// **'Kata sandi tetap aman'**
+  String get provisioningPrivacyTitle;
+
+  /// No description provided for @provisioningQrTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai dengan kamera kacamata'**
+  String get provisioningQrTitle;
+
+  /// No description provided for @provisioningQrFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'QR memakai format Wi-Fi standar. Bila alat tidak membacanya, masukkan Wi-Fi lewat layar sentuh alat.'**
+  String get provisioningQrFallback;
+
+  /// No description provided for @provisioningWaitingChecklistTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambil menunggu, pastikan:'**
+  String get provisioningWaitingChecklistTitle;
+
+  /// No description provided for @provisioningWaitingChecklistOne.
+  ///
+  /// In id, this message translates to:
+  /// **'Kacamata menyala dan kamera tidak tertutup.'**
+  String get provisioningWaitingChecklistOne;
+
+  /// No description provided for @provisioningWaitingChecklistTwo.
+  ///
+  /// In id, this message translates to:
+  /// **'QR terlihat jelas oleh kamera alat.'**
+  String get provisioningWaitingChecklistTwo;
+
+  /// No description provided for @provisioningWaitingChecklistThree.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama jaringan dan kata sandi sudah benar.'**
+  String get provisioningWaitingChecklistThree;
 
   /// No description provided for @provisioningSuccessHint.
   ///
@@ -1353,6 +1473,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sinkronkan sekarang'**
   String get commandsSyncNow;
+
+  /// No description provided for @commandsSyncNowShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Sinkronkan'**
+  String get commandsSyncNowShort;
 
   /// No description provided for @commandsSpeakText.
   ///
@@ -1467,6 +1593,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Koneksi dan sinkronisasi'**
   String get eventsTitle;
+
+  /// No description provided for @eventsTabLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi'**
+  String get eventsTabLabel;
 
   /// No description provided for @eventsEmptyTitle.
   ///
@@ -2309,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceLastSeenLabel.
   ///
   /// In id, this message translates to:
-  /// **'Terakhir terlihat'**
+  /// **'Terakhir aktif'**
   String get deviceLastSeenLabel;
 
   /// No description provided for @deviceFirmwareShort.
@@ -2359,6 +2491,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Wi-Fi rumah'**
   String get provisioningHomeWifi;
+
+  /// No description provided for @provisioningHotspotHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan hotspot ponsel, lalu masukkan nama dan kata sandi hotspotnya.'**
+  String get provisioningHotspotHint;
+
+  /// No description provided for @provisioningHomeWifiHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama dan kata sandi Wi-Fi rumah yang akan dipakai kacamata.'**
+  String get provisioningHomeWifiHint;
 
   /// No description provided for @provisioningRememberSsid.
   ///
@@ -2467,6 +2611,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tentang'**
   String get settingsAboutTitle;
+
+  /// No description provided for @settingsAboutTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi pendamping kacamata cerdas'**
+  String get settingsAboutTagline;
 
   /// No description provided for @settingsSourceTitle.
   ///

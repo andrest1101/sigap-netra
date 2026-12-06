@@ -205,15 +205,55 @@ void main() {
       expect(find.text('Kecocokan'), findsOneWidget);
       expect(find.text('dari 121 validasi'), findsOneWidget);
 
-      // Aktivitas terbaru + banner status nyata.
+      // Aktivitas terbaru + waktu terakhir aktif di kartu status. Banner
+      // status bawah sudah dihapus karena menduplikasi kartu status.
       expect(find.text('Aktivitas terbaru'), findsOneWidget);
       expect(find.text('Lihat semua'), findsOneWidget);
-      expect(find.text('Perangkat berjalan normal'), findsOneWidget);
+      expect(find.textContaining('Terakhir aktif'), findsOneWidget);
     });
 
-    testWidgets('perangkat terputus menampilkan status merah dan banner', (
+    testWidgets('hero tablet: teks salam tidak tertimpa ilustrasi', (
       tester,
     ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await pumpHome(tester);
+      repository.emit([
+        Device(
+          deviceId: kDemoDeviceId,
+          name: 'Kacamata Cerdas',
+          connectivity: DeviceConnectivity.online,
+          lastSeen: DateTime.now(),
+          batteryPct: 82,
+        ),
+      ]);
+      await pumpFrames(tester);
+
+      final greeting = find.text(
+        'Pantau perangkat SIGAP-NETRA secara real-time dari mana saja.',
+      );
+      final glasses = find.descendant(
+        of: find.byType(WelcomeHeroCard),
+        matching: find.byType(Image),
+      );
+      expect(greeting, findsOneWidget);
+      expect(glasses, findsOneWidget);
+
+      // Regresi: `Transform.scale` 1,2 memperlebar ilustrasi melewati
+      // kolomnya sehingga badan teks tertimpa gambar kacamata. Rect teks dan
+      // rect gambar tidak boleh beririsan pada lebar tablet.
+      final textRect = tester.getRect(greeting);
+      final imageRect = tester.getRect(glasses);
+      expect(textRect.overlaps(imageRect), isFalse);
+
+      // Ilustrasi juga tetap berada di dalam kartu hero (tidak meluber).
+      final heroRect = tester.getRect(find.byType(WelcomeHeroCard));
+      expect(heroRect.contains(imageRect.topLeft), isTrue);
+      expect(heroRect.contains(imageRect.bottomRight), isTrue);
+    });
+
+    testWidgets('perangkat terputus menampilkan status merah', (tester) async {
       await pumpHome(tester);
       repository.emit([
         Device(
@@ -228,7 +268,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text('Perangkat Terputus'), findsOneWidget);
-      expect(find.text('Perangkat sedang terputus'), findsOneWidget);
+      expect(find.textContaining('Terakhir aktif'), findsOneWidget);
     });
 
     testWidgets('nama perangkat di kartu status memakai onSurface', (
@@ -273,11 +313,11 @@ void main() {
       await pumpFrames(tester);
 
       // RenderFlex overflow dilaporkan sebagai exception di widget test:
-      // kartu status, hero, KPI, dan banner wajib tetap utuh di 1,3x.
+      // kartu status, hero, dan KPI wajib tetap utuh di 1,3x.
       expect(tester.takeException(), isNull);
       expect(find.text('Perangkat Terhubung'), findsOneWidget);
       expect(find.text('Kecocokan'), findsOneWidget);
-      expect(find.text('Perangkat berjalan normal'), findsOneWidget);
+      expect(find.textContaining('Terakhir aktif'), findsOneWidget);
     });
 
     testWidgets('tetap muat pada text scale 2,0x', (tester) async {
@@ -293,11 +333,11 @@ void main() {
       ]);
       await pumpFrames(tester);
 
-      // U6: perbesar teks tanpa menyembunyikannya — kartu status, hero,
-      // KPI, dan banner harus bebas RenderFlex overflow pada 2,0x.
+      // U6: perbesar teks tanpa menyembunyikannya — kartu status, hero, dan
+      // KPI harus bebas RenderFlex overflow pada 2,0x.
       expect(tester.takeException(), isNull);
       expect(find.text('Kecocokan'), findsOneWidget);
-      expect(find.text('Perangkat berjalan normal'), findsOneWidget);
+      expect(find.textContaining('Terakhir aktif'), findsOneWidget);
     });
 
     testWidgets('aktivitas memakai badge status validasi', (tester) async {

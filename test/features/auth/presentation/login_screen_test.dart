@@ -7,7 +7,7 @@ import 'package:sigap_netra_app/core/theme/app_theme.dart';
 import 'package:sigap_netra_app/features/auth/data/datasources/fake_auth_data_source.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/auth/presentation/screens/login_screen.dart';
-import 'package:sigap_netra_app/features/auth/presentation/widgets/sign_up_sheet.dart';
+import 'package:sigap_netra_app/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:sigap_netra_app/features/settings/domain/entities/data_source.dart';
 import 'package:sigap_netra_app/features/settings/presentation/providers/settings_providers.dart';
 import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
@@ -174,23 +174,24 @@ void main() {
       expect(dataSource.currentUser, isNull);
     });
 
-    testWidgets('link Daftar membuka sheet pendaftaran', (tester) async {
+    testWidgets('link Daftar membuka halaman pendaftaran', (tester) async {
       await pumpLogin(tester);
 
       await tapVisible(tester, find.text('Daftar'));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
+      expect(find.byType(SignUpScreen), findsOneWidget);
       expect(find.text('Buat akun'), findsWidgets);
       expect(find.text('Konfirmasi kata sandi'), findsOneWidget);
     });
 
-    Finder sheetFields() => find.descendant(
-      of: find.byType(SignUpSheet),
+    Finder signUpFields() => find.descendant(
+      of: find.byType(SignUpScreen),
       matching: find.byType(TextField),
     );
 
-    Future<void> fillSheet(WidgetTester tester, List<String> values) async {
-      final fields = sheetFields();
+    Future<void> fillSignUp(WidgetTester tester, List<String> values) async {
+      final fields = signUpFields();
       for (var i = 0; i < values.length; i++) {
         await tester.ensureVisible(fields.at(i));
         await tester.pump(const Duration(milliseconds: 100));
@@ -198,36 +199,38 @@ void main() {
       }
     }
 
-    testWidgets('sheet menolak konfirmasi tidak cocok', (tester) async {
+    testWidgets('halaman daftar menolak konfirmasi tidak cocok', (
+      tester,
+    ) async {
       await pumpLogin(tester);
       await tapVisible(tester, find.text('Daftar'));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
-      await fillSheet(tester, [
+      await fillSignUp(tester, [
         '',
         'baru@example.com',
         'rahasia123',
         'berbeda123',
       ]);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Buat akun'));
+      await tapVisible(tester, find.text('Buat akun'));
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Konfirmasi kata sandi tidak cocok.'), findsOneWidget);
       expect(dataSource.currentUser, isNull);
     });
 
-    testWidgets('sheet mendaftarkan akun valid', (tester) async {
+    testWidgets('halaman daftar mendaftarkan akun valid', (tester) async {
       await pumpLogin(tester);
       await tapVisible(tester, find.text('Daftar'));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
-      await fillSheet(tester, [
+      await fillSignUp(tester, [
         'Budi',
         'budi@example.com',
         'rahasia123',
         'rahasia123',
       ]);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Buat akun'));
+      await tapVisible(tester, find.text('Buat akun'));
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(dataSource.currentUser?.email, 'budi@example.com');
@@ -264,8 +267,8 @@ void main() {
       expect(tester.getRect(signUp).bottom, lessThanOrEqualTo(640 - 24));
 
       await tester.tap(signUp);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Buat akun'), findsWidgets);
+      await tester.pumpAndSettle();
+      expect(find.byType(SignUpScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

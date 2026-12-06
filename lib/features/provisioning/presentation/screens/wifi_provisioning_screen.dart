@@ -10,22 +10,31 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/content_width.dart';
+import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/pressable_surface.dart';
+import '../../../../core/widgets/section_card.dart';
+import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/state_entrance.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../devices/presentation/providers/devices_providers.dart';
+import '../../../devices/presentation/widgets/device_connectivity_display.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/wifi_credentials.dart';
 import '../../domain/usecases/build_wifi_qr_payload.dart';
 
-/// Layar QR Wi-Fi — identitas visual v3.
+/// Batas hitung mundur langkah menunggu (detik).
+const int _provisioningCountdownSeconds = 120;
+
+/// Layar QR Wi-Fi — alur fokus tiga langkah.
 ///
-/// Stepper 3 langkah: Jaringan (Hotspot/Wi-Fi rumah + SSID/password) →
-/// Tampilkan QR (panel putih, hitam di atas putih agar selalu terbaca kamera
-/// alat) → Menunggu alat.
+/// Jaringan (Hotspot/Wi-Fi rumah + SSID/password) → Tampilkan QR → Menunggu
+/// alat. QR selalu hitam di atas putih agar terbaca kamera alat.
 ///
 /// Langkah 3 punya tiga keadaan yang jujur:
-/// - **menunggu** — Lens Ring fokus + hitung mundur 2 menit;
+/// - **menunggu** — cincin fokus + hitung mundur 2 menit;
 /// - **terhubung** — `lastSeen` perangkat bergerak maju melewati patokan saat
 ///   langkah ini dibuka (bukti detak baru, bukan klaim kosong);
 /// - **belum tersambung** — hitung mundur habis tanpa detak baru, dengan
@@ -52,8 +61,6 @@ class WifiProvisioningScreen extends ConsumerStatefulWidget {
 
 class _WifiProvisioningScreenState
     extends ConsumerState<WifiProvisioningScreen> {
-  static const int _countdownSeconds = 120;
-
   final TextEditingController _ssidController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -63,7 +70,7 @@ class _WifiProvisioningScreenState
   bool _useHotspot = true;
   bool _rememberSsid = false;
   bool _obscurePassword = true;
-  int _countdown = _countdownSeconds;
+  int _countdown = _provisioningCountdownSeconds;
   Timer? _timer;
 
   /// `lastSeen` saat langkah menunggu dibuka; detak yang lebih baru dari ini
@@ -71,6 +78,23 @@ class _WifiProvisioningScreenState
   DateTime? _baselineLastSeen;
   bool _connected = false;
   bool _timedOut = false;
+
+  /// SSID disimpan per mode supaya hotspot dan Wi-Fi rumah tidak saling
+  /// menimpa. Kata sandi tidak pernah disimpan.
+  String _ssidPreferenceKey(bool hotspot) =>
+      'provisioning.remembered_ssid.${hotspot ? 'hotspot' : 'home'}';
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = ref
+        .read(sharedPreferencesProvider)
+        .getString(_ssidPreferenceKey(_useHotspot));
+    if (saved != null && saved.isNotEmpty) {
+      _ssidController.text = saved;
+      _rememberSsid = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -92,7 +116,7 @@ class _WifiProvisioningScreenState
 
   void _startCountdown() {
     _timer?.cancel();
-    setState(() => _countdown = _countdownSeconds);
+    setState(() => _countdown = _provisioningCountdownSeconds);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(() {
@@ -136,9 +160,33 @@ class _WifiProvisioningScreenState
     _scrollToTop();
   }
 
-  void _nextFromNetwork() {
+  /// Pindah mode memuat SSID yang pernah diingat untuk mode itu, bukan
+  /// membiarkan kredensial hotspot tercampur dengan Wi-Fi rumah.
+  void _changeMode(bool hotspot) {
+    if (hotspot == _useHotspot) return;
+    final saved = ref
+        .read(sharedPreferencesProvider)
+        .getString(_ssidPreferenceKey(hotspot));
+    setState(() {
+      _useHotspot = hotspot;
+      _ssidController.text = saved ?? '';
+      _rememberSsid = saved != null && saved.isNotEmpty;
+    });
+  }
+
+  Future<void> _nextFromNetwork() async {
     final form = _formKey.currentState;
     if (form == null || !form.validate()) return;
+
+    final preferences = ref.read(sharedPreferencesProvider);
+    final key = _ssidPreferenceKey(_useHotspot);
+    if (_rememberSsid) {
+      await preferences.setString(key, _ssidController.text.trim());
+    } else {
+      await preferences.remove(key);
+    }
+    if (!mounted) return;
+
     setState(() => _step = 1);
     _scrollToTop();
   }
@@ -185,28 +233,23 @@ class _WifiProvisioningScreenState
         ssidController: _ssidController,
         passwordController: _passwordController,
         useHotspot: _useHotspot,
-        onModeChanged: (value) => setState(() => _useHotspot = value),
+        onModeChanged: _changeMode,
         rememberSsid: _rememberSsid,
         onRememberChanged: (value) => setState(() => _rememberSsid = value),
         obscurePassword: _obscurePassword,
         onObscureToggled: () =>
             setState(() => _obscurePassword = !_obscurePassword),
-        onNext: _nextFromNetwork,
       ),
       1 => _QrShell(
         key: const ValueKey('provisioning-qr'),
+        ssid: _ssidController.text.trim(),
         payload: _qrPayload,
-        onNext: _enterWaiting,
-        onBack: () => _leaveWaiting(0),
       ),
       _ => _WaitingStep(
         key: const ValueKey('provisioning-waiting'),
         countdown: _countdown,
         connected: _connected,
         timedOut: _timedOut,
-        onBack: () => _leaveWaiting(1),
-        onRetry: _retryWaiting,
-        onFinish: () => Navigator.of(context).maybePop(),
       ),
     };
 
@@ -215,60 +258,73 @@ class _WifiProvisioningScreenState
         title: Text(l10n.provisioningTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: StateEntrance(
-        child: SafeArea(
-          top: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceMd,
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceSm,
-                ),
-                child: _ProvisioningProgress(
-                  currentStep: _step,
-                  onStepSelected: (index) {
-                    if (index < _step) _leaveWaiting(index);
-                  },
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceLg,
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceXl,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: MotionPolicy.duration(
-                      context,
-                      DesignTokens.animationMedium,
+      body: ContentWidth(
+        child: StateEntrance(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceMd,
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceLg,
                     ),
-                    switchInCurve: MotionPolicy.curve(context),
-                    switchOutCurve: MotionPolicy.curve(context),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.015),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _DeviceContext(deviceId: widget.deviceId),
+                        const SizedBox(height: DesignTokens.spaceMd),
+                        _ProvisioningProgress(
+                          currentStep: _step,
+                          onStepSelected: (index) {
+                            if (index < _step) _leaveWaiting(index);
+                          },
+                        ),
+                        const SizedBox(height: DesignTokens.spaceLg),
+                        AnimatedSwitcher(
+                          duration: MotionPolicy.duration(
+                            context,
+                            DesignTokens.animationMedium,
+                          ),
+                          switchInCurve: MotionPolicy.curve(context),
+                          switchOutCurve: MotionPolicy.curve(context),
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.015),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: stepContent,
+                        ),
+                      ],
                     ),
-                    child: stepContent,
                   ),
                 ),
-              ),
-            ],
+                _ProvisioningActions(
+                  step: _step,
+                  connected: _connected,
+                  timedOut: _timedOut,
+                  onNextFromNetwork: () => _nextFromNetwork(),
+                  onBackToNetwork: () => _leaveWaiting(0),
+                  onShowQr: _enterWaiting,
+                  onBackToQr: () => _leaveWaiting(1),
+                  onRetry: _retryWaiting,
+                  onFinish: () => Navigator.of(context).maybePop(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -276,12 +332,83 @@ class _WifiProvisioningScreenState
   }
 }
 
+/// Konteks perangkat yang sedang dipasangi Wi-Fi.
+///
+/// Nama + status nyata dari `deviceProvider`; kartu tidak tampil sebelum data
+/// perangkat tersedia agar tidak ada placeholder rekaan.
+class _DeviceContext extends ConsumerWidget {
+  const _DeviceContext({required this.deviceId});
+
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final device = ref.watch(deviceProvider(deviceId)).value;
+    if (device == null) return const SizedBox.shrink();
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final pill = device.connectivity.toPillData(l10n);
+
+    return SectionCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spaceMd,
+        vertical: DesignTokens.spaceSm,
+      ),
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: ShapeDecoration(
+                color: colorScheme.primaryContainer,
+                shape: const CircleBorder(),
+              ),
+              child: Icon(
+                Icons.visibility_rounded,
+                size: 20,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceMd),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.provisioningTargetDevice,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    device.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: DesignTokens.spaceSm),
+            StatusChip(label: pill.label, tone: pill.tone, isDense: true),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Header langkah kustom: tiga penanda, garis progres, satu langkah aktif.
 ///
 /// Menggantikan `Stepper` Material yang tinggi dan menyisakan ruang kosong.
-/// Hanya isi langkah aktif yang dibangun, jadi layar tidak lagi memuat tiga
-/// panel sekaligus. Langkah yang sudah selesai tetap bisa diketuk untuk
-/// kembali; langkah aktif/depan tidak bisa dilompati.
+/// Hanya isi langkah aktif yang dibangun, jadi layar tidak memuat tiga panel
+/// sekaligus. Langkah yang sudah selesai tetap bisa diketuk untuk kembali;
+/// langkah aktif/depan tidak bisa dilompati.
 class _ProvisioningProgress extends StatelessWidget {
   const _ProvisioningProgress({
     required this.currentStep,
@@ -300,60 +427,70 @@ class _ProvisioningProgress extends StatelessWidget {
       l10n.provisioningStepWaiting,
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        // Pusat tiap penanda berada di 1/6, 1/2, dan 5/6 lebar konten.
-        final firstCenter = width / 6;
-        final activeWidth = width * (currentStep / 3);
+    return SectionCard(
+      padding: const EdgeInsets.fromLTRB(
+        DesignTokens.spaceSm,
+        DesignTokens.spaceMd,
+        DesignTokens.spaceSm,
+        DesignTokens.spaceSm,
+      ),
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            // Pusat tiap penanda berada di 1/6, 1/2, dan 5/6 lebar konten.
+            final firstCenter = width / 6;
+            final activeWidth = width * (currentStep / 3);
 
-        return Stack(
-          children: [
-            Positioned(
-              top: 15,
-              left: firstCenter,
-              width: width * 2 / 3,
-              child: Container(
-                height: 2,
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
-            ),
-            AnimatedPositioned(
-              duration: MotionPolicy.duration(
-                context,
-                DesignTokens.animationMedium,
-              ),
-              curve: MotionPolicy.curve(context),
-              top: 15,
-              left: firstCenter,
-              // Lebar 0 di langkah pertama tetap sah: garis tumbuh/menyusut
-              // halus saat pengguna maju atau kembali, bukan melompat.
-              width: activeWidth,
-              child: Container(
-                height: 2,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            return Stack(
               children: [
-                for (var index = 0; index < labels.length; index++)
-                  Expanded(
-                    child: _ProvisioningStepMarker(
-                      key: ValueKey('provisioning-step-$index'),
-                      index: index,
-                      label: labels[index],
-                      currentStep: currentStep,
-                      onTap: index < currentStep
-                          ? () => onStepSelected(index)
-                          : null,
-                    ),
+                Positioned(
+                  top: 15,
+                  left: firstCenter,
+                  width: width * 2 / 3,
+                  child: Container(
+                    height: 2,
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
+                ),
+                AnimatedPositioned(
+                  duration: MotionPolicy.duration(
+                    context,
+                    DesignTokens.animationMedium,
+                  ),
+                  curve: MotionPolicy.curve(context),
+                  top: 15,
+                  left: firstCenter,
+                  // Lebar 0 di langkah pertama tetap sah: garis tumbuh/menyusut
+                  // halus saat pengguna maju atau kembali, bukan melompat.
+                  width: activeWidth,
+                  child: Container(
+                    height: 2,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var index = 0; index < labels.length; index++)
+                      Expanded(
+                        child: _ProvisioningStepMarker(
+                          key: ValueKey('provisioning-step-$index'),
+                          index: index,
+                          label: labels[index],
+                          currentStep: currentStep,
+                          onTap: index < currentStep
+                              ? () => onStepSelected(index)
+                              : null,
+                        ),
+                      ),
+                  ],
+                ),
               ],
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -379,11 +516,15 @@ class _ProvisioningStepMarker extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isComplete = index < currentStep;
     final isActive = index == currentStep;
-    final markerColor = isComplete || isActive
+    final markerColor = isActive
         ? colorScheme.primary
+        : isComplete
+        ? colorScheme.primaryContainer
         : colorScheme.surfaceContainerHighest;
-    final markerForeground = isComplete || isActive
+    final markerForeground = isActive
         ? colorScheme.onPrimary
+        : isComplete
+        ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;
 
     return Semantics(
@@ -412,12 +553,6 @@ class _ProvisioningStepMarker extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: markerColor,
                   shape: BoxShape.circle,
-                  border: isActive
-                      ? Border.all(
-                          color: colorScheme.primaryContainer,
-                          width: 3,
-                        )
-                      : null,
                 ),
                 alignment: Alignment.center,
                 // Centang menyusul angka dengan fade + skala kecil; warna
@@ -489,7 +624,6 @@ class _NetworkForm extends StatelessWidget {
     required this.onRememberChanged,
     required this.obscurePassword,
     required this.onObscureToggled,
-    required this.onNext,
     super.key,
   });
 
@@ -502,47 +636,61 @@ class _NetworkForm extends StatelessWidget {
   final ValueChanged<bool> onRememberChanged;
   final bool obscurePassword;
   final VoidCallback onObscureToggled;
-  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Form(
       key: formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: SectionCard(
+        padding: const EdgeInsets.all(DesignTokens.spaceLg),
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                  value: true,
-                  label: Text(l10n.provisioningHotspot),
-                  icon: const Icon(Icons.smartphone_outlined, size: 18),
-                ),
-                ButtonSegment(
-                  value: false,
-                  label: Text(l10n.provisioningHomeWifi),
-                  icon: const Icon(Icons.home_outlined, size: 18),
-                ),
-              ],
-              selected: {useHotspot},
-              onSelectionChanged: (selected) => onModeChanged(selected.single),
-              showSelectedIcon: false,
-              style: const ButtonStyle(
-                shape: WidgetStatePropertyAll(StadiumBorder()),
+          _SectionHeading(
+            icon: Icons.wifi_tethering_rounded,
+            title: l10n.provisioningSectionNetwork,
+          ),
+          const SizedBox(height: DesignTokens.spaceMd),
+          SegmentedTrack<bool>(
+            options: [
+              SegmentedTrackOption(
+                value: true,
+                label: l10n.provisioningHotspot,
+                icon: Icons.smartphone_outlined,
+              ),
+              SegmentedTrackOption(
+                value: false,
+                label: l10n.provisioningHomeWifi,
+                icon: Icons.home_outlined,
+              ),
+            ],
+            selected: useHotspot,
+            onChanged: onModeChanged,
+          ),
+          const SizedBox(height: DesignTokens.spaceSm),
+          AnimatedSwitcher(
+            duration: MotionPolicy.duration(
+              context,
+              DesignTokens.animationFast,
+            ),
+            child: Text(
+              useHotspot
+                  ? l10n.provisioningHotspotHint
+                  : l10n.provisioningHomeWifiHint,
+              key: ValueKey(useHotspot),
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ),
           const SizedBox(height: DesignTokens.spaceLg),
-          TextFormField(
+          _WifiTextField(
             controller: ssidController,
-            decoration: InputDecoration(
-              labelText: l10n.provisioningSsidLabel,
-              prefixIcon: const Icon(Icons.wifi_rounded),
-            ),
+            label: l10n.provisioningSsidLabel,
+            icon: Icons.wifi_rounded,
+            textInputAction: TextInputAction.next,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return l10n.provisioningInvalidSsid;
@@ -551,21 +699,21 @@ class _NetworkForm extends StatelessWidget {
             },
           ),
           const SizedBox(height: DesignTokens.spaceMd),
-          TextFormField(
+          _WifiTextField(
             controller: passwordController,
-            obscureText: obscurePassword,
-            decoration: InputDecoration(
-              labelText: l10n.provisioningPasswordLabel,
-              prefixIcon: const Icon(Icons.lock_outline_rounded),
-              suffixIcon: IconButton(
-                onPressed: onObscureToggled,
-                icon: Icon(
-                  obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-                tooltip: l10n.provisioningShowPassword,
+            label: l10n.provisioningPasswordLabel,
+            icon: Icons.lock_outline_rounded,
+            obscure: obscurePassword,
+            helperText: l10n.provisioningPasswordHelper,
+            textInputAction: TextInputAction.done,
+            suffix: IconButton(
+              onPressed: onObscureToggled,
+              icon: Icon(
+                obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
               ),
+              tooltip: l10n.provisioningShowPassword,
             ),
             validator: (value) {
               if (value == null || value.length < kMinWifiPasswordLength) {
@@ -574,16 +722,140 @@ class _NetworkForm extends StatelessWidget {
               return null;
             },
           ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.provisioningRememberSsid),
-            subtitle: Text(l10n.provisioningPasswordNotStored),
+          const SizedBox(height: DesignTokens.spaceSm),
+          _RememberTile(
             value: rememberSsid,
-            onChanged: (value) => onRememberChanged(value ?? false),
+            onChanged: onRememberChanged,
+            title: l10n.provisioningRememberSsid,
+            subtitle: l10n.provisioningPasswordNotStored,
           ),
-          const SizedBox(height: DesignTokens.spaceMd),
-          FilledButton(onPressed: onNext, child: Text(l10n.commonNext)),
         ],
+      ),
+    );
+  }
+}
+
+class _WifiTextField extends StatelessWidget {
+  const _WifiTextField({
+    required this.controller,
+    required this.label,
+    required this.icon,
+    this.obscure = false,
+    this.suffix,
+    this.helperText,
+    this.validator,
+    this.textInputAction,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final bool obscure;
+  final Widget? suffix;
+  final String? helperText;
+  final FormFieldValidator<String>? validator;
+  final TextInputAction? textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(DesignTokens.radiusInput);
+
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      autocorrect: !obscure,
+      enableSuggestions: !obscure,
+      validator: validator,
+      textInputAction: textInputAction,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        suffixIcon: suffix,
+        helperText: helperText,
+        filled: true,
+        fillColor: colorScheme.surfaceContainerLowest,
+        border: border(colorScheme.outlineVariant),
+        enabledBorder: border(colorScheme.outlineVariant),
+        focusedBorder: border(colorScheme.primary, 1.6),
+        errorBorder: border(colorScheme.error),
+        focusedErrorBorder: border(colorScheme.error, 1.6),
+      ),
+    );
+  }
+}
+
+class _RememberTile extends StatelessWidget {
+  const _RememberTile({
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(DesignTokens.radiusInput);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: DesignTokens.spaceXs),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: ShapeDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: const CircleBorder(),
+                ),
+                child: Icon(
+                  Icons.bookmark_outline_rounded,
+                  size: 19,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: DesignTokens.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(value: value, onChanged: onChanged),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -593,50 +865,36 @@ class _NetworkForm extends StatelessWidget {
 /// kamera. Payload memakai format aplikasi lama; firmware belum memindai QR,
 /// jadi catatan status jujur ditampilkan di bawah kode.
 class _QrShell extends StatelessWidget {
-  const _QrShell({
-    required this.payload,
-    required this.onNext,
-    required this.onBack,
-    super.key,
-  });
+  const _QrShell({required this.ssid, required this.payload, super.key});
 
+  final String ssid;
   final String payload;
-  final VoidCallback onNext;
-  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.provisioningIntro,
-          style: textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          textAlign: TextAlign.center,
+        _SectionHeading(
+          icon: Icons.qr_code_2_rounded,
+          title: l10n.provisioningQrTitle,
         ),
-        const SizedBox(height: DesignTokens.spaceLg),
+        const SizedBox(height: DesignTokens.spaceMd),
         // Kode QR "muncul" dengan skala tipis di atas transisi langkah yang
         // sudah fade + geser. Hanya transformasi, jadi ukuran akhir layout
         // (dan area pindai) tidak berubah.
         _RevealScale(
-          child: Container(
-            padding: const EdgeInsets.all(DesignTokens.spacePage),
-            decoration: BoxDecoration(
-              // Putih selalu — bukan warna skema — supaya kamera membaca QR.
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
-            ),
-            child: Column(
-              children: [
-                Semantics(
+          child: SectionCard(
+            elevated: true,
+            backgroundColor: Colors.white,
+            padding: const EdgeInsets.all(DesignTokens.spaceLg),
+            children: [
+              Center(
+                child: Semantics(
                   label: l10n.provisioningStepQr,
                   image: true,
                   child: QrImageView(
@@ -654,90 +912,135 @@ class _QrShell extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: DesignTokens.spaceSm),
-                Text(
-                  l10n.provisioningQrFormatNote,
-                  style: textTheme.bodySmall?.copyWith(color: Colors.black87),
-                  textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: DesignTokens.spaceMd),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DesignTokens.spaceMd,
+                    vertical: DesignTokens.spaceXs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.wifi_rounded,
+                        size: 14,
+                        color: Colors.black87,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          ssid,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: DesignTokens.spaceSm),
+              Text(
+                l10n.provisioningQrFallback,
+                style: textTheme.bodySmall?.copyWith(color: Colors.black87),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: DesignTokens.spaceSm),
-        Text(
-          l10n.provisioningPasswordNotStored,
-          style: textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          textAlign: TextAlign.center,
         ),
         const SizedBox(height: DesignTokens.spaceMd),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: onBack,
-                child: Text(l10n.commonBack),
+        Container(
+          padding: const EdgeInsets.all(DesignTokens.spaceMd),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+            border: Border.all(color: colorScheme.outlineVariant),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.shield_outlined, size: 18, color: colorScheme.primary),
+              const SizedBox(width: DesignTokens.spaceSm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.provisioningPrivacyTitle,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      l10n.provisioningPasswordNotStored,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: DesignTokens.spaceMd),
-            Expanded(
-              child: FilledButton(
-                onPressed: onNext,
-                child: Text(l10n.commonNext),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-/// Langkah menunggu alat: menunggu (fokus + hitung mundur), terhubung, atau
-/// belum tersambung — tiga keadaan dengan aksi yang jelas.
+/// Langkah menunggu alat: menunggu (progres hitung mundur), terhubung, atau
+/// belum tersambung — tiga keadaan dengan aksi yang jelas di bilah bawah.
 class _WaitingStep extends StatelessWidget {
   const _WaitingStep({
     required this.countdown,
     required this.connected,
     required this.timedOut,
-    required this.onBack,
-    required this.onRetry,
-    required this.onFinish,
     super.key,
   });
 
   final int countdown;
   final bool connected;
   final bool timedOut;
-  final VoidCallback onBack;
-  final VoidCallback onRetry;
-  final VoidCallback onFinish;
 
   @override
   Widget build(BuildContext context) {
     final Widget content;
     if (connected) {
-      content = _ConnectedState(onFinish: onFinish);
+      content = const _ConnectedState();
     } else if (timedOut) {
-      content = _TimedOutState(onBack: onBack, onRetry: onRetry);
+      content = const _TimedOutState();
     } else {
-      content = _CountingState(countdown: countdown, onBack: onBack);
+      content = _CountingState(countdown: countdown);
     }
-    return AnimatedSwitcher(
-      duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
-      switchInCurve: MotionPolicy.curve(context),
-      switchOutCurve: MotionPolicy.curve(context),
-      child: content,
+    return SectionCard(
+      elevated: true,
+      padding: const EdgeInsets.all(DesignTokens.spaceXl),
+      children: [
+        AnimatedSwitcher(
+          duration: MotionPolicy.duration(
+            context,
+            DesignTokens.animationMedium,
+          ),
+          switchInCurve: MotionPolicy.curve(context),
+          switchOutCurve: MotionPolicy.curve(context),
+          child: content,
+        ),
+      ],
     );
   }
 }
 
 class _ConnectedState extends StatelessWidget {
-  const _ConnectedState({required this.onFinish});
-
-  final VoidCallback onFinish;
+  const _ConnectedState();
 
   @override
   Widget build(BuildContext context) {
@@ -764,8 +1067,6 @@ class _ConnectedState extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: DesignTokens.spaceMd),
-        FilledButton(onPressed: onFinish, child: Text(l10n.commonDone)),
       ],
     );
   }
@@ -806,10 +1107,7 @@ class _ConnectedRing extends StatelessWidget {
 }
 
 class _TimedOutState extends StatelessWidget {
-  const _TimedOutState({required this.onBack, required this.onRetry});
-
-  final VoidCallback onBack;
-  final VoidCallback onRetry;
+  const _TimedOutState();
 
   @override
   Widget build(BuildContext context) {
@@ -839,47 +1137,29 @@ class _TimedOutState extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: DesignTokens.spaceMd),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: onBack,
-                child: Text(l10n.commonBack),
-              ),
-            ),
-            const SizedBox(width: DesignTokens.spaceMd),
-            Expanded(
-              child: FilledButton(
-                onPressed: onRetry,
-                child: Text(l10n.commonRetry),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
 }
 
 class _CountingState extends StatelessWidget {
-  const _CountingState({required this.countdown, required this.onBack});
+  const _CountingState({required this.countdown});
 
   final int countdown;
-  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       key: const ValueKey('provisioning-counting'),
       children: [
         LensRing(
           diameter: 120,
-          mode: LensRingMode.focusing,
-          semanticsLabel: l10n.provisioningWaiting,
+          value: countdown / _provisioningCountdownSeconds,
+          semanticsLabel: l10n.provisioningCountdown(countdown),
           // Detik baru memudar masuk; angka tetap satu-satunya teks di
           // tengah cincin sehingga fokus tetap jelas.
           center: AnimatedSwitcher(
@@ -902,20 +1182,209 @@ class _CountingState extends StatelessWidget {
         ),
         const SizedBox(height: DesignTokens.spaceMd),
         Text(
-          l10n.provisioningCountdown(countdown),
-          style: textTheme.bodyMedium,
+          l10n.provisioningWaiting,
+          style: textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: DesignTokens.spaceSm),
+        const SizedBox(height: DesignTokens.spaceXs),
         Text(
-          l10n.provisioningWaiting,
+          l10n.provisioningCountdown(countdown),
           style: textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: colorScheme.onSurfaceVariant,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: DesignTokens.spaceMd),
-        OutlinedButton(onPressed: onBack, child: Text(l10n.commonBack)),
+        const SizedBox(height: DesignTokens.spaceLg),
+        const _WaitingChecklist(),
+      ],
+    );
+  }
+}
+
+/// Daftar periksa nyata selama menunggu: hal-hal yang bisa diperiksa pengguna,
+/// bukan animasi dekoratif.
+class _WaitingChecklist extends StatelessWidget {
+  const _WaitingChecklist();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final items = [
+      l10n.provisioningWaitingChecklistOne,
+      l10n.provisioningWaitingChecklistTwo,
+      l10n.provisioningWaitingChecklistThree,
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(DesignTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.provisioningWaitingChecklistTitle,
+            style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: DesignTokens.spaceXs),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(top: DesignTokens.spaceXs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 15,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: DesignTokens.spaceXs),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bilah aksi lengket: CTA utama selalu terlihat tanpa harus menggulir.
+class _ProvisioningActions extends StatelessWidget {
+  const _ProvisioningActions({
+    required this.step,
+    required this.connected,
+    required this.timedOut,
+    required this.onNextFromNetwork,
+    required this.onBackToNetwork,
+    required this.onShowQr,
+    required this.onBackToQr,
+    required this.onRetry,
+    required this.onFinish,
+  });
+
+  final int step;
+  final bool connected;
+  final bool timedOut;
+  final VoidCallback onNextFromNetwork;
+  final VoidCallback onBackToNetwork;
+  final VoidCallback onShowQr;
+  final VoidCallback onBackToQr;
+  final VoidCallback onRetry;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    Widget secondary(String label, VoidCallback onPressed) => OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: const StadiumBorder(),
+      ),
+      child: Text(label),
+    );
+
+    final Widget actions = switch (step) {
+      0 => GradientPillButton(
+        label: l10n.commonNext,
+        icon: Icons.arrow_forward_rounded,
+        onPressed: onNextFromNetwork,
+      ),
+      1 => Row(
+        children: [
+          Expanded(child: secondary(l10n.commonBack, onBackToNetwork)),
+          const SizedBox(width: DesignTokens.spaceMd),
+          Expanded(
+            flex: 2,
+            child: GradientPillButton(
+              label: l10n.commonNext,
+              icon: Icons.qr_code_scanner_rounded,
+              onPressed: onShowQr,
+            ),
+          ),
+        ],
+      ),
+      _ when connected => GradientPillButton(
+        label: l10n.commonDone,
+        icon: Icons.check_rounded,
+        onPressed: onFinish,
+      ),
+      _ when timedOut => Row(
+        children: [
+          Expanded(child: secondary(l10n.commonBack, onBackToQr)),
+          const SizedBox(width: DesignTokens.spaceMd),
+          Expanded(
+            flex: 2,
+            child: GradientPillButton(
+              label: l10n.commonRetry,
+              icon: Icons.refresh_rounded,
+              onPressed: onRetry,
+            ),
+          ),
+        ],
+      ),
+      _ => secondary(l10n.commonBack, onBackToQr),
+    };
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        DesignTokens.spacePage,
+        DesignTokens.spaceSm,
+        DesignTokens.spacePage,
+        DesignTokens.spaceSm,
+      ),
+      child: actions,
+    );
+  }
+}
+
+/// Judul seksi berikon di dalam kartu.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: ShapeDecoration(
+            color: colorScheme.primaryContainer,
+            shape: const CircleBorder(),
+          ),
+          child: Icon(icon, size: 17, color: colorScheme.onPrimaryContainer),
+        ),
+        const SizedBox(width: DesignTokens.spaceSm),
+        Expanded(
+          child: Text(
+            title,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
       ],
     );
   }

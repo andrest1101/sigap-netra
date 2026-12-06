@@ -221,6 +221,47 @@ class AppLocalizationsId extends AppLocalizations {
       'Hanya email untuk login perangkat. Tanpa video, audio, atau lokasi.';
 
   @override
+  String get signUpEyebrow => 'AKUN PENDAMPING';
+
+  @override
+  String get signUpTitle => 'Buat akun pendamping';
+
+  @override
+  String get signUpSubtitle =>
+      'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.';
+
+  @override
+  String get signUpBenefitMonitor => 'Pantau perangkat';
+
+  @override
+  String get signUpBenefitValidate => 'Validasi bacaan';
+
+  @override
+  String get signUpBenefitHistory => 'Riwayat aman';
+
+  @override
+  String get signUpSectionAccount => 'DETAIL AKUN';
+
+  @override
+  String get signUpPasswordHelper => 'Minimal 6 karakter.';
+
+  @override
+  String get signUpSubmit => 'Buat akun';
+
+  @override
+  String get signUpHaveAccount => 'Sudah punya akun?';
+
+  @override
+  String get signUpSignInLink => 'Masuk';
+
+  @override
+  String get signUpPrivacyTitle => 'Privasi tetap terjaga';
+
+  @override
+  String get signUpPrivacyBody =>
+      'Akun hanya dipakai untuk masuk. Kami tidak mengunggah video, audio, atau lokasi.';
+
+  @override
   String get loginGuestFailed => 'Masuk tamu gagal. Coba lagi nanti.';
 
   @override
@@ -303,8 +344,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeTitle => 'Beranda';
 
   @override
-  String get homeHeaderTagline =>
-      'Pendamping Cerdas, untuk Akses yang Lebih Inklusif';
+  String get homeHeaderTagline => 'Pantau, validasi, dan kelola perangkat';
 
   @override
   String get homeGreetingEyebrow => 'SIGAP-NETRA';
@@ -324,12 +364,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get homeDeviceUnknown => 'Status perangkat belum diketahui';
-
-  @override
-  String get homeStatusBannerOnline => 'Perangkat berjalan normal';
-
-  @override
-  String get homeStatusBannerOffline => 'Perangkat sedang terputus';
 
   @override
   String homeLastActiveBanner(Object time) {
@@ -598,6 +632,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get provisioningTitle => 'Pasang Wi-Fi';
 
   @override
+  String get provisioningTargetDevice => 'Perangkat tujuan';
+
+  @override
+  String get provisioningSectionNetwork => 'Jaringan tujuan';
+
+  @override
   String get provisioningIntro =>
       'Pindai QR ini dengan kamera kacamata untuk menghubungkan perangkat ke Wi-Fi.';
 
@@ -606,6 +646,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get provisioningPasswordLabel => 'Kata sandi Wi-Fi';
+
+  @override
+  String get provisioningPasswordHelper => 'Minimal 8 karakter.';
 
   @override
   String get provisioningShowPassword => 'Tampilkan kata sandi';
@@ -628,8 +671,29 @@ class AppLocalizationsId extends AppLocalizations {
       'Kata sandi tidak disimpan di aplikasi.';
 
   @override
-  String get provisioningQrFormatNote =>
-      'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.';
+  String get provisioningPrivacyTitle => 'Kata sandi tetap aman';
+
+  @override
+  String get provisioningQrTitle => 'Pindai dengan kamera kacamata';
+
+  @override
+  String get provisioningQrFallback =>
+      'QR memakai format Wi-Fi standar. Bila alat tidak membacanya, masukkan Wi-Fi lewat layar sentuh alat.';
+
+  @override
+  String get provisioningWaitingChecklistTitle => 'Sambil menunggu, pastikan:';
+
+  @override
+  String get provisioningWaitingChecklistOne =>
+      'Kacamata menyala dan kamera tidak tertutup.';
+
+  @override
+  String get provisioningWaitingChecklistTwo =>
+      'QR terlihat jelas oleh kamera alat.';
+
+  @override
+  String get provisioningWaitingChecklistThree =>
+      'Nama jaringan dan kata sandi sudah benar.';
 
   @override
   String get provisioningSuccessHint =>
@@ -685,6 +749,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commandsSyncNow => 'Sinkronkan sekarang';
+
+  @override
+  String get commandsSyncNowShort => 'Sinkronkan';
 
   @override
   String get commandsSpeakText => 'Ucapkan teks';
@@ -749,6 +816,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventsTitle => 'Koneksi dan sinkronisasi';
+
+  @override
+  String get eventsTabLabel => 'Koneksi';
 
   @override
   String get eventsEmptyTitle => 'Belum ada catatan';
@@ -1246,7 +1316,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada perintah yang dikirim dari aplikasi.';
 
   @override
-  String get deviceLastSeenLabel => 'Terakhir terlihat';
+  String get deviceLastSeenLabel => 'Terakhir aktif';
 
   @override
   String deviceFirmwareShort(String version) {
@@ -1277,6 +1347,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get provisioningHomeWifi => 'Wi-Fi rumah';
+
+  @override
+  String get provisioningHotspotHint =>
+      'Nyalakan hotspot ponsel, lalu masukkan nama dan kata sandi hotspotnya.';
+
+  @override
+  String get provisioningHomeWifiHint =>
+      'Masukkan nama dan kata sandi Wi-Fi rumah yang akan dipakai kacamata.';
 
   @override
   String get provisioningRememberSsid => 'Ingat nama jaringan';
@@ -1343,6 +1421,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsAboutTitle => 'Tentang';
+
+  @override
+  String get settingsAboutTagline => 'Aplikasi pendamping kacamata cerdas';
 
   @override
   String get settingsSourceTitle => 'Sumber data';
