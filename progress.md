@@ -1,5 +1,31 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-06 — QR Wi-Fi: halaman profesional + bottom nav disembunyikan
+
+- **Alur fokus penuh:** route `/perangkat/:deviceId/wifi` dipindah keluar
+  `StatefulShellRoute`, jadi bottom navigation tidak lagi tampil selama wizard
+  tiga langkah (sama seperti layar masuk). Deep link dan tombol kembali tidak
+  berubah.
+- **Konteks nyata:** kartu "Perangkat tujuan" menampilkan nama perangkat dan
+  chip status konektivitas dari `deviceProvider`; tidak tampil sebelum data ada
+  (tanpa placeholder rekaan).
+- **Visual:** stepper kustom kini berada di `SectionCard` dengan penanda aktif
+  terisi, langkah selesai bercentang; form dikelompokkan dalam kartu berjudul
+  seksi, memakai `SegmentedTrack` (bukan `SegmentedButton`), field berikon
+  dengan helper sandi, dan `GradientPillButton` di **bilah aksi lengket**.
+- **Cacat fitur diperbaiki:** "Ingat nama jaringan" dulu tidak berefek apa pun.
+  Sekarang SSID disimpan per mode (hotspot/rumah) di `shared_preferences` dan
+  diprefill saat layar dibuka; kata sandi tetap tidak pernah disimpan.
+  Pilihan mode kini mengubah panduan isian, bukan sekadar dekorasi.
+- **Langkah QR:** kartu putih besar + pil SSID + catatan privasi berikon;
+  catatan teknis payload diganti bahasa pengguna.
+- **Langkah menunggu:** `LensRing` menampilkan progres hitung mundur (bukan
+  sekadar denyut), dengan daftar periksa nyata; state terhubung/timeout memakai
+  kartu dan aksi yang sama jelasnya.
+- **Test:** +4 (mode mengubah panduan, simpan/prefill SSID, golden form, golden
+  QR). Total **434 lulus**, `flutter analyze` bersih, APK debug terbangun.
+  Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
 ## 2026-12-06 — Batch 5 UI + halaman Daftar + aset hero menyatu
 
 - **Satu jalur header:** cabang app bar datar `LargeTitleScaffold` yang tidak
