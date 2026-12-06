@@ -1258,6 +1258,18 @@ abstract class AppLocalizations {
   /// **'Pasang Wi-Fi'**
   String get provisioningTitle;
 
+  /// No description provided for @provisioningTargetDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat tujuan'**
+  String get provisioningTargetDevice;
+
+  /// No description provided for @provisioningSectionNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Jaringan tujuan'**
+  String get provisioningSectionNetwork;
+
   /// No description provided for @provisioningIntro.
   ///
   /// In id, this message translates to:
@@ -1275,6 +1287,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kata sandi Wi-Fi'**
   String get provisioningPasswordLabel;
+
+  /// No description provided for @provisioningPasswordHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 8 karakter.'**
+  String get provisioningPasswordHelper;
 
   /// No description provided for @provisioningShowPassword.
   ///
@@ -1312,11 +1330,47 @@ abstract class AppLocalizations {
   /// **'Kata sandi tidak disimpan di aplikasi.'**
   String get provisioningPasswordNotStored;
 
-  /// No description provided for @provisioningQrFormatNote.
+  /// No description provided for @provisioningPrivacyTitle.
   ///
   /// In id, this message translates to:
-  /// **'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.'**
-  String get provisioningQrFormatNote;
+  /// **'Kata sandi tetap aman'**
+  String get provisioningPrivacyTitle;
+
+  /// No description provided for @provisioningQrTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai dengan kamera kacamata'**
+  String get provisioningQrTitle;
+
+  /// No description provided for @provisioningQrFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'QR memakai format Wi-Fi standar. Bila alat tidak membacanya, masukkan Wi-Fi lewat layar sentuh alat.'**
+  String get provisioningQrFallback;
+
+  /// No description provided for @provisioningWaitingChecklistTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambil menunggu, pastikan:'**
+  String get provisioningWaitingChecklistTitle;
+
+  /// No description provided for @provisioningWaitingChecklistOne.
+  ///
+  /// In id, this message translates to:
+  /// **'Kacamata menyala dan kamera tidak tertutup.'**
+  String get provisioningWaitingChecklistOne;
+
+  /// No description provided for @provisioningWaitingChecklistTwo.
+  ///
+  /// In id, this message translates to:
+  /// **'QR terlihat jelas oleh kamera alat.'**
+  String get provisioningWaitingChecklistTwo;
+
+  /// No description provided for @provisioningWaitingChecklistThree.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama jaringan dan kata sandi sudah benar.'**
+  String get provisioningWaitingChecklistThree;
 
   /// No description provided for @provisioningSuccessHint.
   ///
@@ -2437,6 +2491,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Wi-Fi rumah'**
   String get provisioningHomeWifi;
+
+  /// No description provided for @provisioningHotspotHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan hotspot ponsel, lalu masukkan nama dan kata sandi hotspotnya.'**
+  String get provisioningHotspotHint;
+
+  /// No description provided for @provisioningHomeWifiHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama dan kata sandi Wi-Fi rumah yang akan dipakai kacamata.'**
+  String get provisioningHomeWifiHint;
 
   /// No description provided for @provisioningRememberSsid.
   ///

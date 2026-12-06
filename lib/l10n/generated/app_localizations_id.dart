@@ -632,6 +632,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get provisioningTitle => 'Pasang Wi-Fi';
 
   @override
+  String get provisioningTargetDevice => 'Perangkat tujuan';
+
+  @override
+  String get provisioningSectionNetwork => 'Jaringan tujuan';
+
+  @override
   String get provisioningIntro =>
       'Pindai QR ini dengan kamera kacamata untuk menghubungkan perangkat ke Wi-Fi.';
 
@@ -640,6 +646,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get provisioningPasswordLabel => 'Kata sandi Wi-Fi';
+
+  @override
+  String get provisioningPasswordHelper => 'Minimal 8 karakter.';
 
   @override
   String get provisioningShowPassword => 'Tampilkan kata sandi';
@@ -662,8 +671,29 @@ class AppLocalizationsId extends AppLocalizations {
       'Kata sandi tidak disimpan di aplikasi.';
 
   @override
-  String get provisioningQrFormatNote =>
-      'Payload QR memakai format ZXing umum (WIFI:T:WPA;S:…;P:…;;) dan belum diverifikasi terhadap firmware alat. Bila tidak terbaca, masukkan Wi-Fi dari layar sentuh alat.';
+  String get provisioningPrivacyTitle => 'Kata sandi tetap aman';
+
+  @override
+  String get provisioningQrTitle => 'Pindai dengan kamera kacamata';
+
+  @override
+  String get provisioningQrFallback =>
+      'QR memakai format Wi-Fi standar. Bila alat tidak membacanya, masukkan Wi-Fi lewat layar sentuh alat.';
+
+  @override
+  String get provisioningWaitingChecklistTitle => 'Sambil menunggu, pastikan:';
+
+  @override
+  String get provisioningWaitingChecklistOne =>
+      'Kacamata menyala dan kamera tidak tertutup.';
+
+  @override
+  String get provisioningWaitingChecklistTwo =>
+      'QR terlihat jelas oleh kamera alat.';
+
+  @override
+  String get provisioningWaitingChecklistThree =>
+      'Nama jaringan dan kata sandi sudah benar.';
 
   @override
   String get provisioningSuccessHint =>
@@ -1317,6 +1347,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get provisioningHomeWifi => 'Wi-Fi rumah';
+
+  @override
+  String get provisioningHotspotHint =>
+      'Nyalakan hotspot ponsel, lalu masukkan nama dan kata sandi hotspotnya.';
+
+  @override
+  String get provisioningHomeWifiHint =>
+      'Masukkan nama dan kata sandi Wi-Fi rumah yang akan dipakai kacamata.';
 
   @override
   String get provisioningRememberSsid => 'Ingat nama jaringan';

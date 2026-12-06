@@ -383,6 +383,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           child: const SignUpScreen(),
         ),
       ),
+      // Alur fokus (pasang Wi-Fi) sengaja di luar shell tab: bottom navigation
+      // disembunyikan selama wizard 3 langkah, sama seperti layar masuk.
+      GoRoute(
+        path: AppRoutes.deviceWifi,
+        pageBuilder: (context, state) => motionPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: WifiProvisioningScreen(
+            deviceId: state.pathParameters['deviceId']!,
+          ),
+        ),
+      ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             AppBottomNavShell(navigationShell: navigationShell),
@@ -438,16 +450,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   context: context,
                   key: state.pageKey,
                   child: DeviceDetailScreen(
-                    deviceId: state.pathParameters['deviceId']!,
-                  ),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.deviceWifi,
-                pageBuilder: (context, state) => motionPage<void>(
-                  context: context,
-                  key: state.pageKey,
-                  child: WifiProvisioningScreen(
                     deviceId: state.pathParameters['deviceId']!,
                   ),
                 ),
