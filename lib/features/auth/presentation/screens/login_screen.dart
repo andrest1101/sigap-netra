@@ -15,10 +15,10 @@ import '../../../onboarding/presentation/providers/onboarding_providers.dart';
 import '../../../settings/presentation/widgets/simulation_badge.dart';
 import '../providers/auth_providers.dart';
 import 'forgot_password_screen.dart';
+import 'sign_up_screen.dart';
 import '../widgets/auth_message_card.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/login_hero.dart';
-import '../widgets/sign_up_sheet.dart';
 
 /// Layar masuk — identitas visual v5 "aurora".
 ///
@@ -170,6 +170,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ForgotPasswordScreen(initialEmail: email.isEmpty ? null : email),
       ),
     );
+  }
+
+  void _openSignUp() {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(AppRoutes.signUp);
+      return;
+    }
+    // Fallback untuk widget test/preview yang merender layar tanpa router.
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SignUpScreen()));
   }
 
   @override
@@ -391,9 +403,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   ),
                                   TextButton(
-                                    onPressed: _isBusy
-                                        ? null
-                                        : () => SignUpSheet.show(context),
+                                    onPressed: _isBusy ? null : _openSignUp,
                                     child: Text(l10n.loginSignUpLink),
                                   ),
                                 ],
