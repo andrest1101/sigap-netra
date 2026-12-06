@@ -189,6 +189,25 @@ void main() {
       );
     });
 
+    testWidgets('ubin QR dan Sinkronkan punya tinggi yang sama', (
+      tester,
+    ) async {
+      await pumpDevices(tester);
+      repository.emit([device()]);
+      await settle(tester);
+
+      Rect tileRect(String label) => tester.getRect(
+        find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
+      );
+
+      // Label dipendekkan ("Sinkronkan") dan baris memakai IntrinsicHeight
+      // supaya kedua kartu tidak lagi berbeda tinggi seperti pada Wrap.
+      final sync = tileRect('Sinkronkan');
+      final qr = tileRect('QR Wi-Fi');
+      expect(qr.height, sync.height);
+      expect(qr.top, sync.top);
+    });
+
     testWidgets('chip Kontrol + status berteks gelap di kartu terang', (
       tester,
     ) async {
@@ -200,7 +219,7 @@ void main() {
       // chip). `Text.style` chip selalu null — warna efektif datang dari
       // `DefaultTextStyle` chip (hasil `chipTheme.labelStyle`).
       for (final label in [
-        'Sinkronkan sekarang',
+        'Sinkronkan',
         'Volume',
         'Ucapkan teks',
         'Mulai ulang',
@@ -267,10 +286,7 @@ void main() {
 
       // Aksi cepat sekarang berupa ubin bertap (InkWell), bukan chip/FilledButton.
       final button = find
-          .ancestor(
-            of: find.text('Sinkronkan sekarang'),
-            matching: find.byType(InkWell),
-          )
+          .ancestor(of: find.text('Sinkronkan'), matching: find.byType(InkWell))
           .first;
       await tester.ensureVisible(button);
       await tester.pump();

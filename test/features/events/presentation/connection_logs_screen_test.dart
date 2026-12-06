@@ -45,6 +45,19 @@ void main() {
     matching: find.byType(Scrollable),
   );
 
+  testWidgets('judul app bar dan label tab tidak menduplikasi teks', (
+    tester,
+  ) async {
+    await pumpLogs(tester);
+    await settle(tester);
+
+    // App bar menyebut modul; tab pertama cukup "Koneksi" agar tidak ada dua
+    // teks identik di layar yang sama.
+    expect(find.text('Koneksi dan sinkronisasi'), findsOneWidget);
+    expect(find.text('Koneksi'), findsOneWidget);
+    expect(find.text('Kontrol jarak jauh'), findsOneWidget);
+  });
+
   testWidgets('tanpa saringan: realtime + catatan batas 50 terbaru', (
     tester,
   ) async {

@@ -180,8 +180,15 @@ void main() {
         await pumpScreen(tester, entry.$2);
         expect(tester.takeException(), isNull);
         expect(find.byType(SettingsAvatarButton), findsOneWidget);
-        // Inisial email pengguna (user@example.com → U) tampil di avatar.
-        expect(find.text('U'), findsOneWidget);
+        // Sejak v4.5 avatar memakai gear penuh, bukan inisial akun, supaya
+        // satu ikon navigasi yang sama di semua tab.
+        expect(
+          find.descendant(
+            of: find.byType(SettingsAvatarButton),
+            matching: find.byIcon(Icons.settings_rounded),
+          ),
+          findsOneWidget,
+        );
       });
     }
 
