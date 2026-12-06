@@ -101,7 +101,7 @@
   "onboardingSlide3Body": "Cek hasil pembacaan, kelola pengaturan, dan lihat riwayat aktivitas perangkat.",
 
   "homeTitle": "Beranda",
-  "homeHeaderTagline": "Pendamping Cerdas, untuk Akses yang Lebih Inklusif",
+  "homeHeaderTagline": "Pantau, validasi, dan kelola perangkat",
   "homeGreetingEyebrow": "SIGAP-NETRA",
   "homeGreetingTitle": "Selamat Datang!",
   "homeGreetingBody": "Pantau perangkat SIGAP-NETRA secara real-time dari mana saja.",
@@ -251,6 +251,7 @@
   "commandsEmptyTitle": "Belum ada perintah",
   "commandsEmptyBody": "Perintah yang Anda kirim dari aplikasi akan muncul di sini.",
   "commandsSyncNow": "Sinkronkan sekarang",
+  "commandsSyncNowShort": "Sinkronkan",
   "commandsSpeakText": "Ucapkan teks",
   "commandsSetVolume": "Atur volume",
   "commandsRestart": "Mulai ulang",
@@ -286,6 +287,7 @@
   },
 
   "eventsTitle": "Koneksi dan sinkronisasi",
+  "eventsTabLabel": "Koneksi",
   "eventsEmptyTitle": "Belum ada catatan",
   "eventsEmptyBody": "Catatan koneksi dan sistem perangkat akan muncul di sini.",
   "eventsSeverityInfo": "Info",
@@ -640,6 +642,7 @@
   "settingsAdvancedTitle": "Lanjutan",
   "settingsAccountTitle": "Akun",
   "settingsAboutTitle": "Tentang",
+  "settingsAboutTagline": "Aplikasi pendamping kacamata cerdas",
   "settingsSourceTitle": "Sumber data",
   "settingsSourceLive": "Firebase — data tersinkron ke cloud.",
   "settingsSourceSimulationDeveloperMode": "Simulasi — mode pengembang aktif.",

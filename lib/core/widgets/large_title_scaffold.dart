@@ -162,9 +162,9 @@ class LargeTitleScaffold extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   DesignTokens.spacePage,
-                  DesignTokens.spaceSm,
+                  DesignTokens.spaceXs,
                   DesignTokens.spacePage,
-                  DesignTokens.spaceLg,
+                  DesignTokens.spaceMd,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,7 +192,7 @@ class LargeTitleScaffold extends StatelessWidget {
                       ],
                     ),
                     if (caption != null) ...[
-                      const SizedBox(height: DesignTokens.spaceSm),
+                      const SizedBox(height: DesignTokens.spaceXs),
                       // Subjudul rata kiri dengan judul (bukan indent 32)
                       // supaya hierarki judul → keterangan terbaca sebagai
                       // satu blok.

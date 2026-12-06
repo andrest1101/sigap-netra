@@ -303,8 +303,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeTitle => 'Beranda';
 
   @override
-  String get homeHeaderTagline =>
-      'Pendamping Cerdas, untuk Akses yang Lebih Inklusif';
+  String get homeHeaderTagline => 'Pantau, validasi, dan kelola perangkat';
 
   @override
   String get homeGreetingEyebrow => 'SIGAP-NETRA';
@@ -687,6 +686,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get commandsSyncNow => 'Sinkronkan sekarang';
 
   @override
+  String get commandsSyncNowShort => 'Sinkronkan';
+
+  @override
   String get commandsSpeakText => 'Ucapkan teks';
 
   @override
@@ -749,6 +751,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventsTitle => 'Koneksi dan sinkronisasi';
+
+  @override
+  String get eventsTabLabel => 'Koneksi';
 
   @override
   String get eventsEmptyTitle => 'Belum ada catatan';
@@ -1343,6 +1348,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsAboutTitle => 'Tentang';
+
+  @override
+  String get settingsAboutTagline => 'Aplikasi pendamping kacamata cerdas';
 
   @override
   String get settingsSourceTitle => 'Sumber data';

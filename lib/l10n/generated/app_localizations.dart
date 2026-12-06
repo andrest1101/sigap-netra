@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHeaderTagline.
   ///
   /// In id, this message translates to:
-  /// **'Pendamping Cerdas, untuk Akses yang Lebih Inklusif'**
+  /// **'Pantau, validasi, dan kelola perangkat'**
   String get homeHeaderTagline;
 
   /// No description provided for @homeGreetingEyebrow.
@@ -1354,6 +1354,12 @@ abstract class AppLocalizations {
   /// **'Sinkronkan sekarang'**
   String get commandsSyncNow;
 
+  /// No description provided for @commandsSyncNowShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Sinkronkan'**
+  String get commandsSyncNowShort;
+
   /// No description provided for @commandsSpeakText.
   ///
   /// In id, this message translates to:
@@ -1467,6 +1473,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Koneksi dan sinkronisasi'**
   String get eventsTitle;
+
+  /// No description provided for @eventsTabLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi'**
+  String get eventsTabLabel;
 
   /// No description provided for @eventsEmptyTitle.
   ///
@@ -2467,6 +2479,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tentang'**
   String get settingsAboutTitle;
+
+  /// No description provided for @settingsAboutTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi pendamping kacamata cerdas'**
+  String get settingsAboutTagline;
 
   /// No description provided for @settingsSourceTitle.
   ///
