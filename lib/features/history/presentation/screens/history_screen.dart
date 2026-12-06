@@ -456,34 +456,43 @@ class _HistoryList extends StatelessWidget {
             DesignTokens.spacePage,
             0,
           ),
-          child: Wrap(
-            spacing: DesignTokens.spaceSm,
-            runSpacing: DesignTokens.spaceSm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ChoiceChip(
-                label: Text(l10n.historyFilterAll),
-                selected: type == null,
-                onSelected: (_) => onTypeChanged(null),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.payments_rounded, size: 16),
-                label: Text(l10n.historyTypeMoney),
-                selected: type == DetectionType.money,
-                onSelected: (_) => onTypeChanged(DetectionType.money),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.document_scanner_rounded, size: 16),
-                label: Text(l10n.historyTypeText),
-                selected: type == DetectionType.text,
-                onSelected: (_) => onTypeChanged(DetectionType.text),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.tune_rounded, size: 16),
-                label: Text(l10n.commonFilter),
-                onPressed: onFilterPressed,
-              ),
-            ],
+          // Empat chip harus muat satu baris pada 360 dp (lebar konten
+          // 320 dp). Tema chip global memakai padding 8/8; di baris ini
+          // padding dirapatkan (5/4, jarak antar-chip 6) dan chip kategori
+          // tidak memakai ikon avatar — ikon menambah ~24 dp per chip dan
+          // label teks sudah cukup jelas. Hasilnya "Saring" tidak lagi jatuh
+          // sendirian ke baris kedua, tanpa mengecilkan tinggi tap target.
+          child: ChipTheme(
+            data: Theme.of(context).chipTheme.copyWith(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: DesignTokens.spaceSm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.historyFilterAll),
+                  selected: type == null,
+                  onSelected: (_) => onTypeChanged(null),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.historyTypeMoney),
+                  selected: type == DetectionType.money,
+                  onSelected: (_) => onTypeChanged(DetectionType.money),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.historyTypeText),
+                  selected: type == DetectionType.text,
+                  onSelected: (_) => onTypeChanged(DetectionType.text),
+                ),
+                ActionChip(
+                  label: Text(l10n.commonFilter),
+                  onPressed: onFilterPressed,
+                ),
+              ],
+            ),
           ),
         ),
         if (items.isEmpty)
