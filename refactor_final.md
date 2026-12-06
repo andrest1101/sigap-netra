@@ -189,23 +189,38 @@ baris kedua; tepi foto login masih terbaca sebagai kotak tempel.
 
 ---
 
-## Batch 5 — Test & dokumentasi (belum)
+## Batch 5 — Test & dokumentasi (selesai 6 Des 2026)
 
-- [ ] Test path header gradient (sekarang yang diuji justru cabang non-gradient
-      yang tidak dipakai aplikasi).
-- [ ] Putuskan `DesignTokens.headerHeight` (dipakai atau dihapus) dan cabang
-      non-gradient `LargeTitleScaffold` (hapus atau tandai legacy).
-- [ ] Sinkronkan `docs/ui_spec.md`: warna header (`#4534D8 → #6C5DF0` di dokumen
-      vs `#3337D6 → #5558E8` di kode), tinggi header, caption per tab,
-      bullet "app bar tanpa gradien" yang sudah tidak berlaku.
-- [ ] Golden tablet: precache thumbnail agar representasi sama dengan tampilan
-      nyata; inspeksi PNG satu per satu.
-- [ ] `progress.md` + backlog disinkronkan.
+- [x] Test path header gradient: cabang non-gradient dihapus dari
+      `LargeTitleScaffold`, `gradientHeader`/`headerTitle`/`bottom` ikut dihapus,
+      dan `large_title_scaffold_test` kini menguji jalur render yang dipakai
+      aplikasi.
+- [x] `DesignTokens.headerHeight` dihapus (tidak dipakai; tinggi header
+      mengikuti isi).
+- [x] `docs/ui_spec.md` disinkronkan: warna header `#3337D6 → #5558E8`, bullet
+      "app bar tanpa gradien" dihapus, caption dijelaskan di header tetap,
+      tinggi header mengikuti isi.
+- [x] Golden Beranda ponsel/tablet diregenerasi setelah aset hero berubah;
+      golden baru halaman Daftar dibuat dan diinspeksi. Golden lain tidak
+      berubah sehingga tetap sama.
+- [x] `progress.md` diperbarui.
+
+**Permintaan owner tambahan (6 Des 2026) yang ikut diselesaikan:**
+
+- [x] Daftar akun tidak lagi bottom sheet: `SignUpSheet` dihapus, diganti
+      halaman penuh `SignUpScreen` di route `/daftar` (aurora, lockup merek,
+      eyebrow AKUN PENDAMPING, strip manfaat, kartu form, kartu privasi,
+      footer Masuk). Router mengizinkan tanpa sesi dan mengalihkan pengguna
+      aktif ke Beranda.
+- [x] Latar putih di belakang ilustrasi kacamata Beranda dihapus dari aset
+      (`design_kacamata_beranda_trim.png`), sehingga gradient kartu tampil
+      menembus rongga tali dan ilustrasi menyatu dengan kartu biru.
 
 **Commit:**
 
 - `test(ui): cover gradient header path and refresh tablet goldens`
 - `docs(ui): sync header spec with implementation`
+- `feat(auth): replace sign-up sheet with full page`
 
 ---
 
@@ -229,7 +244,7 @@ terbaru" (AGENTS §8).
 
 1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong). **Diputuskan Batch 3: tagline pendek "Pantau, validasi, dan kelola perangkat".**
 2. Header tetap saat scroll (rekomendasi) atau collapse. **Diputuskan Batch 2: tetap.**
-3. Banner status bawah Beranda: pertahankan / hapus / ubah isi.
+3. Banner status bawah Beranda: pertahankan / hapus / ubah isi. **Diputuskan 6 Des 2026: dihapus** (duplikasi kartu status atas); waktu terakhir aktif dipindah ke kartu status.
 4. Warna header: pertahankan sampel mockup + perbaiki dokumen (rekomendasi) atau
    selaraskan ke seed `#4A47D6`.
 5. Batch 6 sekarang atau ditunda.
