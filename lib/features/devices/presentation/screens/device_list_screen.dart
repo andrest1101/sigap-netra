@@ -48,7 +48,6 @@ class DeviceListScreen extends ConsumerWidget {
     return LargeTitleScaffold(
       title: l10n.devicesTitle,
       tagline: l10n.devicesHeaderSubtitle,
-      gradientHeader: true,
       actions: [
         const SimulationBadge(),
         IconButton(

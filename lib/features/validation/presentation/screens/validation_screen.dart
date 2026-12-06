@@ -79,7 +79,6 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
       headerProgress: visibleQueue.isEmpty
           ? null
           : (clamped + 1) / visibleQueue.length,
-      gradientHeader: true,
       actions: const [
         SimulationBadge(),
         SettingsAvatarButton(onGradient: true),

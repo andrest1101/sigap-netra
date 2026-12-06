@@ -502,6 +502,84 @@ abstract class AppLocalizations {
   /// **'Hanya email untuk login perangkat. Tanpa video, audio, atau lokasi.'**
   String get loginPrivacyNote;
 
+  /// No description provided for @signUpEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'AKUN PENDAMPING'**
+  String get signUpEyebrow;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun pendamping'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @signUpBenefitMonitor.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau perangkat'**
+  String get signUpBenefitMonitor;
+
+  /// No description provided for @signUpBenefitValidate.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi bacaan'**
+  String get signUpBenefitValidate;
+
+  /// No description provided for @signUpBenefitHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat aman'**
+  String get signUpBenefitHistory;
+
+  /// No description provided for @signUpSectionAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'DETAIL AKUN'**
+  String get signUpSectionAccount;
+
+  /// No description provided for @signUpPasswordHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 6 karakter.'**
+  String get signUpPasswordHelper;
+
+  /// No description provided for @signUpSubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get signUpSubmit;
+
+  /// No description provided for @signUpHaveAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah punya akun?'**
+  String get signUpHaveAccount;
+
+  /// No description provided for @signUpSignInLink.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get signUpSignInLink;
+
+  /// No description provided for @signUpPrivacyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Privasi tetap terjaga'**
+  String get signUpPrivacyTitle;
+
+  /// No description provided for @signUpPrivacyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun hanya dipakai untuk masuk. Kami tidak mengunggah video, audio, atau lokasi.'**
+  String get signUpPrivacyBody;
+
   /// No description provided for @loginGuestFailed.
   ///
   /// In id, this message translates to:
@@ -687,18 +765,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Status perangkat belum diketahui'**
   String get homeDeviceUnknown;
-
-  /// No description provided for @homeStatusBannerOnline.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat berjalan normal'**
-  String get homeStatusBannerOnline;
-
-  /// No description provided for @homeStatusBannerOffline.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat sedang terputus'**
-  String get homeStatusBannerOffline;
 
   /// No description provided for @homeLastActiveBanner.
   ///

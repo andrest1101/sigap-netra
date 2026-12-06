@@ -85,9 +85,6 @@ abstract final class DesignTokens {
   /// tapi tetap memakai bahasa lensa SIGAP-NETRA.
   static const double kpiBadgeSize = 40;
 
-  /// Tinggi header gradient v4 (app bar + tagline bergelombang).
-  static const double headerHeight = 148;
-
   /// Ukuran badge status pada baris aktivitas Beranda (lingkaran ikon).
   static const double activityBadgeSize = 24;
 }

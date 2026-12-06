@@ -90,7 +90,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ? l10n.historyStoredCountMore(items.length)
                 : l10n.historyStoredCount(items.length)
           : l10n.historyHeaderSubtitle,
-      gradientHeader: true,
       fillRemaining: true,
       actions: [
         const SimulationBadge(),

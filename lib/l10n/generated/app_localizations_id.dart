@@ -221,6 +221,47 @@ class AppLocalizationsId extends AppLocalizations {
       'Hanya email untuk login perangkat. Tanpa video, audio, atau lokasi.';
 
   @override
+  String get signUpEyebrow => 'AKUN PENDAMPING';
+
+  @override
+  String get signUpTitle => 'Buat akun pendamping';
+
+  @override
+  String get signUpSubtitle =>
+      'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.';
+
+  @override
+  String get signUpBenefitMonitor => 'Pantau perangkat';
+
+  @override
+  String get signUpBenefitValidate => 'Validasi bacaan';
+
+  @override
+  String get signUpBenefitHistory => 'Riwayat aman';
+
+  @override
+  String get signUpSectionAccount => 'DETAIL AKUN';
+
+  @override
+  String get signUpPasswordHelper => 'Minimal 6 karakter.';
+
+  @override
+  String get signUpSubmit => 'Buat akun';
+
+  @override
+  String get signUpHaveAccount => 'Sudah punya akun?';
+
+  @override
+  String get signUpSignInLink => 'Masuk';
+
+  @override
+  String get signUpPrivacyTitle => 'Privasi tetap terjaga';
+
+  @override
+  String get signUpPrivacyBody =>
+      'Akun hanya dipakai untuk masuk. Kami tidak mengunggah video, audio, atau lokasi.';
+
+  @override
   String get loginGuestFailed => 'Masuk tamu gagal. Coba lagi nanti.';
 
   @override
@@ -323,12 +364,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get homeDeviceUnknown => 'Status perangkat belum diketahui';
-
-  @override
-  String get homeStatusBannerOnline => 'Perangkat berjalan normal';
-
-  @override
-  String get homeStatusBannerOffline => 'Perangkat sedang terputus';
 
   @override
   String homeLastActiveBanner(Object time) {

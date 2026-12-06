@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
-import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/logo_mark.dart';
 import '../../../../core/widgets/pressable_surface.dart';
@@ -103,6 +102,38 @@ class DeviceHeroCard extends ConsumerWidget {
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          // Satu-satunya info yang tidak dibawa baris status
+                          // di atas: kapan heartbeat terakhir diterima. Dulu
+                          // ini hidup di banner bawah yang menduplikasi
+                          // status + navigasi kartu ini, jadi banner dihapus
+                          // dan informasinya dipindah ke sini.
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 13,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  l10n.homeLastActiveBanner(
+                                    RelativeTime.format(
+                                      device.lastSeen,
+                                      now,
+                                      l10n: l10n,
+                                    ),
+                                  ),
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -244,133 +275,6 @@ class _OfflineSteps extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Banner status perangkat di bawah aktivitas (mockup: "Perangkat berjalan
-/// normal" + waktu terakhir aktif). Warna mengikuti konektivitas nyata, bukan
-/// klaim "normal" yang selalu benar.
-class DeviceStatusBanner extends StatelessWidget {
-  const DeviceStatusBanner({
-    required this.device,
-    required this.now,
-    super.key,
-  });
-
-  final Device device;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final palette = StatusColors.of(context);
-    final online = device.connectivity == DeviceConnectivity.online;
-    final unknown = device.connectivity == DeviceConnectivity.unknown;
-    final colors = unknown
-        ? const [BrandColors.headerViolet, BrandColors.headerVioletLight]
-        : online
-        ? const [BrandColors.headerViolet, BrandColors.headerVioletLight]
-        : [palette.bad.solid, const Color(0xFFB3455A)];
-    final title = unknown
-        ? l10n.homeDeviceUnknown
-        : online
-        ? l10n.homeStatusBannerOnline
-        : l10n.homeStatusBannerOffline;
-    final radius = BorderRadius.circular(DesignTokens.radiusCard);
-
-    return Material(
-      type: MaterialType.transparency,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: LinearGradient(
-            colors: colors,
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          boxShadow: DesignTokens.softShadow,
-        ),
-        child: PressableSurface(
-          borderRadius: radius,
-          onTap: () => DeviceDetailPath(device.deviceId).push(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.spaceLg,
-              vertical: DesignTokens.spaceMd,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: ShapeDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
-                  ),
-                  child: const Icon(
-                    Icons.bar_chart_rounded,
-                    size: 19,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spaceMd),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedSwitcher(
-                        duration: MotionPolicy.duration(
-                          context,
-                          DesignTokens.animationFast,
-                        ),
-                        switchInCurve: MotionPolicy.curve(context),
-                        switchOutCurve: MotionPolicy.curve(context),
-                        child: Text(
-                          title,
-                          key: ValueKey(title),
-                          style: textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        l10n.homeLastActiveBanner(
-                          RelativeTime.format(device.lastSeen, now, l10n: l10n),
-                        ),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.86),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spaceSm),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: ShapeDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
-                  ),
-                  child: const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
