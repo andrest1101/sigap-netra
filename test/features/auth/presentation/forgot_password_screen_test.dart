@@ -118,6 +118,21 @@ void main() {
       expect(find.text('Kirim tautan reset'), findsOneWidget);
     });
 
+    testWidgets('lencana kunci menempel pada ilustrasi, bukan tepi layar', (
+      tester,
+    ) async {
+      await pumpForgot(tester);
+
+      // Regresi: `Positioned` dulu relatif terhadap lebar kolom penuh, jadi
+      // lencana amber mengambang jauh di kanan. Sekarang bingkai ilustrasi
+      // 132 dp, sehingga jarak pusat lencana ke pusat amplop tetap dekat.
+      final badge = tester.getCenter(find.byIcon(Icons.lock_reset_rounded));
+      final art = tester.getCenter(
+        find.byIcon(Icons.mark_email_unread_rounded),
+      );
+      expect((badge - art).distance, lessThan(70));
+    });
+
     testWidgets('light: render aktual di ponsel 390x844', (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));

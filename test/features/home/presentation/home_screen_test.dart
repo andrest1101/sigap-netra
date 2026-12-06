@@ -211,6 +211,47 @@ void main() {
       expect(find.text('Perangkat berjalan normal'), findsOneWidget);
     });
 
+    testWidgets('hero tablet: teks salam tidak tertimpa ilustrasi', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await pumpHome(tester);
+      repository.emit([
+        Device(
+          deviceId: kDemoDeviceId,
+          name: 'Kacamata Cerdas',
+          connectivity: DeviceConnectivity.online,
+          lastSeen: DateTime.now(),
+          batteryPct: 82,
+        ),
+      ]);
+      await pumpFrames(tester);
+
+      final greeting = find.text(
+        'Pantau perangkat SIGAP-NETRA secara real-time dari mana saja.',
+      );
+      final glasses = find.descendant(
+        of: find.byType(WelcomeHeroCard),
+        matching: find.byType(Image),
+      );
+      expect(greeting, findsOneWidget);
+      expect(glasses, findsOneWidget);
+
+      // Regresi: `Transform.scale` 1,2 memperlebar ilustrasi melewati
+      // kolomnya sehingga badan teks tertimpa gambar kacamata. Rect teks dan
+      // rect gambar tidak boleh beririsan pada lebar tablet.
+      final textRect = tester.getRect(greeting);
+      final imageRect = tester.getRect(glasses);
+      expect(textRect.overlaps(imageRect), isFalse);
+
+      // Ilustrasi juga tetap berada di dalam kartu hero (tidak meluber).
+      final heroRect = tester.getRect(find.byType(WelcomeHeroCard));
+      expect(heroRect.contains(imageRect.topLeft), isTrue);
+      expect(heroRect.contains(imageRect.bottomRight), isTrue);
+    });
+
     testWidgets('perangkat terputus menampilkan status merah dan banner', (
       tester,
     ) async {

@@ -18,6 +18,7 @@ import 'package:sigap_netra_app/features/sharing/domain/repositories/share_repos
 import 'package:sigap_netra_app/features/sharing/presentation/providers/sharing_providers.dart';
 import 'package:sigap_netra_app/l10n/generated/app_localizations.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/fake_app_graph.dart';
 
 /// Repository tanpa perangkat — menguji empty state "belum ada perangkat".
@@ -52,6 +53,8 @@ class _RecordingShareRepository implements ShareRepository {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   Future<void> pumpHistory(
     WidgetTester tester, {
     FakeAppGraph? graph,
@@ -219,6 +222,28 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('360 dp: empat chip filter tetap satu baris', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pumpHistory(tester);
+      await pumpFrames(tester);
+
+      // Regresi: "Saring" dulu jatuh sendirian ke baris kedua. Padding chip
+      // baris ini dirapatkan supaya keempat label berbagi baseline yang sama.
+      final centers = [
+        tester.getCenter(find.text('Semua')),
+        tester.getCenter(find.text('Uang')),
+        tester.getCenter(find.text('Teks')),
+        tester.getCenter(find.text('Saring')),
+      ];
+      for (final center in centers.skip(1)) {
+        expect(center.dy, closeTo(centers.first.dy, 0.5));
+      }
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('360x640 @1,3x: kartu riwayat tidak meluap', (tester) async {
