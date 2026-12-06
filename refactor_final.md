@@ -14,7 +14,7 @@ Aturan yang berlaku sama dengan `docs/ui_refinement_backlog.md`:
   disiapkan untuk pemilik repo.
 - Satu batch satu tema; jangan mencampur refactor yang tidak berhubungan.
 
-**Status:** Batch 1–3 selesai · Batch 4–5 belum · Batch 6 menunggu keputusan owner.
+**Status:** Batch 1–4 selesai · Batch 5 belum · Batch 6 menunggu keputusan owner.
 
 ---
 
@@ -146,23 +146,46 @@ skema/rules/device/package.
 
 ---
 
-## Batch 4 — Perbaikan defect per halaman (belum)
+## Batch 4 — Perbaikan defect per halaman (selesai 6 Des 2026)
 
-- [ ] **Hero Beranda tablet:** teks tertimpa gambar kacamata (`Transform.scale`
-      1,2 tanpa clip). Hapus scale/clip; tambah test geometri bahwa rect teks
-      tidak beririsan dengan rect gambar.
-- [ ] **Lupa kata sandi:** lencana amber `Positioned` relatif lebar layar
-      sehingga mengambang jauh dari ilustrasi; pindahkan ke dalam kotak 132 dp.
-- [ ] **Istilah `lastSeen`:** "Terakhir terlihat" (Perangkat) → "Terakhir aktif"
-      agar sama dengan Beranda.
-- [ ] **Riwayat:** chip "Saring" tidak lagi jatuh sendirian ke baris kedua.
-- [ ] **Login:** tepi foto hero di-mask agar tidak terbaca sebagai kotak tempel.
+**Masalah:** ilustrasi hero Beranda diskalakan 1,2 sehingga menimpa teks di
+tablet; lencana amber lupa sandi mengambang di tepi layar; istilah
+"Terakhir terlihat" berbeda dari Beranda; chip "Saring" jatuh sendirian ke
+baris kedua; tepi foto login masih terbaca sebagai kotak tempel.
+
+**Pekerjaan:**
+
+- [x] **Hero Beranda tablet:** hapus `Transform.scale` 1,2; ilustrasi memakai
+      `BoxFit.contain` di kolomnya. Test geometri memastikan rect teks tidak
+      beririsan dengan rect gambar dan gambar tetap di dalam kartu.
+- [x] **Lupa kata sandi:** bingkai ilustrasi 132 dp dipusatkan; lencana amber
+      menempel di sudut kartu, bukan mengambang di tepi layar. Test jarak
+      pusat lencana ke pusat amplop.
+- [x] **Istilah `lastSeen`:** `deviceLastSeenLabel` → **"Terakhir aktif"**
+      (selaras dengan Beranda), termasuk l10n generated.
+- [x] **Riwayat:** empat chip filter selalu satu baris pada 360 dp — chip
+      kategori tanpa ikon avatar, padding 5/4, jarak 6 dp, tap target tetap.
+- [x] **Login:** `AuthDeviceHero` memakai dua `ShaderMask` `dstIn`
+      (horizontal + vertikal) dan `ClipRRect` radius hero; tepi foto memudar
+      ke latar aurora sebenarnya, bukan ditutup lapisan warna solid.
+- [x] Test baru (+3) dan `history_screen_test` memuat font aplikasi.
+- [x] Golden Beranda ponsel/tablet, Login, Lupa Kata Sandi, Riwayat, dan tab
+      Perangkat diregenerasi lalu diinspeksi satu per satu.
 - [ ] **Opsional (keputusan owner):** banner status di bawah Beranda yang
-      menduplikasi kartu status atas.
+      menduplikasi kartu status atas — belum diubah, menunggu keputusan.
 
-**Commit:**
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+`flutter test` **421 lulus** (+3); `flutter build apk --debug` menghasilkan
+`app-debug.apk`. Tanpa perubahan skema/rules/device/package.
 
-- `fix(ui): resolve hero overlap, stray badge, and wording drift`
+**Commit (siap copy-paste oleh owner):**
+
+- `fix(home): keep hero illustration inside its column on tablet`
+- `fix(auth): anchor reset badge and feather login photo edges`
+- `fix(history): keep all filter chips on one row at 360 dp`
+- `fix(devices): align last active wording with home`
+- `test(ui): lock hero geometry, reset badge, and chip row`
+- `docs(ui): document batch 4 page fixes`
 
 ---
 

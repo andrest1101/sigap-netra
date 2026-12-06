@@ -1,5 +1,43 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-06 — Batch 4 UI: defect per halaman (hero, lupa sandi, istilah, chip, login)
+
+- **Hero Beranda tablet:** `WelcomeHeroCard` tidak lagi memakai `Transform.scale`
+  1,2 pada ilustrasi kacamata. Skala itu melebarkan gambar melewati kolomnya dan
+  menimpa subjudul di tablet; `BoxFit.contain` di dalam `Expanded` kini menjaga
+  gambar tetap di kolomnya. Dikunci test geometri: rect teks salam tidak
+  beririsan dengan rect gambar, dan gambar tetap di dalam kartu hero.
+- **Lupa kata sandi:** bingkai ilustrasi amplop dikunci 132 dp dan dipusatkan,
+  jadi lencana amber `lock_reset` menempel di sudut kartu — bukan mengambang di
+  tepi kanan layar seperti sebelumnya (dulu `Positioned` relatif terhadap lebar
+  kolom penuh). Test mengunci jarak pusat lencana ke pusat amplop.
+- **Istilah `lastSeen`:** `deviceLastSeenLabel` di tab Perangkat berubah dari
+  "Terakhir terlihat" menjadi **"Terakhir aktif"**, sama dengan Beranda
+  (`homeLastActiveBanner`) — `lastSeen` adalah heartbeat, bukan bukti
+  sinkronisasi cloud. l10n ARB + hasil generate ikut diperbarui.
+- **Chip Riwayat:** empat chip filter kini selalu satu baris pada 360 dp (lebar
+  konten 320 dp). Chip kategori tidak lagi memakai ikon avatar, padding baris
+  dirapatkan (5/4) dan jarak 6 dp; tinggi tap target 48 dp tetap. Test
+  mengukur baseline keempat label sama.
+- **Login:** tepi foto hero dilebur dengan dua `ShaderMask` `dstIn` (fade alfa
+  horizontal + vertikal) plus `ClipRRect` radius hero, menggantikan lapisan
+  warna solid. Foto memudar ke latar aurora yang sebenarnya sehingga tidak lagi
+  terbaca sebagai kotak tempel, termasuk saat warna latar berubah.
+- **Test baru (+3):** geometri hero tablet, posisi lencana lupa sandi, dan chip
+  Riwayat satu baris. `history_screen_test` kini memuat font aplikasi agar
+  pengukuran chip memakai metrik Plus Jakarta Sans yang sebenarnya.
+- **Golden terdampak** diregenerasi dan diinspeksi satu per satu: Beranda
+  ponsel/tablet, Login, Lupa Kata Sandi, Riwayat, dan tab Perangkat (istilah
+  "Terakhir aktif").
+- `docs/ui_spec.md` (§5.1 hero, §Riwayat daftar, §5.4 Perangkat, §5.7 Login &
+  Lupa Kata Sandi) disinkronkan.
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **421 lulus** (+3); `flutter build apk --debug` menghasilkan
+  `app-debug.apk`. Tidak menyentuh skema, rules, protokol perangkat, atau
+  menambah package.
+- **Belum diputuskan owner:** banner status di bawah Beranda yang menduplikasi
+  informasi kartu status atas (tetap dipertahankan sampai ada keputusan).
+
 ## 2026-12-05 — Batch 3 UI: layar anak, header ramping, Pengaturan v4
 
 - **Batas visual layar anak:** `BackAppBar` kini berpermukaan putih
