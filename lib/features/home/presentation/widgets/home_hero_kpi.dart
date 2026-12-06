@@ -98,15 +98,16 @@ class WelcomeHeroCard extends StatelessWidget {
                       const SizedBox(width: DesignTokens.spaceXs),
                       Expanded(
                         flex: compact ? 4 : 40,
+                        // Tanpa `Transform.scale`: skala 1,2 pada tablet
+                        // memperlebar gambar melewati kolomnya dan menimpa
+                        // teks di kiri. `BoxFit.contain` dalam kolom sendiri
+                        // sudah membuat ilustrasi sebesar mungkin tanpa
+                        // keluar batas.
                         child: ExcludeSemantics(
-                          child: Transform.scale(
-                            scale: 1.2,
+                          child: Image.asset(
+                            kHeroGlassesAsset,
+                            fit: BoxFit.contain,
                             alignment: Alignment.centerRight,
-                            child: Image.asset(
-                              kHeroGlassesAsset,
-                              fit: BoxFit.contain,
-                              alignment: Alignment.centerRight,
-                            ),
                           ),
                         ),
                       ),
