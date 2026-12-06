@@ -11,6 +11,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -145,119 +146,126 @@ class _ConnectionLogsScreenState extends ConsumerState<ConnectionLogsScreen>
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: l10n.eventsTitle),
+            Tab(text: l10n.eventsTabLabel),
             Tab(text: l10n.commandsTitle),
           ],
         ),
       ),
-      body: StateEntrance(
-        child: TabBarView(
-          controller: _tabController,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (deviceId != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DesignTokens.spacePage,
-                      DesignTokens.spaceMd,
-                      DesignTokens.spacePage,
-                      0,
-                    ),
-                    child: FilterChipRow<EventSeverity>(
-                      selected: _severity,
-                      onChanged: _onSeverityChanged,
-                      options: [
-                        (label: l10n.historyFilterAll, icon: null, value: null),
-                        (
-                          label: l10n.eventsSeverityInfo,
-                          icon: Icons.info_outline_rounded,
-                          value: EventSeverity.info,
-                        ),
-                        (
-                          label: l10n.eventsSeverityWarning,
-                          icon: Icons.warning_amber_rounded,
-                          value: EventSeverity.warning,
-                        ),
-                        (
-                          label: l10n.eventsSeverityError,
-                          icon: Icons.error_outline_rounded,
-                          value: EventSeverity.error,
-                        ),
-                      ],
-                    ),
-                  ),
-                if (showLatestNote)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DesignTokens.spacePage,
-                      DesignTokens.spaceMd,
-                      DesignTokens.spacePage,
-                      0,
-                    ),
-                    child: Text(
-                      l10n.eventsLatestNote(realtimeEvents.length),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      body: ContentWidth(
+        child: StateEntrance(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (deviceId != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DesignTokens.spacePage,
+                        DesignTokens.spaceMd,
+                        DesignTokens.spacePage,
+                        0,
+                      ),
+                      child: FilterChipRow<EventSeverity>(
+                        selected: _severity,
+                        onChanged: _onSeverityChanged,
+                        options: [
+                          (
+                            label: l10n.historyFilterAll,
+                            icon: null,
+                            value: null,
+                          ),
+                          (
+                            label: l10n.eventsSeverityInfo,
+                            icon: Icons.info_outline_rounded,
+                            value: EventSeverity.info,
+                          ),
+                          (
+                            label: l10n.eventsSeverityWarning,
+                            icon: Icons.warning_amber_rounded,
+                            value: EventSeverity.warning,
+                          ),
+                          (
+                            label: l10n.eventsSeverityError,
+                            icon: Icons.error_outline_rounded,
+                            value: EventSeverity.error,
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                Expanded(
-                  child: _severity == null
-                      ? _AsyncLogBody<DeviceEvent>(
-                          async: eventsAsync,
-                          isEmpty: realtimeEvents.isEmpty,
-                          emptyTitle: l10n.eventsEmptyTitle,
-                          emptyBody: l10n.eventsEmptyBody,
-                          emptyIcon: Icons.hub_outlined,
-                          onRetry: deviceId == null
-                              ? null
-                              : () => ref.invalidate(eventsProvider(deviceId)),
-                          builder: (context) => ListView.separated(
-                            padding: const EdgeInsets.all(
-                              DesignTokens.spacePage,
-                            ),
-                            itemCount: realtimeEvents.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: DesignTokens.spaceSm),
-                            itemBuilder: (context, index) => _EventTile(
-                              event: realtimeEvents[index],
-                              now: now,
-                            ),
-                          ),
-                        )
-                      : _PagedEventList(
-                          loading: _pageLoading && _pageItems.isEmpty,
-                          error: _pageError,
-                          items: _pageItems,
-                          nextCursor: _nextCursor,
-                          onLoadMore: () => _loadPage(reset: false),
-                          onRetry: () => _loadPage(reset: true),
-                          now: now,
+                  if (showLatestNote)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DesignTokens.spacePage,
+                        DesignTokens.spaceMd,
+                        DesignTokens.spacePage,
+                        0,
+                      ),
+                      child: Text(
+                        l10n.eventsLatestNote(realtimeEvents.length),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
-                ),
-              ],
-            ),
-            _AsyncLogBody<DeviceCommand>(
-              async: commandsAsync,
-              isEmpty: commands.isEmpty,
-              emptyTitle: l10n.commandsTitle,
-              emptyBody: l10n.eventsEmptyBody,
-              emptyIcon: Icons.terminal_rounded,
-              onRetry: deviceId == null
-                  ? null
-                  : () => ref.invalidate(commandsProvider(deviceId)),
-              builder: (context) => ListView.separated(
-                padding: const EdgeInsets.all(DesignTokens.spacePage),
-                itemCount: commands.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: DesignTokens.spaceSm),
-                itemBuilder: (context, index) =>
-                    CommandTile(command: commands[index], now: now),
+                      ),
+                    ),
+                  Expanded(
+                    child: _severity == null
+                        ? _AsyncLogBody<DeviceEvent>(
+                            async: eventsAsync,
+                            isEmpty: realtimeEvents.isEmpty,
+                            emptyTitle: l10n.eventsEmptyTitle,
+                            emptyBody: l10n.eventsEmptyBody,
+                            emptyIcon: Icons.hub_outlined,
+                            onRetry: deviceId == null
+                                ? null
+                                : () =>
+                                      ref.invalidate(eventsProvider(deviceId)),
+                            builder: (context) => ListView.separated(
+                              padding: const EdgeInsets.all(
+                                DesignTokens.spacePage,
+                              ),
+                              itemCount: realtimeEvents.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: DesignTokens.spaceSm),
+                              itemBuilder: (context, index) => _EventTile(
+                                event: realtimeEvents[index],
+                                now: now,
+                              ),
+                            ),
+                          )
+                        : _PagedEventList(
+                            loading: _pageLoading && _pageItems.isEmpty,
+                            error: _pageError,
+                            items: _pageItems,
+                            nextCursor: _nextCursor,
+                            onLoadMore: () => _loadPage(reset: false),
+                            onRetry: () => _loadPage(reset: true),
+                            now: now,
+                          ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              _AsyncLogBody<DeviceCommand>(
+                async: commandsAsync,
+                isEmpty: commands.isEmpty,
+                emptyTitle: l10n.commandsTitle,
+                emptyBody: l10n.eventsEmptyBody,
+                emptyIcon: Icons.terminal_rounded,
+                onRetry: deviceId == null
+                    ? null
+                    : () => ref.invalidate(commandsProvider(deviceId)),
+                builder: (context) => ListView.separated(
+                  padding: const EdgeInsets.all(DesignTokens.spacePage),
+                  itemCount: commands.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: DesignTokens.spaceSm),
+                  itemBuilder: (context, index) =>
+                      CommandTile(command: commands[index], now: now),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

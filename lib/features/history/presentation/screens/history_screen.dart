@@ -12,6 +12,7 @@ import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -108,95 +109,99 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         // Avatar selalu paling kanan agar posisinya sama di keempat tab akar.
         const SettingsAvatarButton(onGradient: true),
       ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DesignTokens.spacePage,
-              DesignTokens.spaceSm,
-              DesignTokens.spacePage,
-              0,
+      body: ContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DesignTokens.spacePage,
+                DesignTokens.spaceSm,
+                DesignTokens.spacePage,
+                0,
+              ),
+              child: SegmentedTrack<_HistoryTab>(
+                options: [
+                  SegmentedTrackOption(
+                    value: _HistoryTab.list,
+                    label: l10n.historyListTab,
+                    icon: Icons.list_rounded,
+                  ),
+                  SegmentedTrackOption(
+                    value: _HistoryTab.stats,
+                    label: l10n.historyStatsTab,
+                    icon: Icons.bar_chart_rounded,
+                  ),
+                ],
+                selected: _tab,
+                onChanged: (tab) => setState(() => _tab = tab),
+              ),
             ),
-            child: SegmentedTrack<_HistoryTab>(
-              options: [
-                SegmentedTrackOption(
-                  value: _HistoryTab.list,
-                  label: l10n.historyListTab,
-                  icon: Icons.list_rounded,
-                ),
-                SegmentedTrackOption(
-                  value: _HistoryTab.stats,
-                  label: l10n.historyStatsTab,
-                  icon: Icons.bar_chart_rounded,
-                ),
-              ],
-              selected: _tab,
-              onChanged: (tab) => setState(() => _tab = tab),
-            ),
-          ),
-          Expanded(
-            child: MotionSwitcher(
-              child: switch ((deviceId, _tab, hasError, isLoadingFirstPage)) {
-                (null, _, _, _) => KeyedSubtree(
-                  key: const ValueKey('history-no-device'),
-                  child: EmptyView(
-                    title: l10n.historyNoDeviceTitle,
-                    message: l10n.historyNoDeviceBody,
-                    icon: Icons.link_off_rounded,
-                    action: FilledButton.tonalIcon(
-                      onPressed: () => const DevicesPath().go(context),
-                      icon: const Icon(Icons.devices_other_rounded),
-                      label: Text(l10n.historyNoDeviceAction),
+            Expanded(
+              child: MotionSwitcher(
+                child: switch ((deviceId, _tab, hasError, isLoadingFirstPage)) {
+                  (null, _, _, _) => KeyedSubtree(
+                    key: const ValueKey('history-no-device'),
+                    child: EmptyView(
+                      title: l10n.historyNoDeviceTitle,
+                      message: l10n.historyNoDeviceBody,
+                      icon: Icons.link_off_rounded,
+                      action: FilledButton.tonalIcon(
+                        onPressed: () => const DevicesPath().go(context),
+                        icon: const Icon(Icons.devices_other_rounded),
+                        label: Text(l10n.historyNoDeviceAction),
+                      ),
                     ),
                   ),
-                ),
-                (_, _HistoryTab.stats, _, _) => KeyedSubtree(
-                  key: const ValueKey('history-stats'),
-                  child: HistoryStatsView(deviceId: deviceId!),
-                ),
-                (_, _, true, _) => KeyedSubtree(
-                  key: const ValueKey('history-error'),
-                  child: ErrorView(
-                    message: _failureText(context, page!.error!),
-                    onRetry: () => ref.invalidate(historyPageProvider),
+                  (_, _HistoryTab.stats, _, _) => KeyedSubtree(
+                    key: const ValueKey('history-stats'),
+                    child: HistoryStatsView(deviceId: deviceId!),
                   ),
-                ),
-                (_, _, _, true) => const KeyedSubtree(
-                  key: ValueKey('history-loading'),
-                  child: _HistorySkeleton(),
-                ),
-                _ => KeyedSubtree(
-                  key: ValueKey('history-data-${_type?.name}-${_status?.name}'),
-                  child: _HistoryList(
-                    items: items,
-                    type: _type,
-                    status: _status,
-                    hasMore: hasMore,
-                    // Cabang deviceId null sudah kembali via EmptyView di atas,
-                    // jadi pageKey di sini selalu non-null.
-                    // ignore: cast_nullable_to_non_nullable
-                    pageKey: pageKey as HistoryPageKey,
-                    onLoadMore: () =>
-                        ref.read(historyLimitProvider.notifier).increase(),
-                    onTypeChanged: (value) {
-                      setState(() => _type = value);
-                      ref.read(historyLimitProvider.notifier).reset();
-                    },
-                    onFilterPressed: () => _openStatusSheet(),
-                    onClearFilters: () {
-                      setState(() {
-                        _type = null;
-                        _status = null;
-                      });
-                      ref.read(historyLimitProvider.notifier).reset();
-                    },
+                  (_, _, true, _) => KeyedSubtree(
+                    key: const ValueKey('history-error'),
+                    child: ErrorView(
+                      message: _failureText(context, page!.error!),
+                      onRetry: () => ref.invalidate(historyPageProvider),
+                    ),
                   ),
-                ),
-              },
+                  (_, _, _, true) => const KeyedSubtree(
+                    key: ValueKey('history-loading'),
+                    child: _HistorySkeleton(),
+                  ),
+                  _ => KeyedSubtree(
+                    key: ValueKey(
+                      'history-data-${_type?.name}-${_status?.name}',
+                    ),
+                    child: _HistoryList(
+                      items: items,
+                      type: _type,
+                      status: _status,
+                      hasMore: hasMore,
+                      // Cabang deviceId null sudah kembali via EmptyView di atas,
+                      // jadi pageKey di sini selalu non-null.
+                      // ignore: cast_nullable_to_non_nullable
+                      pageKey: pageKey as HistoryPageKey,
+                      onLoadMore: () =>
+                          ref.read(historyLimitProvider.notifier).increase(),
+                      onTypeChanged: (value) {
+                        setState(() => _type = value);
+                        ref.read(historyLimitProvider.notifier).reset();
+                      },
+                      onFilterPressed: () => _openStatusSheet(),
+                      onClearFilters: () {
+                        setState(() {
+                          _type = null;
+                          _status = null;
+                        });
+                        ref.read(historyLimitProvider.notifier).reset();
+                      },
+                    ),
+                  ),
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

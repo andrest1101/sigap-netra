@@ -10,6 +10,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/lens_ring.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/state_entrance.dart';
@@ -215,60 +216,62 @@ class _WifiProvisioningScreenState
         title: Text(l10n.provisioningTitle),
         fallbackRoute: AppRoutes.devices,
       ),
-      body: StateEntrance(
-        child: SafeArea(
-          top: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceMd,
-                  DesignTokens.spacePage,
-                  DesignTokens.spaceSm,
-                ),
-                child: _ProvisioningProgress(
-                  currentStep: _step,
-                  onStepSelected: (index) {
-                    if (index < _step) _leaveWaiting(index);
-                  },
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
+      body: ContentWidth(
+        child: StateEntrance(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
                   padding: const EdgeInsets.fromLTRB(
                     DesignTokens.spacePage,
-                    DesignTokens.spaceLg,
+                    DesignTokens.spaceMd,
                     DesignTokens.spacePage,
-                    DesignTokens.spaceXl,
+                    DesignTokens.spaceSm,
                   ),
-                  child: AnimatedSwitcher(
-                    duration: MotionPolicy.duration(
-                      context,
-                      DesignTokens.animationMedium,
-                    ),
-                    switchInCurve: MotionPolicy.curve(context),
-                    switchOutCurve: MotionPolicy.curve(context),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.015),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: stepContent,
+                  child: _ProvisioningProgress(
+                    currentStep: _step,
+                    onStepSelected: (index) {
+                      if (index < _step) _leaveWaiting(index);
+                    },
                   ),
                 ),
-              ),
-            ],
+                const Divider(height: 1),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceLg,
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceXl,
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: MotionPolicy.duration(
+                        context,
+                        DesignTokens.animationMedium,
+                      ),
+                      switchInCurve: MotionPolicy.curve(context),
+                      switchOutCurve: MotionPolicy.curve(context),
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.015),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: stepContent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

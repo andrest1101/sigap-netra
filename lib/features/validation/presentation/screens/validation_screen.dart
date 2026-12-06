@@ -10,6 +10,7 @@ import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
+import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -86,63 +87,65 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
       // Body memakai `Expanded` (carousel mengisi sisa layar), jadi wajib
       // `fillRemaining` agar constraint vertikal terbatas.
       fillRemaining: true,
-      body: !hasData
-          ? pendingAsync.hasError
-                ? ErrorView(
-                    message: _messageFor(context, pendingAsync.error!),
-                    onRetry: () =>
-                        ref.invalidate(pendingDetectionsProvider(deviceId!)),
-                  )
-                : const LoadingView()
-          : deviceId == null
-          ? _NoDeviceQueue(l10n: l10n)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.spacePage,
-                    DesignTokens.spaceSm,
-                    DesignTokens.spacePage,
-                    0,
-                  ),
-                  child: SegmentedTrack<_ValidationFilter>(
-                    options: [
-                      SegmentedTrackOption(
-                        value: _ValidationFilter.all,
-                        label: l10n.validationFilterAll,
-                        icon: Icons.grid_view_rounded,
-                      ),
-                      SegmentedTrackOption(
-                        value: _ValidationFilter.money,
-                        label: l10n.validationFilterMoney,
-                        icon: Icons.payments_rounded,
-                      ),
-                      SegmentedTrackOption(
-                        value: _ValidationFilter.text,
-                        label: l10n.validationFilterText,
-                        icon: Icons.text_snippet_rounded,
-                      ),
-                    ],
-                    selected: _filter,
-                    onChanged: (value) => setState(() {
-                      _filter = value;
-                      _index = 0;
-                    }),
-                  ),
-                ),
-                Expanded(
-                  child: MotionSwitcher(
-                    child: _buildQueue(
-                      l10n: l10n,
-                      pending: pending,
-                      filtered: visibleQueue,
-                      clamped: clamped,
+      body: ContentWidth(
+        child: !hasData
+            ? pendingAsync.hasError
+                  ? ErrorView(
+                      message: _messageFor(context, pendingAsync.error!),
+                      onRetry: () =>
+                          ref.invalidate(pendingDetectionsProvider(deviceId!)),
+                    )
+                  : const LoadingView()
+            : deviceId == null
+            ? _NoDeviceQueue(l10n: l10n)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.spacePage,
+                      DesignTokens.spaceSm,
+                      DesignTokens.spacePage,
+                      0,
+                    ),
+                    child: SegmentedTrack<_ValidationFilter>(
+                      options: [
+                        SegmentedTrackOption(
+                          value: _ValidationFilter.all,
+                          label: l10n.validationFilterAll,
+                          icon: Icons.grid_view_rounded,
+                        ),
+                        SegmentedTrackOption(
+                          value: _ValidationFilter.money,
+                          label: l10n.validationFilterMoney,
+                          icon: Icons.payments_rounded,
+                        ),
+                        SegmentedTrackOption(
+                          value: _ValidationFilter.text,
+                          label: l10n.validationFilterText,
+                          icon: Icons.text_snippet_rounded,
+                        ),
+                      ],
+                      selected: _filter,
+                      onChanged: (value) => setState(() {
+                        _filter = value;
+                        _index = 0;
+                      }),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  Expanded(
+                    child: MotionSwitcher(
+                      child: _buildQueue(
+                        l10n: l10n,
+                        pending: pending,
+                        filtered: visibleQueue,
+                        clamped: clamped,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 
