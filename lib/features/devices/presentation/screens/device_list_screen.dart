@@ -336,103 +336,104 @@ class _QuickActionsCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
               border: Border.all(color: scheme.outlineVariant),
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final tileWidth =
-                    (constraints.maxWidth - DesignTokens.spaceMd) / 2;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Wrap(
-                      spacing: DesignTokens.spaceMd,
-                      runSpacing: DesignTokens.spaceMd,
-                      children: [
-                        SizedBox(
-                          width: tileWidth,
-                          child: _QuickActionTile(
-                            icon: Icons.sync_rounded,
-                            label: l10n.commandsSyncNow,
-                            subtitle: l10n.commandsSyncNowBody,
-                            background: scheme.primaryContainer,
-                            foreground: scheme.onPrimaryContainer,
-                            onTap: () => sendCommandAction(
-                              context,
-                              ref,
-                              deviceId: deviceId,
-                              type: CommandType.syncNow,
-                            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _QuickActionTile(
+                          icon: Icons.sync_rounded,
+                          label: l10n.commandsSyncNowShort,
+                          subtitle: l10n.commandsSyncNowBody,
+                          background: scheme.primaryContainer,
+                          foreground: scheme.onPrimaryContainer,
+                          onTap: () => sendCommandAction(
+                            context,
+                            ref,
+                            deviceId: deviceId,
+                            type: CommandType.syncNow,
                           ),
                         ),
-                        SizedBox(
-                          width: tileWidth,
-                          child: _QuickActionTile(
-                            icon: Icons.qr_code_rounded,
-                            label: l10n.deviceShowQr,
-                            subtitle: l10n.deviceQrActionBody,
-                            // tone primer yang sejuk, selaras dengan Sinkronkan;
-                            // tertiaryContainer dari seed memudar ke pink dan
-                            // membuat tile QR terkesan seperti status error.
-                            background: scheme.primaryContainer,
-                            foreground: scheme.onPrimaryContainer,
-                            onTap: () => DeviceWifiPath(deviceId).push(context),
-                          ),
+                      ),
+                      const SizedBox(width: DesignTokens.spaceMd),
+                      Expanded(
+                        child: _QuickActionTile(
+                          icon: Icons.qr_code_rounded,
+                          label: l10n.deviceShowQr,
+                          subtitle: l10n.deviceQrActionBody,
+                          // Warna primer yang sama dengan Sinkronkan agar
+                          // kedua ubin baris atas terbaca setara; tonal
+                          // amber/pink dari seed membuat QR terkesan error.
+                          background: scheme.primaryContainer,
+                          foreground: scheme.onPrimaryContainer,
+                          onTap: () => DeviceWifiPath(deviceId).push(context),
                         ),
-                        SizedBox(
-                          width: tileWidth,
-                          child: _QuickActionTile(
-                            icon: Icons.record_voice_over_rounded,
-                            label: l10n.commandsSpeakText,
-                            subtitle: l10n.commandsSpeakTextBody,
-                            background: scheme.secondaryContainer,
-                            foreground: scheme.onSecondaryContainer,
-                            onTap: () => sendSpeakTextAction(
-                              context,
-                              ref,
-                              deviceId: deviceId,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: tileWidth,
-                          child: _QuickActionTile(
-                            icon: Icons.restart_alt_rounded,
-                            label: l10n.commandsRestart,
-                            subtitle: l10n.commandsRestartBody,
-                            background: scheme.surfaceContainerHigh,
-                            foreground: scheme.onSurfaceVariant,
-                            onTap: () => sendRestartAction(
-                              context,
-                              ref,
-                              deviceId: deviceId,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (!online) ...[
-                      const SizedBox(height: DesignTokens.spaceLg),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.cloud_off_rounded,
-                            size: 16,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: DesignTokens.spaceSm),
-                          Expanded(
-                            child: Text(
-                              l10n.deviceControlOfflineNote,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
-                  ],
-                );
-              },
+                  ),
+                ),
+                const SizedBox(height: DesignTokens.spaceMd),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _QuickActionTile(
+                          icon: Icons.record_voice_over_rounded,
+                          label: l10n.commandsSpeakText,
+                          subtitle: l10n.commandsSpeakTextBody,
+                          background: scheme.secondaryContainer,
+                          foreground: scheme.onSecondaryContainer,
+                          onTap: () => sendSpeakTextAction(
+                            context,
+                            ref,
+                            deviceId: deviceId,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: DesignTokens.spaceMd),
+                      Expanded(
+                        child: _QuickActionTile(
+                          icon: Icons.restart_alt_rounded,
+                          label: l10n.commandsRestart,
+                          subtitle: l10n.commandsRestartBody,
+                          background: scheme.surfaceContainerHigh,
+                          foreground: scheme.onSurfaceVariant,
+                          onTap: () => sendRestartAction(
+                            context,
+                            ref,
+                            deviceId: deviceId,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!online) ...[
+                  const SizedBox(height: DesignTokens.spaceLg),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        size: 16,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: DesignTokens.spaceSm),
+                      Expanded(
+                        child: Text(
+                          l10n.deviceControlOfflineNote,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
         ),
