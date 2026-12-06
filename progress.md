@@ -1,5 +1,52 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-06 — Batch 5 UI + halaman Daftar + aset hero menyatu
+
+- **Satu jalur header:** cabang app bar datar `LargeTitleScaffold` yang tidak
+  pernah dipakai aplikasi dihapus (parameter `gradientHeader`, `headerTitle`,
+  `bottom`, dan method render non-gradient). Empat tab akar kini benar-benar
+  melewati satu jalur render; test `large_title_scaffold_test` diarahkan ke jalur
+  itu sehingga menguji tampilan yang dilihat pengguna. Token
+  `DesignTokens.headerHeight` yang tidak dipakai dihapus — tinggi header memang
+  mengikuti isi (safe area + judul + caption).
+- **Dokumen header disinkronkan:** `docs/ui_spec.md` memakai warna sebenarnya
+  `#3337D6 → #5558E8` (bukan `#4534D8 → #6C5DF0`), bullet "app bar tanpa
+  gradien" dihapus, dan caption dijelaskan berada di header tetap (tidak ikut
+  tergulir).
+- **Aset hero Beranda:** latar putih di dalam lingkar tali pada
+  `design_kacamata_beranda_trim.png` dibuat transparan (piksel putih opak
+  dibersihkan dengan dilasi 2 px agar tepi tidak menyisakan garis putih).
+  Gradient kartu sekarang terlihat menembus rongga tali, jadi ilustrasi menyatu
+  di ponsel maupun tablet. Test baru `hero_asset_test` memeriksa alpha 0 di
+  rongga tali dan alpha 255 di badan alat.
+- **Halaman Daftar (`/daftar`) baru:** `SignUpSheet` (bottom sheet) dihapus dan
+  diganti `SignUpScreen` halaman penuh bergaya aurora — baris atas tombol
+  kembali + lockup merek, chip eyebrow **AKUN PENDAMPING**, judul "Buat akun
+  pendamping", strip tiga manfaat berikon, kartu form radius hero (Nama, Email,
+  Kata sandi + helper, Konfirmasi), `AuthMessageCard` untuk error, CTA gradien,
+  kartu privasi, dan footer "Sudah punya akun? Masuk". Form dapat digulir;
+  validasi dan use case `SignUpWithEmail` tidak berubah. Router mengizinkan
+  `/daftar` tanpa sesi dan mengalihkan pengguna yang sudah masuk ke Beranda.
+- **l10n:** 12 kunci baru (`signUp*`) + `AuthTextField.helperText` untuk aturan
+  kata sandi. Tidak ada string hardcoded.
+- **Test baru (+9):** 6 test `SignUpScreen` (render, email invalid, konfirmasi
+  beda, akun valid, 360×640 @1,3×, golden baru), 2 test redirect `/daftar`, dan
+  1 test aset hero. Test login yang semula membuka sheet diperbarui menjadi
+  navigasi halaman.
+- **Golden:** Beranda ponsel/tablet diregenerasi setelah aset hero berubah; golden
+  baru `sign_up_light.png` diinspeksi. Riwayat, Perangkat, Login, dan Lupa Sandi
+  tetap sama (tidak ada perubahan visual).
+- **Banner status bawah Beranda dihapus (keputusan owner 6 Des 2026):**
+  `DeviceStatusBanner` menduplikasi kartu status atas (status konektivitas +
+  navigasi ke detail perangkat). Satu-satunya informasi uniknya — waktu
+  terakhir aktif — dipindah ke kartu status atas sebagai baris kecil berikon
+  di bawah nama perangkat. Dua kunci l10n yang hanya dipakai banner dihapus
+  (`homeLastActiveBanner` tetap dipakai di kartu atas).
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **430 lulus**; `flutter build apk --debug` menghasilkan
+  `app-debug.apk`. Tanpa perubahan skema, rules, protokol perangkat, atau package.
+- **Masih terbuka:** Batch 6 (offline banner) menunggu keputusan owner.
+
 ## 2026-12-06 — Batch 4 UI: defect per halaman (hero, lupa sandi, istilah, chip, login)
 
 - **Hero Beranda tablet:** `WelcomeHeroCard` tidak lagi memakai `Transform.scale`
@@ -1034,7 +1081,7 @@ Laporan user: ikon tombol Google (`g_mobiledata`) bukan logo Google; logo resmi 
 Laporan user: halaman login terlalu polos; Google langsung masuk tanpa pilih akun; minta alur profesional (tamu bebas, daftar bagi yang belum punya akun) mengikuti referensi tanpa meniru 100% dan tanpa Apple.
 
 - Layar baru: `LoginHero` (LensRing focusing 88 + SIGAP-NETRA + kartu 3 poin nilai), judul "Selamat datang kembali", `AuthTextField` (label di atas field pil + toggle intip sandi + error inline), tombol Masuk penuh, `OrDivider`, tombol Google outlined, "Lanjutkan sebagai tamu", link "Belum punya akun? Daftar", footer privasi. `login_form.dart` lama dihapus.
-- Sheet daftar (`SignUpSheet`, bottom sheet radiusSheet): Nama opsional + Email + Kata sandi + Konfirmasi; validasi berlapis (field + use case); error Firebase tampil di dalam sheet.
+- Sheet daftar (`SignUpSheet`, bottom sheet radiusSheet): Nama opsional + Email + Kata sandi + Konfirmasi; validasi berlapis (field + use case); error Firebase tampil di dalam sheet. **Sejak 6 Des 2026 diganti halaman penuh `SignUpScreen` (`/daftar`) — lihat entri Batch 5 di atas.**
 - Domain: `AuthRepository` + `signUpWithEmail`/`signInAnonymously`; use case `SignUpWithEmail` (email valid + min 6 + konfirmasi cocok) dan `SignInAnonymously`; `isValidEmail` bersama; `SignInWithEmail` kini menolak format salah dengan kunci l10n.
 - Data: `FirebaseAuthDataSource` + create user (isi displayName) / signInAnonymously; `AuthRepositoryImpl` + fake mengikuti (tamu = `guest-demo` tanpa email). PERLU: aktifkan provider Anonymous di Firebase console.
 - Header akun Pengaturan: identitas utama = displayName → email tersamar → UID (tamu).
