@@ -14,7 +14,7 @@ Aturan yang berlaku sama dengan `docs/ui_refinement_backlog.md`:
   disiapkan untuk pemilik repo.
 - Satu batch satu tema; jangan mencampur refactor yang tidak berhubungan.
 
-**Status:** Batch 1–2 selesai · Batch 3–5 belum · Batch 6 menunggu keputusan owner.
+**Status:** Batch 1–3 selesai · Batch 4–5 belum · Batch 6 menunggu keputusan owner.
 
 ---
 
@@ -96,26 +96,53 @@ skema/rules/device/package.
 
 ---
 
-## Batch 3 — Layar anak (belum)
+## Batch 3 — Layar anak + Pengaturan v4 (selesai 5 Des 2026)
 
 **Masalah:** `BackAppBar` menyatu dengan body (latar sama, elevation 0,
 `scrolledUnderElevation` 0) sehingga tidak ada batas visual; delapan layar
 belum dibatasi `maxContentWidth`; Log Koneksi menampilkan judul ganda
-(AppBar dan tab pertama memakai `eventsTitle`).
+(AppBar dan tab pertama memakai `eventsTitle`); header terasa tinggi; kartu QR
+Wi-Fi lebih kecil dari kartu Sinkronkan; Pengaturan belum di-refactor.
 
 **Pekerjaan:**
 
-- [ ] `BackAppBar`: latar `surface` + hairline bawah (atau
-      `scrolledUnderElevation`) supaya batas judul/konten terbaca.
-- [ ] Wrapper lebar konten diterapkan ke Pengaturan, Detail Perangkat, Kontrol,
-      Detail Riwayat, Log Koneksi, Pasang Wi-Fi, Validasi, Riwayat.
-- [ ] Log Koneksi: hilangkan judul ganda (label tab dipersingkat, key l10n baru).
-- [ ] Padding atas body layar anak diseragamkan.
-- [ ] Test 800×1280 + golden tablet baru (Pengaturan, Validasi).
+- [x] `BackAppBar`: permukaan putih `surfaceContainerLowest` + hairline bawah
+      `outlineVariant`, `elevation`/`scrolledUnderElevation` 0.
+- [x] Widget bersama `ContentWidth` (640 dp, dipusatkan) diterapkan ke
+      Pengaturan, Detail Perangkat, Kontrol, Detail Riwayat, Log Koneksi,
+      Pasang Wi-Fi, Validasi, dan Riwayat.
+- [x] Log Koneksi: tab pertama menjadi **Koneksi** (`eventsTabLabel`),
+      menghilangkan judul ganda dengan app bar.
+- [x] Header akar dirampingkan: padding atas 4 dp, jarak judul→caption 4 dp,
+      padding bawah 12 dp.
+- [x] Tagline Beranda dipersingkat: "Pantau, validasi, dan kelola perangkat".
+- [x] Aksi cepat Perangkat: label **Sinkronkan** (`commandsSyncNowShort`) dan
+      baris `IntrinsicHeight` + `Expanded` sehingga kartu QR Wi-Fi dan
+      Sinkronkan sama tinggi.
+- [x] Avatar Pengaturan: glyph gear penuh (`settings_rounded`) menggantikan
+      inisial "S"/orang, dua varian warna (terang & gradient).
+- [x] Pengaturan di-refactor v4: hero akun bergradient + cincin lensa,
+      eyebrow AKUN, tombol Keluar outlined stadium; header seksi berikon;
+      subtitle menyatu di saklar; kartu Tentang dengan `LogoMark`, tagline,
+      dan versi; `ContentWidth` 640.
+- [x] Test: `child_screen_shell_test` (ContentWidth 390/1000, tinggi
+      diteruskan ke ListView, BackAppBar hairline + tombol kembali), tinggi
+      kartu QR = Sinkronkan, Pengaturan v4 (hero, ikon seksi, kartu Tentang,
+      tablet 640), label tab Koneksi.
+- [x] Golden seluruh suite diregenerasi dan diinspeksi satu per satu.
 
-**Commit:**
+**Bukti verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+`flutter test` **418 lulus** (+11 test baru); `flutter build apk --debug`
+menghasilkan `app-debug.apk`; golden diinspeksi satu per satu. Tanpa perubahan
+skema/rules/device/package.
 
-- `fix(navigation): add visible child app bar and content width`
+**Commit (siap copy-paste oleh owner):**
+
+- `fix(ui): add child app bar boundary and content grid`
+- `feat(settings): rebuild settings as v4 account hero and icon sections`
+- `fix(devices): equalize quick action cards and shorten sync label`
+- `test(ui): cover content width, child app bar, and settings v4`
+- `docs(ui): document child screen shell and settings v4`
 
 ---
 
@@ -177,8 +204,8 @@ terbaru" (AGENTS §8).
 
 ## Keputusan owner yang masih terbuka
 
-1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong).
-2. Header tetap saat scroll (rekomendasi) atau collapse.
+1. Isi header Beranda (tagline brand mockup / subtitle pendek / tetap kosong). **Diputuskan Batch 3: tagline pendek "Pantau, validasi, dan kelola perangkat".**
+2. Header tetap saat scroll (rekomendasi) atau collapse. **Diputuskan Batch 2: tetap.**
 3. Banner status bawah Beranda: pertahankan / hapus / ubah isi.
 4. Warna header: pertahankan sampel mockup + perbaiki dokumen (rekomendasi) atau
    selaraskan ke seed `#4A47D6`.

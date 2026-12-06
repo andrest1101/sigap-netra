@@ -1,5 +1,43 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-05 — Batch 3 UI: layar anak, header ramping, Pengaturan v4
+
+- **Batas visual layar anak:** `BackAppBar` kini berpermukaan putih
+  (`surfaceContainerLowest`) dengan hairline bawah `outlineVariant` dan
+  `elevation`/`scrolledUnderElevation` 0, sehingga judul dan konten tidak lagi
+  menyatu dengan scaffold lavender.
+- **Grid konten:** widget bersama `ContentWidth` (maks 640 dp, dipusatkan)
+  diterapkan ke Pengaturan, Detail Perangkat, Kontrol, Detail Riwayat,
+  Log Koneksi, Pasang Wi-Fi, Validasi, dan Riwayat agar di tablet konten tetap
+  satu kolom terbaca dan sejajar header.
+- **Judul ganda Log Koneksi:** tab pertama kini **Koneksi** (`eventsTabLabel`);
+  app bar tetap "Koneksi dan sinkronisasi".
+- **Header lebih ramping:** padding atas 4 dp, jarak judul→caption 4 dp,
+  padding bawah 12 dp. Tagline Beranda dipersingkat menjadi
+  **"Pantau, validasi, dan kelola perangkat"** (lebih mudah dipahami, satu baris).
+- **Aksi cepat Perangkat:** label **Sinkronkan** (`commandsSyncNowShort`) dan
+  baris `IntrinsicHeight` + `Expanded` sehingga kartu QR Wi-Fi sama tinggi
+  dengan kartu Sinkronkan.
+- **Avatar Pengaturan:** glyph **gear penuh** (`settings_rounded`) menggantikan
+  inisial "S"/ikon orang, dengan dua varian warna (app bar terang & header
+  gradient).
+- **Pengaturan v4:** hero akun bergradient violet dengan cincin lensa, eyebrow
+  AKUN, identitas tersamar, tombol Keluar outlined stadium; header seksi
+  berikon (shield/bel/tune/info); keterangan menyatu sebagai subtitle saklar;
+  kartu Tentang memuat `LogoMark`, tagline, dan versi; body dibatasi 640 dp.
+- **Test baru (+11):** `child_screen_shell_test` (ContentWidth 390/1000 +
+  tinggi diteruskan ke ListView, BackAppBar hairline dan tombol kembali), tinggi
+  kartu QR = Sinkronkan, Pengaturan v4 (hero, ikon seksi, kartu Tentang, tablet
+  640), dan label tab Koneksi.
+- **Golden** seluruh suite (commands, device detail, device tab, history,
+  home, settings, validation) diregenerasi setelah perubahan yang disengaja dan
+  diinspeksi satu per satu.
+- `docs/ui_spec.md` (§ App bar, 5.1, 5.4, 5.6) disinkronkan.
+- Verifikasi: `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **418 lulus** (+11); `flutter build apk --debug` menghasilkan
+  `app-debug.apk` (exit code PowerShell 1 hanya dari peringatan Android x86).
+  Tidak menyentuh skema, rules, protokol perangkat, atau menambah package.
+
 ## 2026-12-05 — Batch 2 UI: tinggi & grid header konsisten
 
 - **Masalah:** tinggi header berbeda antar tab karena Beranda tanpa caption
