@@ -574,7 +574,7 @@
   "deviceEventsTitle": "Kejadian terakhir",
   "deviceCommandsTitle": "Perintah terakhir",
   "deviceCommandsEmpty": "Belum ada perintah yang dikirim dari aplikasi.",
-  "deviceLastSeenLabel": "Terakhir terlihat",
+  "deviceLastSeenLabel": "Terakhir aktif",
   "deviceFirmwareShort": "Firmware {version}",
   "deviceModelShort": "Model {model}",
   "@deviceFirmwareShort": {

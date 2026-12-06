@@ -2321,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceLastSeenLabel.
   ///
   /// In id, this message translates to:
-  /// **'Terakhir terlihat'**
+  /// **'Terakhir aktif'**
   String get deviceLastSeenLabel;
 
   /// No description provided for @deviceFirmwareShort.

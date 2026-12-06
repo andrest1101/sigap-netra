@@ -1251,7 +1251,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada perintah yang dikirim dari aplikasi.';
 
   @override
-  String get deviceLastSeenLabel => 'Terakhir terlihat';
+  String get deviceLastSeenLabel => 'Terakhir aktif';
 
   @override
   String deviceFirmwareShort(String version) {
