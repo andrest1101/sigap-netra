@@ -1,5 +1,42 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-07 — Batch 6: status cache Firestore tampil jujur (offline banner)
+
+- **Satu pembungkus lintas lapisan:** `core/entities/cached_snapshot.dart`
+  (`CachedSnapshot<T>`) membawa data hasil pemetaan **dan** `isFromCache`.
+  Domain, data, dan presentasi memakainya tanpa mengimpor Flutter/Firebase.
+- **Data layer membaca metadata Firestore:** stream perangkat, pembacaan
+  terbaru/detail, antrean validasi, event, dan perintah memakai
+  `.snapshots(includeMetadataChanges: true)` lalu meneruskan
+  `metadata.isFromCache`. Sumber simulasi selalu mengirim `isFromCache: false`;
+  `DetectionPage` mendapat `isFromCache` untuk halaman riwayat.
+- **Presentasi tidak berubah tipe publik:** provider mentah (`raw*Provider`)
+  menyimpan `CachedSnapshot`, sedangkan provider yang dibaca layar tetap
+  `AsyncValue<List<T>>`. Penanda cache dibaca lewat provider terpisah
+  (`devicesFromCacheProvider`, `latestDetectionsFromCacheProvider`,
+  `pendingDetectionsFromCacheProvider`, `eventsFromCacheProvider`,
+  `commandsFromCacheProvider`, `deviceFromCacheProvider`,
+  `detectionFromCacheProvider`) sehingga pemanggil lama dan test tidak perlu
+  tahu soal metadata.
+- **Banner terpasang nyata:** `LargeTitleScaffold` mendapat slot `notice` tetap
+  di bawah header (tidak ikut tergulir). `OfflineBanner` kini tampil di Beranda
+  (cache perangkat **atau** pembacaan), Validasi, Riwayat (flag halaman), dan
+  Perangkat, serta di layar anak detail riwayat, log koneksi, kontrol perintah,
+  detail perangkat, dan QR Wi-Fi. Tombol "Coba lagi" meng-invalidate provider
+  mentah yang benar.
+- **Test baru (+8):** `CachedSnapshot` (default/map), `DetectionPage` (default
+  dan kesetaraan), banner Perangkat untuk snapshot cache vs segar, serta slot
+  `notice` pada `LargeTitleScaffold` (posisi tetap saat konten digulir). Total
+  **443 lulus**, `flutter analyze` bersih, `flutter build apk --debug` berhasil.
+  Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
+## 2026-12-06 — Validasi: gulir vertikal bebas, navigasi antrean lewat panah
+
+- **Konflik gestur dihapus:** `PageView` horizontal yang membungkus seluruh isi kartu diganti satu kartu aktif + tombol panah 48 dp di atas foto (fade + skala tipis, Reduce Motion tanpa transformasi). Drag vertikal di mana pun selalu menggulir; tidak ada lagi swipe ke bawah yang berubah jadi geser kartu.
+- **Dock aksi dirapatkan:** pil keputusan 48 dp (tetap target sentuh minimum) dengan padding 8/12, sehingga area kartu bertambah ±20 dp.
+- **Kartu dirapatkan:** padding panel info dan jarak antar-blok dikurangi tanpa membuang data; foto tetap 4:3 agar nominal uang tidak terpotong.
+- **Test:** test swipe lama diganti test tombol panah + test regresi "drag vertikal di foto menggulir, bukan pindah kartu". Golden Validasi (kartu & langkah berikutnya) diregenerasi dan diinspeksi. Total **435 lulus**, analyze bersih, APK debug terbangun.
+
 ## 2026-12-06 — QR Wi-Fi: halaman profesional + bottom nav disembunyikan
 
 - **Alur fokus penuh:** route `/perangkat/:deviceId/wifi` dipindah keluar

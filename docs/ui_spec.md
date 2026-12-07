@@ -265,9 +265,10 @@ Setiap fungsi aplikasi lama **harus** ada. Centang saat selesai (lihat `progress
 Validasi memakai header gradient ringkas yang sama tingginya dengan Beranda.
 Progres antrean menjadi bagian dari chrome header, bukan dekorasi kartu.
 Filter Gabungan/Uang/Menu-Teks berupa tiga segmen selebar sama dengan ikon +
-label sebaris dan thumb aktif indigo. Kartu pembacaan adalah carousel horizontal
-(satu lembar, maksimal 20 pending terbaru, lazy page builder); geser kiri/kanan
-hanya menjelajahi antrean tanpa menyimpan hasil. Tombol Cocok dan Tidak cocok
+label sebaris dan thumb aktif indigo. Kartu pembacaan menampilkan satu lembar
+aktif (maksimal 20 pending terbaru); tombol panah di atas foto menavigasi
+antrean tanpa menyimpan hasil, sehingga gulir vertikal untuk membaca kartu
+penuh tidak pernah direbut gesture horizontal. Tombol Cocok dan Tidak cocok
 tetap satu-satunya aksi yang mengirim validasi.
 
 - **App bar:** "Validasi" + caption yang **selalu ada** agar tinggi header stabil:
@@ -282,28 +283,29 @@ tetap satu-satunya aksi yang mengirim validasi.
   label utuh pada teks sistem 1,3x. **Seluruh permukaan segmen** (termasuk
   area atas/bawah ikon-label) menjadi target sentuh; implementasi bersama
   `SegmentedTrack`.
-- **Satu lembar kartu:** foto 4:3 menyatu dengan panel "Hasil Pembacaan" dalam
-  satu kontainer radius 20 + hairline, kategori + nama perangkat, nilai besar
-  dengan kotak keyakinan, divider, metrik jarak/waktu baca, lalu catatan info
-  di kaki kartu. Tap foto → detail via Hero `detection-{id}`, tombol zoom di
-  sudut membuka **penampil foto layar penuh** `PhotoViewerScreen`: cubit/geser +
-  ketuk dua kali beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa
-  paket tambahan. Tanpa foto, panel informatif memakai tinggi **ringkas
-  148 dp** (bukan 4:3 foto) dan tetap tumbuh bila teks 1,3x butuh ruang —
-  tidak memaksa konten meluap.
-- **Carousel:** `PageView.builder` lazy dengan `viewportFraction: 0.94` dan
-  `padEnds: true`; kartu aktif **dipusatkan horizontal** dengan jarak kiri dan
-  kanan sama. Tepi kartu tetangga mengintip sebagai isyarat geser dua arah.
-  Petunjuk swipe tidak dirender di layar (ruang dipakai kartu), tetapi
-  tetap dibacakan lewat `Semantics.hint` untuk screen reader. Kartu pendek
-  dipusatkan vertikal, kartu tinggi tetap bisa digulir.
-- **Aksi:** dock bawah ber-surface dengan hairline atas, dua pil 52 dp:
+- **Satu lembar kartu aktif:** foto 4:3 menyatu dengan panel "Hasil Pembacaan"
+  dalam satu kontainer radius 20 + hairline, kategori + nama perangkat, nilai
+  besar dengan kotak keyakinan, divider, metrik jarak/waktu baca, lalu catatan
+  info di kaki kartu. Di atas foto ada tombol panah 48 dp (kiri/kanan) untuk
+  pindah antrean; panah dinonaktifkan/disembunyikan di ujung antrean. Tap foto
+  → detail via Hero `detection-{id}`, tombol zoom di sudut membuka **penampil
+  foto layar penuh** `PhotoViewerScreen`: cubit/geser + ketuk dua kali
+  beranimasi 2,5×, tombol reset saat diperbesar, tutup; tanpa paket tambahan.
+  Tanpa foto, panel informatif memakai tinggi **ringkas 148 dp** (bukan 4:3
+  foto) dan tetap tumbuh bila teks 1,3x butuh ruang — tidak memaksa konten
+  meluap.
+- **Satu kartu + navigasi panah:** hanya kartu aktif yang hidup di tree;
+  perpindahan memakai fade + skala tipis (Reduce Motion: tanpa transformasi)
+  dan memperbarui caption header "N dari M". Kartu pendek dipusatkan vertikal,
+  kartu tinggi (teks 1,3x) bisa digulir penuh. Tidak ada `PageView` horizontal
+  yang membungkus isi kartu, jadi drag ke bawah selalu menggulir.
+- **Aksi:** dock bawah ber-surface dengan hairline atas, dua pil **48 dp**:
   **Cocok** (filled `ok.solid`, kiri) dan **Tidak cocok** (outlined `bad.solid`,
-  kanan). Caption tombol dihapus supaya dock tidak mendominasi layar; catatan
-  jujur pindah ke kaki kartu. **Geser kartu kiri/kanan bukan pintasan penilaian**
-  — hanya berpindah antrean; tombol tetap satu-satunya jalan mengirim
-  validasi. Setelah memilih: snackbar **Urungkan** (5 dtk) dan kartu berikutnya
-  masuk dengan fade + slide 250 ms.
+  kanan). Padding dock dirapatkan (8/12) supaya tidak mendominasi layar; catatan
+  jujur pindah ke kaki kartu. **Navigasi antrean bukan pintasan penilaian** —
+  hanya berpindah antrean; tombol tetap satu-satunya jalan mengirim validasi.
+  Setelah memilih: snackbar **Urungkan** (5 dtk) dan kartu berikutnya masuk
+  dengan fade + slide 250 ms.
 - **Tanpa gambar** (unggah gambar dimatikan): area gambar menjadi panel
   informatif "Gambar tidak diunggah" + ajakan membuka pengaturan privasi;
   validasi tetap bisa.
@@ -410,6 +412,8 @@ Semua widget menerima data lewat parameter; tidak ada akses Firebase di dalamnya
 
 Loading (skeleton) · kosong · error + coba lagi · data dari cache ("data mungkin lama") · alat offline · baterai tidak tersedia · pembacaan tanpa jarak · teks OCR panjang · tanpa gambar · `permission-denied` · koneksi pulih (pembaruan halus, tanpa kedip) · text scale besar.
 
+**Data dari cache (Batch 6).** Status cache berasal dari metadata snapshot Firestore (`metadata.isFromCache`), bukan dari status online perangkat — keduanya bisa berbeda. Selama snapshot berasal dari cache, `OfflineBanner` tampil sebagai chrome tetap: di bawah header tab akar lewat slot `notice` (`LargeTitleScaffold`), dan di baris pertama daftar layar anak. Teksnya: "Mode luring" + "Menampilkan data dari cache perangkat." Halaman riwayat memakai flag `DetectionPage.isFromCache`; banner hilang sendiri saat snapshot segar tiba, tanpa kedip. Banner **tidak** boleh diganti dengan toast atau disembunyikan, karena pengguna bisa mengambil keputusan validasi dari angka lama.
+
 ## 8. Aksesibilitas
 
 `Semantics` label untuk Lens Ring ("Kecocokan 96 persen"), tombol ikon, status chip, dan indikator onboarding ("Halaman N dari 3"); urutan fokus logis; target ≥ 48 dp; tidak mengandalkan warna saja; teks ≥ 14 sp; dukung TalkBack/VoiceOver; aksi geser selalu punya tombol setara. Ilustrasi onboarding dan foto device auth murni dekoratif (`ExcludeSemantics`).
@@ -434,6 +438,6 @@ Loading (skeleton) · kosong · error + coba lagi · data dari cache ("data mung
 | Grafik riwayat                            | ✅ P1 selesai — batang dari `count()` (digambar sendiri, tanpa `fl_chart`; §5.3) |
 | Export CSV/PDF                            | ✅ CSV P1 selesai — 500 terbaru sesuai filter aktif, CSV titik-koma + BOM, consent sebelum menulis berkas (§5.3); PDF P2 |
 | Multi-perangkat                           | P2 (pemilih perangkat di Hero)                           |
-| Mode offline                              | Cache Firestore + banner                                 |
+| Mode offline                              | ✅ Cache Firestore + banner `isFromCache` (7 Des 2026)    |
 | TTS di aplikasi                           | P2 (`flutter_tts`, tombol "Dengarkan")                   |
 | Ambang confidence untuk validasi otomatis | P2 — ditandai terpisah; tidak dihitung dalam % kecocokan |
