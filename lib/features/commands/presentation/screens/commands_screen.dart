@@ -9,6 +9,7 @@ import '../../../../core/widgets/action_tile.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/failure_message.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -43,6 +44,7 @@ class CommandsScreen extends ConsumerWidget {
     final resolvedId = deviceId ?? ref.watch(primaryDeviceIdProvider);
     final commandsAsync = ref.watch(commandsProvider(resolvedId));
     final items = commandsAsync.value ?? const <DeviceCommand>[];
+    final dataFromCache = ref.watch(commandsFromCacheProvider(resolvedId));
     final now = ref.watch(nowProvider)();
 
     return Scaffold(
@@ -52,74 +54,83 @@ class CommandsScreen extends ConsumerWidget {
       ),
       body: ContentWidth(
         child: StateEntrance(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              DesignTokens.spacePage,
-              DesignTokens.spaceMd,
-              DesignTokens.spacePage,
-              DesignTokens.spaceSection,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SectionHeader.inset(
-                title: l10n.commandsQuickActions,
-                dense: true,
-              ),
-              if (resolvedId == null) ...[
-                const _NoDeviceNotice(),
-                const SizedBox(height: DesignTokens.spaceMd),
-              ],
-              SectionCard(
-                divide: true,
-                dividerIndent: DesignTokens.spaceLg,
-                children: [
-                  _actionTile(
-                    context,
-                    ref,
-                    l10n,
-                    resolvedId,
-                    CommandType.syncNow,
-                    l10n.commandsSyncNowBody,
+              if (dataFromCache) const OfflineBanner(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceMd,
+                    DesignTokens.spacePage,
+                    DesignTokens.spaceSection,
                   ),
-                  _actionTile(
-                    context,
-                    ref,
-                    l10n,
-                    resolvedId,
-                    CommandType.speakText,
-                    l10n.commandsSpeakTextBody,
-                  ),
-                  _actionTile(
-                    context,
-                    ref,
-                    l10n,
-                    resolvedId,
-                    CommandType.setVolume,
-                    l10n.commandsSetVolumeBody,
-                  ),
-                  _actionTile(
-                    context,
-                    ref,
-                    l10n,
-                    resolvedId,
-                    CommandType.restart,
-                    l10n.commandsRestartBody,
-                  ),
-                  _actionTile(
-                    context,
-                    ref,
-                    l10n,
-                    resolvedId,
-                    CommandType.reprovision,
-                    l10n.commandsReprovisionBody,
-                  ),
-                ],
-              ),
-              SectionHeader.inset(title: l10n.commandsHistoryTitle),
-              _CommandsHistory(
-                async: commandsAsync,
-                items: items,
-                now: now,
-                onRetry: () => ref.invalidate(commandsProvider(resolvedId)),
+                  children: [
+                    SectionHeader.inset(
+                      title: l10n.commandsQuickActions,
+                      dense: true,
+                    ),
+                    if (resolvedId == null) ...[
+                      const _NoDeviceNotice(),
+                      const SizedBox(height: DesignTokens.spaceMd),
+                    ],
+                    SectionCard(
+                      divide: true,
+                      dividerIndent: DesignTokens.spaceLg,
+                      children: [
+                        _actionTile(
+                          context,
+                          ref,
+                          l10n,
+                          resolvedId,
+                          CommandType.syncNow,
+                          l10n.commandsSyncNowBody,
+                        ),
+                        _actionTile(
+                          context,
+                          ref,
+                          l10n,
+                          resolvedId,
+                          CommandType.speakText,
+                          l10n.commandsSpeakTextBody,
+                        ),
+                        _actionTile(
+                          context,
+                          ref,
+                          l10n,
+                          resolvedId,
+                          CommandType.setVolume,
+                          l10n.commandsSetVolumeBody,
+                        ),
+                        _actionTile(
+                          context,
+                          ref,
+                          l10n,
+                          resolvedId,
+                          CommandType.restart,
+                          l10n.commandsRestartBody,
+                        ),
+                        _actionTile(
+                          context,
+                          ref,
+                          l10n,
+                          resolvedId,
+                          CommandType.reprovision,
+                          l10n.commandsReprovisionBody,
+                        ),
+                      ],
+                    ),
+                    SectionHeader.inset(title: l10n.commandsHistoryTitle),
+                    _CommandsHistory(
+                      async: commandsAsync,
+                      items: items,
+                      now: now,
+                      onRetry: () =>
+                          ref.invalidate(rawCommandsProvider(resolvedId)),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

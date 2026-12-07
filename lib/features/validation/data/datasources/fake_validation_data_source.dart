@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/constants/demo_ids.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../monitoring/data/datasources/fake_detection_data_source.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import '../../domain/repositories/validation_repository.dart';
@@ -22,7 +23,7 @@ class FakeValidationDataSource implements ValidationDataSource {
   List<Detection> get _items => _detections.itemsForTest;
 
   @override
-  Stream<List<Detection>> watchPendingDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchPendingDetections({
     required String deviceId,
     required String deviceName,
     int limit = 20,
@@ -34,12 +35,14 @@ class FakeValidationDataSource implements ValidationDataSource {
           limit: 1000,
         )
         .map(
-          (items) => items
-              .where(
-                (item) => item.validationStatus == ValidationStatus.pending,
-              )
-              .take(limit)
-              .toList(growable: false),
+          (snapshot) => snapshot.map(
+            (items) => items
+                .where(
+                  (item) => item.validationStatus == ValidationStatus.pending,
+                )
+                .take(limit)
+                .toList(growable: false),
+          ),
         );
   }
 

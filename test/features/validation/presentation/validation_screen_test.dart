@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/theme/status_colors.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/domain/repositories/auth_repository.dart';
@@ -68,11 +69,16 @@ class _EmptyDeviceRepository implements DeviceRepository {
   const _EmptyDeviceRepository();
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
-      Stream<List<Device>>.value(const <Device>[]);
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
+      Stream<CachedSnapshot<List<Device>>>.value(
+        const CachedSnapshot(<Device>[]),
+      );
 
   @override
-  Stream<Device?> watchDevice(String deviceId) => Stream<Device?>.value(null);
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      Stream<CachedSnapshot<Device?>>.value(
+        const CachedSnapshot<Device?>(null),
+      );
 }
 
 /// Regression test: tab Validasi pernah gagal render total karena `Expanded`
@@ -158,7 +164,11 @@ void main() {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      // Kartu kedua sampel demo adalah teks tanpa thumbnail.
+      // Kartu kedua sampel demo adalah teks tanpa thumbnail: pindah dulu
+      // lewat tombol panah (hanya kartu aktif yang hidup di tree).
+      await tester.tap(find.byKey(const ValueKey('validation-next-reading')));
+      await tester.pumpAndSettle();
+
       final card = find.byKey(
         const ValueKey('validation-card-det-text-sampul'),
       );
@@ -306,19 +316,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('geser kartu meninjau bacaan tanpa memberi validasi', (
+    testWidgets('tombol panah meninjau bacaan tanpa memberi validasi', (
       tester,
     ) async {
       await pumpValidation(tester);
       await pumpFrames(tester);
 
-      final card = find.byKey(const ValueKey('validation-reading-carousel'));
-      expect(card, findsOneWidget);
+      final next = find.byKey(const ValueKey('validation-next-reading'));
+      expect(next, findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('validation-previous-reading')),
+        findsNothing,
+      );
 
-      await tester.fling(card, const Offset(-320, 0), 1200);
+      await tester.tap(next);
       await tester.pumpAndSettle();
       expect(find.textContaining('2 dari 2'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('validation-next-reading')),
+        findsNothing,
+      );
       expect(find.text('Urungkan'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('drag vertikal di foto menggulir, bukan pindah kartu', (
+      tester,
+    ) async {
+      await pumpValidation(tester);
+      await pumpFrames(tester);
+
+      final photo = find.byType(ValidationPhoto);
+      expect(photo, findsOneWidget);
+      final before = tester.getTopLeft(photo);
+
+      await tester.drag(photo, const Offset(0, -140));
+      await tester.pumpAndSettle();
+
+      // Konten bergerak ke atas (gulir vertikal) dan antrean tetap di kartu 1.
+      expect(tester.getTopLeft(photo).dy, lessThan(before.dy));
+      expect(find.textContaining('2 dari 2'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

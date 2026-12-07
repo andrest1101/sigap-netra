@@ -27,13 +27,20 @@ class DetectionPageCursor extends Equatable {
 
 /// Satu halaman riwayat beserta kursor halaman berikutnya.
 ///
-/// [nextCursor] null berarti tidak ada halaman lagi.
+/// [nextCursor] null berarti tidak ada halaman lagi. [isFromCache] menandai
+/// halaman yang dilayani cache lokal Firestore (luring) agar UI bisa memberi
+/// peringatan "mungkin sudah tidak terbaru".
 class DetectionPage extends Equatable {
-  const DetectionPage({required this.items, this.nextCursor});
+  const DetectionPage({
+    required this.items,
+    this.nextCursor,
+    this.isFromCache = false,
+  });
 
   final List<Detection> items;
   final DetectionPageCursor? nextCursor;
+  final bool isFromCache;
 
   @override
-  List<Object?> get props => [items, nextCursor];
+  List<Object?> get props => [items, nextCursor, isFromCache];
 }

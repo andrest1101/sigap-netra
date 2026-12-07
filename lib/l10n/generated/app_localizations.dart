@@ -1951,8 +1951,20 @@ abstract class AppLocalizations {
   /// No description provided for @validationBrowseHint.
   ///
   /// In id, this message translates to:
-  /// **'Geser kartu untuk melihat bacaan lain'**
+  /// **'Gunakan tombol panah untuk melihat bacaan lain'**
   String get validationBrowseHint;
+
+  /// No description provided for @validationPreviousReading.
+  ///
+  /// In id, this message translates to:
+  /// **'Bacaan sebelumnya'**
+  String get validationPreviousReading;
+
+  /// No description provided for @validationNextReading.
+  ///
+  /// In id, this message translates to:
+  /// **'Bacaan berikutnya'**
+  String get validationNextReading;
 
   /// No description provided for @validationReadAs.
   ///

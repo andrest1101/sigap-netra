@@ -5,9 +5,11 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/staggered_in.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../devices/presentation/providers/devices_providers.dart';
+import '../../monitoring/presentation/providers/monitoring_providers.dart';
 import '../../settings/presentation/widgets/settings_avatar_button.dart';
 import '../../settings/presentation/widgets/simulation_badge.dart';
 import 'widgets/home_failure_text.dart';
@@ -36,6 +38,18 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final devices = ref.watch(myDevicesProvider);
+    final primaryDeviceId = ref.watch(primaryDeviceIdProvider);
+    // Data cache ditandai per stream: perangkat (status online) dan pembacaan
+    // (aktivitas/KPI). Salah satunya dari cache sudah cukup untuk memperingatkan.
+    final dataFromCache =
+        ref.watch(devicesFromCacheProvider) ||
+        (primaryDeviceId != null &&
+            ref.watch(
+              latestDetectionsFromCacheProvider((
+                deviceId: primaryDeviceId,
+                limit: 100,
+              )),
+            ));
 
     return LargeTitleScaffold(
       title: l10n.homeTitle,
@@ -43,6 +57,7 @@ class HomeScreen extends ConsumerWidget {
       // yang selalu ada membuat tinggi header sama dengan tiga tab lain
       // sehingga konten tidak melompat saat berpindah tab.
       tagline: l10n.homeHeaderTagline,
+      notice: dataFromCache ? const OfflineBanner() : null,
       actions: const [
         SimulationBadge(),
         SettingsAvatarButton(onGradient: true),

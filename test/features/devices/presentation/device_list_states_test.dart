@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/errors/app_failure.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
 import 'package:sigap_netra_app/core/time/now_provider.dart';
 import 'package:sigap_netra_app/core/widgets/battery_ring.dart';
@@ -20,23 +21,30 @@ class _EmptyDeviceRepository implements DeviceRepository {
   const _EmptyDeviceRepository();
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
-      Stream<List<Device>>.value(const <Device>[]);
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
+      Stream<CachedSnapshot<List<Device>>>.value(
+        const CachedSnapshot(<Device>[]),
+      );
 
   @override
-  Stream<Device?> watchDevice(String deviceId) => Stream<Device?>.value(null);
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      Stream<CachedSnapshot<Device?>>.value(
+        const CachedSnapshot<Device?>(null),
+      );
 }
 
 class _FailingDeviceRepository implements DeviceRepository {
   const _FailingDeviceRepository();
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
-      Stream<List<Device>>.error(const NetworkUnavailableFailure());
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
+      Stream<CachedSnapshot<List<Device>>>.error(
+        const NetworkUnavailableFailure(),
+      );
 
   @override
-  Stream<Device?> watchDevice(String deviceId) =>
-      Stream<Device?>.error(const NetworkUnavailableFailure());
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      Stream<CachedSnapshot<Device?>>.error(const NetworkUnavailableFailure());
 }
 
 class _OneDeviceRepository implements DeviceRepository {
@@ -45,11 +53,12 @@ class _OneDeviceRepository implements DeviceRepository {
   final Device device;
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
-      Stream.value(<Device>[device]);
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
+      Stream.value(CachedSnapshot(<Device>[device]));
 
   @override
-  Stream<Device?> watchDevice(String deviceId) => Stream.value(device);
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      Stream.value(CachedSnapshot<Device?>(device));
 }
 
 void main() {

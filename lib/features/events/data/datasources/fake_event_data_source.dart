@@ -1,4 +1,5 @@
 import '../../../../core/constants/demo_ids.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device_event.dart';
 import '../../domain/entities/event_page.dart';
 import '../../domain/repositories/event_repository.dart';
@@ -25,14 +26,16 @@ class FakeEventDataSource implements EventDataSource {
   }
 
   @override
-  Stream<List<DeviceEvent>> watchEvents({
+  Stream<CachedSnapshot<List<DeviceEvent>>> watchEvents({
     String? deviceId,
     int limit = 50,
   }) async* {
-    yield _sorted()
-        .where((item) => deviceId == null || item.deviceId == deviceId)
-        .take(limit)
-        .toList(growable: false);
+    yield CachedSnapshot(
+      _sorted()
+          .where((item) => deviceId == null || item.deviceId == deviceId)
+          .take(limit)
+          .toList(growable: false),
+    );
   }
 
   @override

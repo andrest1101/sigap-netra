@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/errors/app_failure.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
@@ -25,21 +26,26 @@ class FakeDeviceRepository implements DeviceRepository {
   Object? errorToEmit;
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) {
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) {
     final error = errorToEmit;
     if (error != null) {
-      return Stream<List<Device>>.error(error);
+      return Stream<CachedSnapshot<List<Device>>>.error(error);
     }
-    return Stream<List<Device>>.multi((controller) {
-      final subscription = _controller.stream.listen(controller.add);
+    return Stream<CachedSnapshot<List<Device>>>.multi((controller) {
+      final subscription = _controller.stream.listen(
+        (devices) => controller.add(CachedSnapshot(devices)),
+      );
       controller.onCancel = subscription.cancel;
     });
   }
 
   @override
-  Stream<Device?> watchDevice(String deviceId) => _controller.stream.map(
-    (devices) => devices.where((d) => d.deviceId == deviceId).firstOrNull,
-  );
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      _controller.stream.map(
+        (devices) => CachedSnapshot(
+          devices.where((d) => d.deviceId == deviceId).firstOrNull,
+        ),
+      );
 
   void emit(List<Device> devices) => _controller.add(devices);
 

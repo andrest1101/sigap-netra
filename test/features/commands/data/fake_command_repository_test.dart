@@ -19,32 +19,36 @@ void main() {
       );
 
       expect(id, isNotEmpty);
-      final command = await source
-          .watchCommand(deviceId: kDemoDeviceId, commandId: id)
-          .first;
+      final command =
+          (await source
+                  .watchCommand(deviceId: kDemoDeviceId, commandId: id)
+                  .first)
+              .data;
       expect(command, isNotNull);
       expect(command!.status, CommandStatus.pending);
       expect(command.requestedBy, kDemoUserId);
     });
 
     test('perintah tak dikenal menghasilkan null', () async {
-      final command = await source
-          .watchCommand(deviceId: kDemoDeviceId, commandId: 'tidak-ada')
-          .first;
+      final command =
+          (await source
+                  .watchCommand(deviceId: kDemoDeviceId, commandId: 'tidak-ada')
+                  .first)
+              .data;
 
       expect(command, isNull);
     });
 
     test('device asing tidak melihat perintah demo', () async {
-      final commands = await source.watchCommands(deviceId: 'dev-asing').first;
+      final commands =
+          (await source.watchCommands(deviceId: 'dev-asing').first).data;
 
       expect(commands, isEmpty);
     });
 
     test('daftar awal berisi dua contoh', () async {
-      final commands = await source
-          .watchCommands(deviceId: kDemoDeviceId)
-          .first;
+      final commands =
+          (await source.watchCommands(deviceId: kDemoDeviceId).first).data;
 
       expect(commands, hasLength(2));
     });

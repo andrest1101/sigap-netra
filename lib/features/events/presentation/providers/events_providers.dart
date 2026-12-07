@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/utils/retry_policy.dart';
 import '../../domain/entities/device_event.dart';
 import '../../domain/repositories/event_repository.dart';
@@ -29,9 +30,24 @@ final getEventsPageProvider = Provider<GetEventsPage>(
 ///
 /// `deviceId` null berarti semua perangkat pengguna (dipakai layar log
 /// koneksi saat dibuka dari luar konteks perangkat).
-final eventsProvider = StreamProvider.autoDispose
-    .family<List<DeviceEvent>, String?>(
+final rawEventsProvider = StreamProvider.autoDispose
+    .family<CachedSnapshot<List<DeviceEvent>>, String?>(
       (ref, deviceId) =>
           ref.watch(watchEventsProvider).call(deviceId: deviceId, limit: 50),
       retry: noRetry,
     );
+
+final eventsProvider = Provider.autoDispose
+    .family<AsyncValue<List<DeviceEvent>>, String?>(
+      (ref, deviceId) => ref
+          .watch(rawEventsProvider(deviceId))
+          .whenData((snapshot) => snapshot.data),
+    );
+
+/// True bila log event yang tampil berasal dari cache lokal.
+final eventsFromCacheProvider = Provider.autoDispose.family<bool, String?>((
+  ref,
+  deviceId,
+) {
+  return ref.watch(rawEventsProvider(deviceId)).value?.isFromCache ?? false;
+});

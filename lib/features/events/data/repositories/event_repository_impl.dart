@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device_event.dart';
 import '../../domain/entities/event_page.dart';
 import '../../domain/repositories/event_repository.dart';
@@ -10,7 +11,10 @@ class EventRepositoryImpl implements EventRepository {
   final EventDataSource _dataSource;
 
   @override
-  Stream<List<DeviceEvent>> watchEvents({String? deviceId, int limit = 50}) {
+  Stream<CachedSnapshot<List<DeviceEvent>>> watchEvents({
+    String? deviceId,
+    int limit = 50,
+  }) {
     return _dataSource.watchEvents(deviceId: deviceId, limit: limit);
   }
 

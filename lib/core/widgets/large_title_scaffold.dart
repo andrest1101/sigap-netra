@@ -36,11 +36,18 @@ class LargeTitleScaffold extends StatelessWidget {
     this.fillRemaining = false,
     this.tagline,
     this.headerProgress,
+    this.notice,
   });
 
   final String title;
   final String? subtitle;
   final Widget body;
+
+  /// Pemberitahuan tetap tepat di bawah header, di atas area bergulir.
+  ///
+  /// Dipakai untuk `OfflineBanner`: data cache harus terlihat tanpa perlu
+  /// menggulir, dan banner tidak boleh ikut hilang saat konten digulir.
+  final Widget? notice;
 
   final List<Widget> actions;
   final Widget? floatingActionButton;
@@ -165,6 +172,7 @@ class LargeTitleScaffold extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
+            if (notice != null) notice!,
             Expanded(
               child: fillRemaining
                   ? StateEntrance(child: body)

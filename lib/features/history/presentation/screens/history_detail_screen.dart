@@ -15,6 +15,7 @@ import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/photo_viewer.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -50,6 +51,14 @@ class HistoryDetailScreen extends ConsumerWidget {
             detectionProvider((deviceId: deviceId, detectionId: detectionId)),
           );
     final detection = detectionAsync?.value;
+    final dataFromCache =
+        deviceId != null &&
+        ref.watch(
+          detectionFromCacheProvider((
+            deviceId: deviceId,
+            detectionId: detectionId,
+          )),
+        );
 
     if (detection == null) {
       // Tiga kemungkinan dibedakan supaya jujur: belum ada perangkat, masih
@@ -65,7 +74,10 @@ class HistoryDetailScreen extends ConsumerWidget {
         body = ErrorView(
           message: _failureText(context, detectionAsync.error!),
           onRetry: () => ref.invalidate(
-            detectionProvider((deviceId: deviceId!, detectionId: detectionId)),
+            rawDetectionProvider((
+              deviceId: deviceId!,
+              detectionId: detectionId,
+            )),
           ),
         );
       } else {
@@ -107,6 +119,7 @@ class HistoryDetailScreen extends ConsumerWidget {
               DesignTokens.spaceSection,
             ),
             children: [
+              if (dataFromCache) const OfflineBanner(),
               _DetailImage(detection: detection),
               const SizedBox(height: DesignTokens.spaceLg),
               Row(

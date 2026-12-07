@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/constants/demo_ids.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device_command.dart';
 import '../../domain/repositories/command_repository.dart';
 import '../repositories/command_repository_impl.dart';
@@ -43,25 +44,29 @@ class FakeCommandDataSource implements CommandDataSource {
       List<DeviceCommand>.unmodifiable(_sorted());
 
   @override
-  Stream<List<DeviceCommand>> watchCommands({
+  Stream<CachedSnapshot<List<DeviceCommand>>> watchCommands({
     required String deviceId,
     int limit = 20,
   }) {
     if (deviceId != kDemoDeviceId) {
-      return Stream<List<DeviceCommand>>.value(const <DeviceCommand>[]);
+      return Stream<CachedSnapshot<List<DeviceCommand>>>.value(
+        const CachedSnapshot(<DeviceCommand>[]),
+      );
     }
     final initial = _sorted().take(limit).toList(growable: false);
-    return Stream<List<DeviceCommand>>.multi((controller) {
-      controller.add(initial);
+    return Stream<CachedSnapshot<List<DeviceCommand>>>.multi((controller) {
+      controller.add(CachedSnapshot(initial));
       final subscription = _controller.stream.listen((_) {
-        controller.add(_sorted().take(limit).toList(growable: false));
+        controller.add(
+          CachedSnapshot(_sorted().take(limit).toList(growable: false)),
+        );
       });
       controller.onCancel = subscription.cancel;
     });
   }
 
   @override
-  Stream<DeviceCommand?> watchCommand({
+  Stream<CachedSnapshot<DeviceCommand?>> watchCommand({
     required String deviceId,
     required String commandId,
   }) {
@@ -72,10 +77,10 @@ class FakeCommandDataSource implements CommandDataSource {
       return null;
     }
 
-    return Stream<DeviceCommand?>.multi((controller) {
-      controller.add(current());
+    return Stream<CachedSnapshot<DeviceCommand?>>.multi((controller) {
+      controller.add(CachedSnapshot(current()));
       final subscription = _controller.stream.listen((_) {
-        controller.add(current());
+        controller.add(CachedSnapshot(current()));
       });
       controller.onCancel = subscription.cancel;
     });

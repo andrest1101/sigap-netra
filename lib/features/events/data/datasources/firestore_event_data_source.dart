@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_paths.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/errors/firebase_error_mapper.dart';
 import '../../domain/entities/device_event.dart';
 import '../../domain/entities/event_page.dart';
@@ -19,20 +20,26 @@ class FirestoreEventDataSource implements EventDataSource {
   final FirebaseFirestore _firestore;
 
   @override
-  Stream<List<DeviceEvent>> watchEvents({String? deviceId, int limit = 50}) {
+  Stream<CachedSnapshot<List<DeviceEvent>>> watchEvents({
+    String? deviceId,
+    int limit = 50,
+  }) {
     if (deviceId == null || deviceId.isEmpty) {
-      return Stream<List<DeviceEvent>>.value(const <DeviceEvent>[]);
+      return Stream<CachedSnapshot<List<DeviceEvent>>>.value(
+        const CachedSnapshot(<DeviceEvent>[]),
+      );
     }
     final snapshots = _firestore
         .collection(eventsCollectionPath(deviceId))
         .orderBy(DeviceEventFields.createdAt, descending: true)
         .limit(limit)
-        .snapshots();
-    return mapFirebaseStreamErrors(snapshots).map(
-      (snapshot) => snapshot.docs
+        .snapshots(includeMetadataChanges: true);
+    return mapFirebaseStreamErrors(snapshots).map((snapshot) {
+      final events = snapshot.docs
           .map((doc) => DeviceEventModel.fromDocument(doc, deviceId: deviceId))
-          .toList(growable: false),
-    );
+          .toList(growable: false);
+      return CachedSnapshot(events, isFromCache: snapshot.metadata.isFromCache);
+    });
   }
 
   @override

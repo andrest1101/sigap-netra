@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_paths.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/errors/firebase_error_mapper.dart';
 import '../../domain/entities/device_command.dart';
 import '../models/device_command_model.dart';
@@ -17,7 +18,7 @@ class FirestoreCommandDataSource implements CommandDataSource {
   final FirebaseFirestore _firestore;
 
   @override
-  Stream<List<DeviceCommand>> watchCommands({
+  Stream<CachedSnapshot<List<DeviceCommand>>> watchCommands({
     required String deviceId,
     int limit = 20,
   }) {
@@ -25,27 +26,36 @@ class FirestoreCommandDataSource implements CommandDataSource {
         .collection(commandsCollectionPath(deviceId))
         .orderBy(DeviceCommandFields.createdAt, descending: true)
         .limit(limit)
-        .snapshots();
-    return mapFirebaseStreamErrors(snapshots).map(
-      (snapshot) => snapshot.docs
+        .snapshots(includeMetadataChanges: true);
+    return mapFirebaseStreamErrors(snapshots).map((snapshot) {
+      final commands = snapshot.docs
           .map(
             (doc) => DeviceCommandModel.fromDocument(doc, deviceId: deviceId),
           )
-          .toList(growable: false),
-    );
+          .toList(growable: false);
+      return CachedSnapshot(
+        commands,
+        isFromCache: snapshot.metadata.isFromCache,
+      );
+    });
   }
 
   @override
-  Stream<DeviceCommand?> watchCommand({
+  Stream<CachedSnapshot<DeviceCommand?>> watchCommand({
     required String deviceId,
     required String commandId,
   }) {
     final snapshots = _firestore
         .doc(commandDocPath(deviceId, commandId))
-        .snapshots();
+        .snapshots(includeMetadataChanges: true);
     return mapFirebaseStreamErrors(snapshots).map((snapshot) {
-      if (!snapshot.exists) return null;
-      return DeviceCommandModel.fromDocument(snapshot, deviceId: deviceId);
+      final command = snapshot.exists
+          ? DeviceCommandModel.fromDocument(snapshot, deviceId: deviceId)
+          : null;
+      return CachedSnapshot(
+        command,
+        isFromCache: snapshot.metadata.isFromCache,
+      );
     });
   }
 

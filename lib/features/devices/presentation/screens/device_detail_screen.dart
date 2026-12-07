@@ -16,6 +16,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/logo_mark.dart';
 import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -89,7 +90,11 @@ class DeviceDetailScreen extends ConsumerWidget {
                 }
                 return KeyedSubtree(
                   key: ValueKey('device-detail-data-${device.deviceId}'),
-                  child: _DeviceDetailBody(device: device, now: now),
+                  child: _DeviceDetailBody(
+                    device: device,
+                    now: now,
+                    isFromCache: ref.watch(deviceFromCacheProvider(deviceId)),
+                  ),
                 );
               },
             ),
@@ -101,10 +106,17 @@ class DeviceDetailScreen extends ConsumerWidget {
 }
 
 class _DeviceDetailBody extends StatelessWidget {
-  const _DeviceDetailBody({required this.device, required this.now});
+  const _DeviceDetailBody({
+    required this.device,
+    required this.now,
+    required this.isFromCache,
+  });
 
   final Device device;
   final DateTime now;
+
+  /// Data berasal dari cache lokal; banner peringatan ditampilkan di atas.
+  final bool isFromCache;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +138,7 @@ class _DeviceDetailBody extends StatelessWidget {
         DesignTokens.spaceSection,
       ),
       children: [
+        if (isFromCache) const OfflineBanner(),
         Container(
           padding: const EdgeInsets.all(DesignTokens.spacePage),
           decoration: BoxDecoration(

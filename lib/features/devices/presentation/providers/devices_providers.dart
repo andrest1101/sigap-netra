@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/retry_policy.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -63,11 +64,16 @@ final tickProvider = StreamProvider.autoDispose<int>((ref) {
 /// daftar perangkat memang tidak boleh dibaca non-anggota (skema bagian 3).
 ///
 /// Retry otomatis dimatikan agar state error benar-benar tampil di UI.
-final rawDevicesProvider = StreamProvider.autoDispose<List<Device>>((ref) {
-  final uid = ref.watch(currentUserProvider)?.uid;
-  if (uid == null) return Stream<List<Device>>.value(const <Device>[]);
-  return ref.watch(watchMyDevicesProvider).call(uid: uid);
-}, retry: noRetry);
+final rawDevicesProvider =
+    StreamProvider.autoDispose<CachedSnapshot<List<Device>>>((ref) {
+      final uid = ref.watch(currentUserProvider)?.uid;
+      if (uid == null) {
+        return Stream<CachedSnapshot<List<Device>>>.value(
+          const CachedSnapshot(<Device>[]),
+        );
+      }
+      return ref.watch(watchMyDevicesProvider).call(uid: uid);
+    }, retry: noRetry);
 
 /// Daftar perangkat milik pengguna dengan status konektivitas yang dihitung
 /// ulang setiap detak.
@@ -77,8 +83,15 @@ final myDevicesProvider = Provider.autoDispose<AsyncValue<List<Device>>>((ref) {
 
   final now = ref.watch(nowProvider)();
   return raw.whenData(
-    (devices) => [for (final device in devices) device.withConnectivity(now)],
+    (snapshot) => [
+      for (final device in snapshot.data) device.withConnectivity(now),
+    ],
   );
+});
+
+/// True bila daftar perangkat yang tampil berasal dari cache lokal.
+final devicesFromCacheProvider = Provider.autoDispose<bool>((ref) {
+  return ref.watch(rawDevicesProvider).value?.isFromCache ?? false;
 });
 
 /// Detail satu perangkat dengan status konektivitas yang dihitung ulang.
@@ -88,17 +101,23 @@ final deviceProvider = Provider.autoDispose.family<AsyncValue<Device?>, String>(
     ref.watch(tickProvider);
 
     final now = ref.watch(nowProvider)();
-    return raw.whenData((device) => device?.withConnectivity(now));
+    return raw.whenData((snapshot) => snapshot.data?.withConnectivity(now));
   },
 );
 
-/// Stream mentah satu perangkat.
-final rawDeviceProvider = StreamProvider.autoDispose.family<Device?, String>((
+/// True bila detail perangkat yang tampil berasal dari cache lokal.
+final deviceFromCacheProvider = Provider.autoDispose.family<bool, String>((
   ref,
   deviceId,
 ) {
-  return ref.watch(watchDeviceProvider).call(deviceId);
-}, retry: noRetry);
+  return ref.watch(rawDeviceProvider(deviceId)).value?.isFromCache ?? false;
+});
+
+/// Stream mentah satu perangkat.
+final rawDeviceProvider = StreamProvider.autoDispose
+    .family<CachedSnapshot<Device?>, String>((ref, deviceId) {
+      return ref.watch(watchDeviceProvider).call(deviceId);
+    }, retry: noRetry);
 
 /// Cache nama perangkat untuk join di data layer.
 ///

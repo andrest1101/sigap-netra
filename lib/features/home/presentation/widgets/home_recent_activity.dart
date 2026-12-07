@@ -53,7 +53,7 @@ class RecentActivitySection extends ConsumerWidget {
           _ActivityError(
             message: homeFailureText(context, latest.error!),
             onRetry: () => ref.invalidate(
-              latestDetectionsProvider((deviceId: deviceId!, limit: 100)),
+              rawLatestDetectionsProvider((deviceId: deviceId!, limit: 100)),
             ),
           )
         else if (items.isEmpty)

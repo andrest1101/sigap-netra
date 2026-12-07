@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device_command.dart';
 import '../../domain/repositories/command_repository.dart';
 import '../datasources/command_data_source.dart';
@@ -9,7 +10,7 @@ class CommandRepositoryImpl implements CommandRepository {
   final CommandDataSource _dataSource;
 
   @override
-  Stream<List<DeviceCommand>> watchCommands({
+  Stream<CachedSnapshot<List<DeviceCommand>>> watchCommands({
     required String deviceId,
     int limit = 20,
   }) {
@@ -17,7 +18,7 @@ class CommandRepositoryImpl implements CommandRepository {
   }
 
   @override
-  Stream<DeviceCommand?> watchCommand({
+  Stream<CachedSnapshot<DeviceCommand?>> watchCommand({
     required String deviceId,
     required String commandId,
   }) {

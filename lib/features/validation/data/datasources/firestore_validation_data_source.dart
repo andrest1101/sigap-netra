@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_paths.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/errors/firebase_error_mapper.dart';
 import '../../../monitoring/data/models/detection_model.dart';
 import '../../../monitoring/domain/entities/detection.dart';
@@ -24,7 +25,7 @@ class FirestoreValidationDataSource implements ValidationDataSource {
   }
 
   @override
-  Stream<List<Detection>> watchPendingDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchPendingDetections({
     required String deviceId,
     required String deviceName,
     int limit = 20,
@@ -36,9 +37,9 @@ class FirestoreValidationDataSource implements ValidationDataSource {
         )
         .orderBy(DetectionFields.createdAt, descending: true)
         .limit(limit)
-        .snapshots();
-    return mapFirebaseStreamErrors(snapshots).map(
-      (snapshot) => snapshot.docs
+        .snapshots(includeMetadataChanges: true);
+    return mapFirebaseStreamErrors(snapshots).map((snapshot) {
+      final detections = snapshot.docs
           .map(
             (doc) => DetectionModel.fromDocument(
               doc,
@@ -46,8 +47,12 @@ class FirestoreValidationDataSource implements ValidationDataSource {
               deviceName: deviceName,
             ),
           )
-          .toList(growable: false),
-    );
+          .toList(growable: false);
+      return CachedSnapshot(
+        detections,
+        isFromCache: snapshot.metadata.isFromCache,
+      );
+    });
   }
 
   @override

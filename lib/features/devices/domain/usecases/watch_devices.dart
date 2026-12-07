@@ -1,5 +1,6 @@
-import '../entities/device.dart';
-import '../repositories/device_repository.dart';
+import '../../../../core/entities/cached_snapshot.dart';
+import '../../domain/entities/device.dart';
+import '../../domain/repositories/device_repository.dart';
 
 /// Memantau daftar perangkat milik pengguna untuk Beranda dan Perangkat.
 class WatchMyDevices {
@@ -7,7 +8,7 @@ class WatchMyDevices {
 
   final DeviceRepository _repository;
 
-  Stream<List<Device>> call({required String uid}) =>
+  Stream<CachedSnapshot<List<Device>>> call({required String uid}) =>
       _repository.watchMyDevices(uid: uid);
 }
 
@@ -17,5 +18,6 @@ class WatchDevice {
 
   final DeviceRepository _repository;
 
-  Stream<Device?> call(String deviceId) => _repository.watchDevice(deviceId);
+  Stream<CachedSnapshot<Device?>> call(String deviceId) =>
+      _repository.watchDevice(deviceId);
 }

@@ -121,6 +121,7 @@ class FirestoreHistoryDataSource implements HistoryDataSource {
       nextCursor: hasMore && items.isNotEmpty
           ? DetectionPageCursor.fromDetection(items.last)
           : null,
+      isFromCache: snapshot.metadata.isFromCache,
     );
   }
 

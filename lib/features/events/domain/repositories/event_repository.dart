@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/device_event.dart';
 import '../entities/event_page.dart';
 
@@ -8,7 +9,10 @@ import '../entities/event_page.dart';
 /// mentah tanpa mengasumsikan daftar tertutup.
 abstract interface class EventRepository {
   /// Memantau event terbaru satu perangkat, terbaru dulu.
-  Stream<List<DeviceEvent>> watchEvents({String? deviceId, int limit = 50});
+  Stream<CachedSnapshot<List<DeviceEvent>>> watchEvents({
+    String? deviceId,
+    int limit = 50,
+  });
 
   /// Mengambil satu halaman event sesuai filter severity.
   ///

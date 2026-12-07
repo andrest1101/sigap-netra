@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/device_command.dart';
 import '../repositories/command_repository.dart';
 
@@ -7,7 +8,10 @@ class WatchCommands {
 
   final CommandRepository _repository;
 
-  Stream<List<DeviceCommand>> call({required String deviceId, int limit = 20}) {
+  Stream<CachedSnapshot<List<DeviceCommand>>> call({
+    required String deviceId,
+    int limit = 20,
+  }) {
     return _repository.watchCommands(deviceId: deviceId, limit: limit);
   }
 }
@@ -18,7 +22,7 @@ class WatchCommand {
 
   final CommandRepository _repository;
 
-  Stream<DeviceCommand?> call({
+  Stream<CachedSnapshot<DeviceCommand?>> call({
     required String deviceId,
     required String commandId,
   }) {

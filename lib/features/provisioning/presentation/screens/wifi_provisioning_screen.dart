@@ -13,6 +13,7 @@ import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/lens_ring.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/segmented_track.dart';
@@ -203,6 +204,7 @@ class _WifiProvisioningScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final dataFromCache = ref.watch(deviceFromCacheProvider(widget.deviceId));
 
     // Detak pertama setelah pemindaian: `lastSeen` maju melewati patokan →
     // alat benar-benar hidup di jaringan baru. Dibaca lewat stream dokumen
@@ -265,6 +267,7 @@ class _WifiProvisioningScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (dataFromCache) const OfflineBanner(),
                 Expanded(
                   child: SingleChildScrollView(
                     controller: _scrollController,

@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/device_event.dart';
 import '../entities/event_page.dart';
 import '../repositories/event_repository.dart';
@@ -8,7 +9,10 @@ class WatchEvents {
 
   final EventRepository _repository;
 
-  Stream<List<DeviceEvent>> call({String? deviceId, int limit = 50}) {
+  Stream<CachedSnapshot<List<DeviceEvent>>> call({
+    String? deviceId,
+    int limit = 50,
+  }) {
     return _repository.watchEvents(deviceId: deviceId, limit: limit);
   }
 }

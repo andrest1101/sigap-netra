@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/utils/retry_policy.dart';
 import '../../domain/entities/detection.dart';
 import '../../domain/repositories/detection_repository.dart';
@@ -23,17 +24,37 @@ final watchLatestDetectionsProvider = Provider<WatchLatestDetections>(
 ///
 /// Family memakai record Dart `(deviceId, limit)`; record punya kesetaraan
 /// struktural sehingga kunci family stabil antar rebuild.
-final latestDetectionsProvider = StreamProvider.autoDispose
-    .family<List<Detection>, ({String deviceId, int limit})>(
+final rawLatestDetectionsProvider = StreamProvider.autoDispose
+    .family<CachedSnapshot<List<Detection>>, ({String deviceId, int limit})>(
       (ref, query) => ref
           .watch(watchLatestDetectionsProvider)
           .call(deviceId: query.deviceId, limit: query.limit),
       retry: noRetry,
     );
 
+/// Pembacaan terbaru tanpa pembungkus cache — tipe publik lama dipertahankan
+/// agar layar tidak perlu tahu soal metadata Firestore.
+final latestDetectionsProvider = Provider.autoDispose
+    .family<AsyncValue<List<Detection>>, ({String deviceId, int limit})>(
+      (ref, query) => ref
+          .watch(rawLatestDetectionsProvider(query))
+          .whenData((snapshot) => snapshot.data),
+    );
+
+/// True bila pembacaan terbaru yang tampil berasal dari cache lokal.
+final latestDetectionsFromCacheProvider = Provider.autoDispose
+    .family<bool, ({String deviceId, int limit})>(
+      (ref, query) =>
+          ref.watch(rawLatestDetectionsProvider(query)).value?.isFromCache ??
+          false,
+    );
+
 /// Satu pembacaan realtime untuk layar detail: satu dokumen, bukan halaman.
-final detectionProvider = StreamProvider.autoDispose
-    .family<Detection?, ({String deviceId, String detectionId})>(
+final rawDetectionProvider = StreamProvider.autoDispose
+    .family<
+      CachedSnapshot<Detection?>,
+      ({String deviceId, String detectionId})
+    >(
       (ref, query) => ref
           .watch(detectionRepositoryProvider)
           .watchDetection(
@@ -41,4 +62,18 @@ final detectionProvider = StreamProvider.autoDispose
             detectionId: query.detectionId,
           ),
       retry: noRetry,
+    );
+
+final detectionProvider = Provider.autoDispose
+    .family<AsyncValue<Detection?>, ({String deviceId, String detectionId})>(
+      (ref, query) => ref
+          .watch(rawDetectionProvider(query))
+          .whenData((snapshot) => snapshot.data),
+    );
+
+/// True bila detail pembacaan yang tampil berasal dari cache lokal.
+final detectionFromCacheProvider = Provider.autoDispose
+    .family<bool, ({String deviceId, String detectionId})>(
+      (ref, query) =>
+          ref.watch(rawDetectionProvider(query)).value?.isFromCache ?? false,
     );

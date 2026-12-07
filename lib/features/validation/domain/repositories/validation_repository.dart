@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import 'validation_summary.dart';
 
@@ -12,7 +13,7 @@ abstract interface class ValidationRepository {
   ///
   /// Selalu per perangkat: schema tidak memakai collection group lintas
   /// perangkat (`docs/firestore_schema.md` bagian 2).
-  Stream<List<Detection>> watchPendingDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchPendingDetections({
     required String deviceId,
     int limit = 20,
   });

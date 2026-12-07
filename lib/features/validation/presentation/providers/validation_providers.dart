@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/utils/retry_policy.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import '../../domain/repositories/validation_repository.dart';
@@ -34,11 +35,33 @@ final undoValidationProvider = Provider<UndoValidation>(
 
 /// Antrean validasi satu perangkat: hanya pembacaan berstatus `pending`,
 /// terbaru dulu.
-final pendingDetectionsProvider = StreamProvider.autoDispose
-    .family<List<Detection>, String>(
+///
+/// Provider publik mengembalikan daftar polos agar layar tidak bergantung
+/// pada metadata Firestore; status cache dibaca lewat
+/// [pendingDetectionsFromCacheProvider].
+final rawPendingDetectionsProvider = StreamProvider.autoDispose
+    .family<CachedSnapshot<List<Detection>>, String>(
       (ref, deviceId) =>
           ref.watch(watchPendingDetectionsProvider).call(deviceId: deviceId),
       retry: noRetry,
+    );
+
+final pendingDetectionsProvider = Provider.autoDispose
+    .family<AsyncValue<List<Detection>>, String>(
+      (ref, deviceId) => ref
+          .watch(rawPendingDetectionsProvider(deviceId))
+          .whenData((snapshot) => snapshot.data),
+    );
+
+/// True bila antrean validasi yang tampil berasal dari cache lokal.
+final pendingDetectionsFromCacheProvider = Provider.autoDispose
+    .family<bool, String>(
+      (ref, deviceId) =>
+          ref
+              .watch(rawPendingDetectionsProvider(deviceId))
+              .value
+              ?.isFromCache ??
+          false,
     );
 
 /// Ringkasan validasi manusia satu perangkat (`matches`/`mismatches`/`pending`).

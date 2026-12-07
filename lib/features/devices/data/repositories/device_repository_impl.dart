@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device.dart';
 import '../../domain/repositories/device_repository.dart';
 import '../datasources/device_data_source.dart';
@@ -9,10 +10,10 @@ class DeviceRepositoryImpl implements DeviceRepository {
   final DeviceDataSource _dataSource;
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
       _dataSource.watchMyDevices(uid: uid);
 
   @override
-  Stream<Device?> watchDevice(String deviceId) =>
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
       _dataSource.watchDevice(deviceId);
 }

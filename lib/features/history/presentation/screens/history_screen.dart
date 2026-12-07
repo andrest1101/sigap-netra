@@ -18,6 +18,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -90,6 +91,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ? l10n.historyStoredCountMore(items.length)
                 : l10n.historyStoredCount(items.length)
           : l10n.historyHeaderSubtitle,
+      notice: page?.value?.isFromCache == true ? const OfflineBanner() : null,
       fillRemaining: true,
       actions: [
         const SimulationBadge(),
