@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/widgets/action_tile.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
@@ -19,13 +20,15 @@ class _EmptyDeviceRepository implements DeviceRepository {
   const _EmptyDeviceRepository();
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) async* {
-    yield const [];
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({
+    required String uid,
+  }) async* {
+    yield const CachedSnapshot<List<Device>>([]);
   }
 
   @override
-  Stream<Device?> watchDevice(String deviceId) async* {
-    yield null;
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) async* {
+    yield const CachedSnapshot<Device?>(null);
   }
 }
 

@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/detection.dart';
 import '../../domain/repositories/detection_repository.dart';
 import '../datasources/detection_data_source.dart';
@@ -16,7 +17,7 @@ class DetectionRepositoryImpl implements DetectionRepository {
   final String Function(String deviceId) deviceNameOf;
 
   @override
-  Stream<List<Detection>> watchLatestDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchLatestDetections({
     required String deviceId,
     int limit = 10,
   }) {
@@ -28,7 +29,7 @@ class DetectionRepositoryImpl implements DetectionRepository {
   }
 
   @override
-  Stream<Detection?> watchDetection({
+  Stream<CachedSnapshot<Detection?>> watchDetection({
     required String deviceId,
     required String detectionId,
   }) {

@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/device_command.dart';
 
 /// Kontrak repository perintah pada domain.
@@ -8,13 +9,13 @@ import '../entities/device_command.dart';
 /// Wi-Fi (lihat [DeviceCommand.buildPayload]).
 abstract interface class CommandRepository {
   /// Memantau status perintah terbaru satu perangkat, terbaru dulu.
-  Stream<List<DeviceCommand>> watchCommands({
+  Stream<CachedSnapshot<List<DeviceCommand>>> watchCommands({
     required String deviceId,
     int limit = 20,
   });
 
   /// Memantau satu perintah untuk layar status pengiriman.
-  Stream<DeviceCommand?> watchCommand({
+  Stream<CachedSnapshot<DeviceCommand?>> watchCommand({
     required String deviceId,
     required String commandId,
   });

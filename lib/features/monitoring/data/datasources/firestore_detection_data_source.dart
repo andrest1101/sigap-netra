@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_paths.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/errors/firebase_error_mapper.dart';
 import '../models/detection_model.dart';
 import 'detection_data_source.dart';
@@ -18,7 +19,7 @@ class FirestoreDetectionDataSource implements DetectionDataSource {
   final FirebaseFirestore _firestore;
 
   @override
-  Stream<List<Detection>> watchLatestDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchLatestDetections({
     required String deviceId,
     required String deviceName,
     int limit = 10,
@@ -27,9 +28,9 @@ class FirestoreDetectionDataSource implements DetectionDataSource {
         .collection(detectionsCollectionPath(deviceId))
         .orderBy(DetectionFields.createdAt, descending: true)
         .limit(limit)
-        .snapshots();
-    return mapFirebaseStreamErrors(snapshots).map(
-      (snapshot) => snapshot.docs
+        .snapshots(includeMetadataChanges: true);
+    return mapFirebaseStreamErrors(snapshots).map((snapshot) {
+      final detections = snapshot.docs
           .map(
             (doc) => DetectionModel.fromDocument(
               doc,
@@ -37,12 +38,16 @@ class FirestoreDetectionDataSource implements DetectionDataSource {
               deviceName: deviceName,
             ),
           )
-          .toList(growable: false),
-    );
+          .toList(growable: false);
+      return CachedSnapshot(
+        detections,
+        isFromCache: snapshot.metadata.isFromCache,
+      );
+    });
   }
 
   @override
-  Stream<Detection?> watchDetection({
+  Stream<CachedSnapshot<Detection?>> watchDetection({
     required String deviceId,
     required String deviceName,
     required String detectionId,
@@ -50,15 +55,16 @@ class FirestoreDetectionDataSource implements DetectionDataSource {
     // Satu dokumen saja: biaya baca 1 + perubahan, bukan seluruh halaman.
     final snapshots = _firestore
         .doc(detectionDocPath(deviceId, detectionId))
-        .snapshots();
-    return mapFirebaseStreamErrors(snapshots).map(
-      (doc) => doc.exists
+        .snapshots(includeMetadataChanges: true);
+    return mapFirebaseStreamErrors(snapshots).map((doc) {
+      final detection = doc.exists
           ? DetectionModel.fromDocument(
               doc,
               deviceId: deviceId,
               deviceName: deviceName,
             )
-          : null,
-    );
+          : null;
+      return CachedSnapshot(detection, isFromCache: doc.metadata.isFromCache);
+    });
   }
 }

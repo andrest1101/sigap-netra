@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import '../repositories/validation_repository.dart';
 import '../repositories/validation_summary.dart';
@@ -21,7 +22,10 @@ class WatchPendingDetections {
 
   final ValidationRepository _repository;
 
-  Stream<List<Detection>> call({required String deviceId, int limit = 20}) {
+  Stream<CachedSnapshot<List<Detection>>> call({
+    required String deviceId,
+    int limit = 20,
+  }) {
     return _repository.watchPendingDetections(deviceId: deviceId, limit: limit);
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/constants/demo_ids.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/detection.dart';
 import '../../domain/repositories/detection_repository.dart';
 import '../repositories/detection_repository_impl.dart';
@@ -36,32 +37,38 @@ class FakeDetectionDataSource implements DetectionDataSource {
   }
 
   @override
-  Stream<List<Detection>> watchLatestDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchLatestDetections({
     required String deviceId,
     required String deviceName,
     int limit = 10,
   }) {
     if (deviceId != kDemoDeviceId) {
-      return Stream<List<Detection>>.value(const <Detection>[]);
+      return Stream<CachedSnapshot<List<Detection>>>.value(
+        const CachedSnapshot(<Detection>[]),
+      );
     }
     final sorted = _sorted(_items).take(limit).toList(growable: false);
-    return Stream<List<Detection>>.multi((controller) {
-      controller.add(sorted);
+    return Stream<CachedSnapshot<List<Detection>>>.multi((controller) {
+      controller.add(CachedSnapshot(sorted));
       final subscription = _controller.stream.listen((items) {
-        controller.add(_sorted(items).take(limit).toList(growable: false));
+        controller.add(
+          CachedSnapshot(_sorted(items).take(limit).toList(growable: false)),
+        );
       });
       controller.onCancel = subscription.cancel;
     });
   }
 
   @override
-  Stream<Detection?> watchDetection({
+  Stream<CachedSnapshot<Detection?>> watchDetection({
     required String deviceId,
     required String deviceName,
     required String detectionId,
   }) {
     if (deviceId != kDemoDeviceId) {
-      return Stream<Detection?>.value(null);
+      return Stream<CachedSnapshot<Detection?>>.value(
+        const CachedSnapshot<Detection?>(null),
+      );
     }
 
     Detection? current() {
@@ -71,10 +78,10 @@ class FakeDetectionDataSource implements DetectionDataSource {
       return null;
     }
 
-    return Stream<Detection?>.multi((controller) {
-      controller.add(current());
+    return Stream<CachedSnapshot<Detection?>>.multi((controller) {
+      controller.add(CachedSnapshot(current()));
       final subscription = _controller.stream.listen((_) {
-        controller.add(current());
+        controller.add(CachedSnapshot(current()));
       });
       controller.onCancel = subscription.cancel;
     });

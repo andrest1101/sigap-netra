@@ -12,7 +12,7 @@ void main() {
     final repository = FakeDeviceRepositoryImpl(dataSource);
 
     for (final uid in <String>[kDemoUserId, 'user-lain', 'guest-demo']) {
-      final devices = await repository.watchMyDevices(uid: uid).first;
+      final devices = (await repository.watchMyDevices(uid: uid).first).data;
       expect(
         devices.map((device) => device.deviceId),
         <String>[kDemoDeviceId],
@@ -26,9 +26,9 @@ void main() {
     addTearDown(dataSource.dispose);
     final repository = FakeDeviceRepositoryImpl(dataSource);
 
-    final device = await repository.watchDevice(kDemoDeviceId).first;
+    final device = (await repository.watchDevice(kDemoDeviceId).first).data;
     expect(device?.deviceId, kDemoDeviceId);
     expect(device?.name, kDemoDeviceName);
-    expect(await repository.watchDevice('perangkat-lain').first, isNull);
+    expect((await repository.watchDevice('perangkat-lain').first).data, isNull);
   });
 }

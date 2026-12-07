@@ -12,6 +12,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -43,11 +44,13 @@ class DeviceListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final devices = ref.watch(myDevicesProvider);
+    final dataFromCache = ref.watch(devicesFromCacheProvider);
     final now = ref.watch(nowProvider)();
 
     return LargeTitleScaffold(
       title: l10n.devicesTitle,
       tagline: l10n.devicesHeaderSubtitle,
+      notice: dataFromCache ? const OfflineBanner() : null,
       actions: [
         const SimulationBadge(),
         IconButton(
@@ -657,7 +660,7 @@ class _EventsSection extends ConsumerWidget {
     } else if (async.hasError && !async.hasValue) {
       content = _ActivityError(
         error: async.error,
-        onRetry: () => ref.invalidate(eventsProvider(deviceId)),
+        onRetry: () => ref.invalidate(rawEventsProvider(deviceId)),
       );
     } else if (items.isEmpty) {
       content = _ActivityEmpty(message: l10n.eventsEmptyBody);
@@ -711,7 +714,7 @@ class _CommandsSection extends ConsumerWidget {
     } else if (async.hasError && !async.hasValue) {
       content = _ActivityError(
         error: async.error,
-        onRetry: () => ref.invalidate(commandsProvider(deviceId)),
+        onRetry: () => ref.invalidate(rawCommandsProvider(deviceId)),
       );
     } else if (items.isEmpty) {
       content = _ActivityEmpty(message: l10n.deviceCommandsEmpty);

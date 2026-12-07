@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/theme/app_theme.dart';
 import 'package:sigap_netra_app/core/theme/status_colors.dart';
 import 'package:sigap_netra_app/core/widgets/confirm_sheet.dart';
@@ -26,11 +27,16 @@ class _EmptyDeviceRepository implements DeviceRepository {
   const _EmptyDeviceRepository();
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
-      Stream<List<Device>>.value(const <Device>[]);
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
+      Stream<CachedSnapshot<List<Device>>>.value(
+        const CachedSnapshot(<Device>[]),
+      );
 
   @override
-  Stream<Device?> watchDevice(String deviceId) => Stream<Device?>.value(null);
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
+      Stream<CachedSnapshot<Device?>>.value(
+        const CachedSnapshot<Device?>(null),
+      );
 }
 
 /// Rekaman pemanggilan berbagi: membuktikan consent dihormati, isi CSV, dan

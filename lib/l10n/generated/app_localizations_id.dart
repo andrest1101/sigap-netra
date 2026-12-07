@@ -1023,7 +1023,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationFilterText => 'Menu/Teks';
 
   @override
-  String get validationBrowseHint => 'Geser kartu untuk melihat bacaan lain';
+  String get validationBrowseHint =>
+      'Gunakan tombol panah untuk melihat bacaan lain';
+
+  @override
+  String get validationPreviousReading => 'Bacaan sebelumnya';
+
+  @override
+  String get validationNextReading => 'Bacaan berikutnya';
 
   @override
   String get validationReadAs => 'TERBACA SEBAGAI';

@@ -120,6 +120,35 @@ void main() {
       expect(find.text('Riwayat'), findsOneWidget);
       expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
     });
+
+    testWidgets('notice tampil di bawah header dan tidak ikut menggulir', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: LargeTitleScaffold(
+            title: 'Riwayat',
+            notice: const Text('Mode luring'),
+            body: const SizedBox(height: 2000),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final headerBottom = tester.getBottomLeft(find.byType(GradientHeader)).dy;
+      final noticeTop = tester.getTopLeft(find.text('Mode luring')).dy;
+      expect(noticeTop, greaterThanOrEqualTo(headerBottom));
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -320),
+      );
+      await tester.pumpAndSettle();
+
+      // Banner adalah chrome tetap: menggulir konten tidak memindahkannya.
+      expect(tester.getTopLeft(find.text('Mode luring')).dy, noticeTop);
+    });
   });
 
   group('LargeTitleScaffold header gradient', () {

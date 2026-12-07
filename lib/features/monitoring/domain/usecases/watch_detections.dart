@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/detection.dart';
 import '../repositories/detection_repository.dart';
 
@@ -7,7 +8,10 @@ class WatchLatestDetections {
 
   final DetectionRepository _repository;
 
-  Stream<List<Detection>> call({required String deviceId, int limit = 10}) {
+  Stream<CachedSnapshot<List<Detection>>> call({
+    required String deviceId,
+    int limit = 10,
+  }) {
     return _repository.watchLatestDetections(deviceId: deviceId, limit: limit);
   }
 }

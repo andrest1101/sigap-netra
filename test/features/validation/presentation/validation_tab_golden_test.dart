@@ -118,26 +118,22 @@ void main() {
       );
     });
 
-    testWidgets('light: petunjuk geser kartu untuk meninjau bacaan', (
+    testWidgets('light: tombol panah meninjau bacaan berikutnya', (
       tester,
     ) async {
       final graph = await pumpValidation(tester);
       await pumpFrames(tester);
       await settleThumbnails(tester, graph, find.byType(ValidationScreen));
 
-      // Geser ke kiri untuk berpindah ke pembacaan berikutnya tanpa menilai.
-      await tester.fling(
-        find.byKey(const ValueKey('validation-reading-carousel')),
-        const Offset(-320, 0),
-        1200,
-      );
+      // Pindah ke pembacaan berikutnya lewat tombol panah tanpa menilai.
+      await tester.tap(find.byKey(const ValueKey('validation-next-reading')));
       await tester.pumpAndSettle();
       expect(find.text('2 dari 2'), findsOneWidget);
       expect(find.text('Urungkan'), findsNothing);
 
       await expectLater(
         find.byType(ValidationScreen),
-        matchesGoldenFile('../goldens/validation_swipe_light.png'),
+        matchesGoldenFile('../goldens/validation_next_light.png'),
       );
     });
   });

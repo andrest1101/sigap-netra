@@ -1,4 +1,5 @@
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
+import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/features/commands/data/datasources/fake_command_data_source.dart';
 import 'package:sigap_netra_app/features/commands/presentation/providers/commands_providers.dart';
 import 'package:sigap_netra_app/features/devices/domain/entities/device.dart';
@@ -44,13 +45,15 @@ class DemoDeviceRepository implements DeviceRepository {
   );
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) async* {
-    yield [_device()];
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({
+    required String uid,
+  }) async* {
+    yield CachedSnapshot([_device()]);
   }
 
   @override
-  Stream<Device?> watchDevice(String deviceId) async* {
-    yield deviceId == kDemoDeviceId ? _device() : null;
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) async* {
+    yield CachedSnapshot(deviceId == kDemoDeviceId ? _device() : null);
   }
 }
 

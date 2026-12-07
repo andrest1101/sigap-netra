@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../../core/utils/retry_policy.dart';
 import '../../domain/entities/device_command.dart';
 import '../../domain/repositories/command_repository.dart';
@@ -27,10 +28,27 @@ final sendCommandProvider = Provider<SendCommand>(
 ///
 /// `deviceId` null (tidak ada perangkat terpilih) mengembalikan daftar kosong:
 /// schema tidak mengizinkan query lintas perangkat.
-final commandsProvider = StreamProvider.autoDispose
-    .family<List<DeviceCommand>, String?>((ref, deviceId) {
+final rawCommandsProvider = StreamProvider.autoDispose
+    .family<CachedSnapshot<List<DeviceCommand>>, String?>((ref, deviceId) {
       if (deviceId == null) {
-        return Stream<List<DeviceCommand>>.value(const <DeviceCommand>[]);
+        return Stream<CachedSnapshot<List<DeviceCommand>>>.value(
+          const CachedSnapshot(<DeviceCommand>[]),
+        );
       }
       return ref.watch(watchCommandsProvider).call(deviceId: deviceId);
     }, retry: noRetry);
+
+final commandsProvider = Provider.autoDispose
+    .family<AsyncValue<List<DeviceCommand>>, String?>(
+      (ref, deviceId) => ref
+          .watch(rawCommandsProvider(deviceId))
+          .whenData((snapshot) => snapshot.data),
+    );
+
+/// True bila riwayat perintah yang tampil berasal dari cache lokal.
+final commandsFromCacheProvider = Provider.autoDispose.family<bool, String?>((
+  ref,
+  deviceId,
+) {
+  return ref.watch(rawCommandsProvider(deviceId)).value?.isFromCache ?? false;
+});

@@ -10,7 +10,8 @@ void main() {
 
   group('FakeEventDataSource', () {
     test('watchEvents terbaru dulu', () async {
-      final events = await source.watchEvents(deviceId: kDemoDeviceId).first;
+      final events =
+          (await source.watchEvents(deviceId: kDemoDeviceId).first).data;
 
       expect(events, hasLength(3));
       for (var i = 0; i < events.length - 1; i++) {

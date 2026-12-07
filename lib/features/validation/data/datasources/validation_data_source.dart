@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import '../../domain/repositories/validation_summary.dart';
 
@@ -9,7 +10,7 @@ import '../../domain/repositories/validation_summary.dart';
 /// Tulis dibatasi pada tiga field: `validationStatus`, `validatedBy`,
 /// `validatedAt` (`docs/firestore_schema.md` bagian 1).
 abstract interface class ValidationDataSource {
-  Stream<List<Detection>> watchPendingDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchPendingDetections({
     required String deviceId,
     required String deviceName,
     int limit = 20,

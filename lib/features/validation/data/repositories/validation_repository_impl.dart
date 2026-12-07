@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../../monitoring/domain/entities/detection.dart';
 import '../../domain/repositories/validation_repository.dart';
 import '../../domain/repositories/validation_summary.dart';
@@ -13,7 +14,7 @@ class ValidationRepositoryImpl implements ValidationRepository {
   final String Function(String deviceId) deviceNameOf;
 
   @override
-  Stream<List<Detection>> watchPendingDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchPendingDetections({
     required String deviceId,
     int limit = 20,
   }) {

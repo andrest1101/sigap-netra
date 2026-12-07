@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device.dart';
 
 /// Kontrak sumber data perangkat pada data layer.
@@ -8,7 +9,7 @@ import '../../domain/entities/device.dart';
 /// [uid] adalah UID pengguna yang sedang masuk: daftar hanya berisi perangkat
 /// yang anggotanya mencakup UID tersebut (`members.<uid>`, skema bagian 3).
 abstract interface class DeviceDataSource {
-  Stream<List<Device>> watchMyDevices({required String uid});
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid});
 
-  Stream<Device?> watchDevice(String deviceId);
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId);
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/constants/demo_ids.dart';
+import '../../../../core/entities/cached_snapshot.dart';
 import 'device_data_source.dart';
 
 import '../../domain/entities/device.dart';
@@ -19,11 +20,11 @@ class FakeDeviceDataSource implements DeviceDataSource {
   static const String _deviceName = kDemoDeviceName;
   static const String _deviceModel = 'MaixCAM';
 
-  final StreamController<List<Device>> _devicesController =
-      StreamController<List<Device>>.broadcast();
+  final StreamController<CachedSnapshot<List<Device>>> _devicesController =
+      StreamController<CachedSnapshot<List<Device>>>.broadcast();
 
-  final StreamController<Device?> _deviceController =
-      StreamController<Device?>.broadcast();
+  final StreamController<CachedSnapshot<Device?>> _deviceController =
+      StreamController<CachedSnapshot<Device?>>.broadcast();
 
   Timer? _heartbeatTimer;
 
@@ -42,8 +43,8 @@ class FakeDeviceDataSource implements DeviceDataSource {
   void _emit() {
     final now = DateTime.now();
     final device = _build(now);
-    _devicesController.add([device]);
-    _deviceController.add(device);
+    _devicesController.add(CachedSnapshot([device]));
+    _deviceController.add(CachedSnapshot(device));
   }
 
   Device _build(DateTime now) {
@@ -67,29 +68,31 @@ class FakeDeviceDataSource implements DeviceDataSource {
   }
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) {
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) {
     // Simulasi: perangkat demo terlihat untuk SEMUA akun yang masuk (termasuk
     // tamu) supaya UI dapat dipresentasikan/dicoba tanpa hardware. Filter
     // keanggotaan yang sebenarnya hanya ada di `FirestoreDeviceDataSource`
     // (pembacaan `members.<uid>`).
     start();
     final now = DateTime.now();
-    return Stream<List<Device>>.multi((controller) {
-      controller.add([_build(now)]);
+    return Stream<CachedSnapshot<List<Device>>>.multi((controller) {
+      controller.add(CachedSnapshot([_build(now)]));
       final subscription = _devicesController.stream.listen(controller.add);
       controller.onCancel = subscription.cancel;
     });
   }
 
   @override
-  Stream<Device?> watchDevice(String deviceId) {
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) {
     if (deviceId != _deviceId) {
-      return Stream<Device?>.value(null);
+      return Stream<CachedSnapshot<Device?>>.value(
+        const CachedSnapshot<Device?>(null),
+      );
     }
     start();
     final now = DateTime.now();
-    return Stream<Device?>.multi((controller) {
-      controller.add(_build(now));
+    return Stream<CachedSnapshot<Device?>>.multi((controller) {
+      controller.add(CachedSnapshot(_build(now)));
       final subscription = _deviceController.stream.listen(controller.add);
       controller.onCancel = subscription.cancel;
     });
@@ -110,10 +113,10 @@ class FakeDeviceRepositoryImpl implements DeviceRepository {
   final FakeDeviceDataSource _dataSource;
 
   @override
-  Stream<List<Device>> watchMyDevices({required String uid}) =>
+  Stream<CachedSnapshot<List<Device>>> watchMyDevices({required String uid}) =>
       _dataSource.watchMyDevices(uid: uid);
 
   @override
-  Stream<Device?> watchDevice(String deviceId) =>
+  Stream<CachedSnapshot<Device?>> watchDevice(String deviceId) =>
       _dataSource.watchDevice(deviceId);
 }

@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../../domain/entities/device_event.dart';
 import '../../domain/entities/event_page.dart';
 
@@ -9,7 +10,10 @@ import '../../domain/entities/event_page.dart';
 /// Read-only dari sisi aplikasi: aplikasi tidak pernah membuat, mengubah, atau
 /// menghapus event (`docs/firestore_schema.md` bagian 1).
 abstract interface class EventDataSource {
-  Stream<List<DeviceEvent>> watchEvents({String? deviceId, int limit = 50});
+  Stream<CachedSnapshot<List<DeviceEvent>>> watchEvents({
+    String? deviceId,
+    int limit = 50,
+  });
 
   Future<EventPage> getEventsPage({
     String? deviceId,

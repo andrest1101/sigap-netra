@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
+import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
@@ -16,6 +17,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/large_title_scaffold.dart';
 import '../../../../core/widgets/motion_switcher.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/segmented_track.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -65,6 +67,9 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
     // perangkat", baru antrean — supaya pesan "semua selesai" tidak pernah
     // muncul sebelum data termuat atau saat perangkat belum terhubung.
     final hasData = pendingAsync.hasValue;
+    final dataFromCache =
+        deviceId != null &&
+        ref.watch(pendingDetectionsFromCacheProvider(deviceId));
 
     return LargeTitleScaffold(
       title: l10n.validationTitle,
@@ -79,6 +84,7 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
       headerProgress: visibleQueue.isEmpty
           ? null
           : (clamped + 1) / visibleQueue.length,
+      notice: dataFromCache ? const OfflineBanner() : null,
       actions: const [
         SimulationBadge(),
         SettingsAvatarButton(onGradient: true),
@@ -91,8 +97,9 @@ class _ValidationScreenState extends ConsumerState<ValidationScreen> {
             ? pendingAsync.hasError
                   ? ErrorView(
                       message: _messageFor(context, pendingAsync.error!),
-                      onRetry: () =>
-                          ref.invalidate(pendingDetectionsProvider(deviceId!)),
+                      onRetry: () => ref.invalidate(
+                        rawPendingDetectionsProvider(deviceId!),
+                      ),
                     )
                   : const LoadingView()
             : deviceId == null
@@ -286,12 +293,6 @@ class _ValidationCarousel extends StatefulWidget {
 }
 
 class _ValidationCarouselState extends State<_ValidationCarousel> {
-  late final PageController _controller = PageController(
-    initialPage: widget.initialIndex,
-    // < 1 supaya tepi kartu berikutnya mengintip dan swipe dua arah terbaca
-    // tanpa baris petunjuk tambahan.
-    viewportFraction: 0.94,
-  );
   late int _currentIndex = widget.initialIndex;
 
   @override
@@ -302,19 +303,17 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
     if (safeCurrent != _currentIndex) {
       _currentIndex = safeCurrent;
     }
-    if (oldWidget.initialIndex != widget.initialIndex &&
-        _controller.hasClients) {
-      final page = _controller.page?.round() ?? -1;
-      if (page != widget.initialIndex) {
-        _controller.jumpToPage(widget.initialIndex);
-      }
+    if (oldWidget.initialIndex != widget.initialIndex) {
+      _currentIndex = widget.initialIndex.clamp(0, lastIndex);
     }
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _goTo(int index) {
+    final next = index.clamp(0, widget.detections.length - 1);
+    if (next == _currentIndex) return;
+    HapticFeedback.selectionClick();
+    setState(() => _currentIndex = next);
+    widget.onPageChanged(next);
   }
 
   @override
@@ -323,55 +322,42 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final active = widget.detections[_currentIndex];
+    final canGoBack = _currentIndex > 0;
+    final canGoNext = _currentIndex < widget.detections.length - 1;
     return Column(
       children: [
         Expanded(
-          child: Semantics(
-            // Petunjuk geser untuk screen reader; pengguna visual mendapat
-            // isyarat yang sama dari tepi kartu berikutnya yang mengintip.
-            hint: l10n.validationBrowseHint,
-            child: Padding(
-              // Kartu aktif **dipusatkan**: sisa viewport dibagi rata di kiri
-              // dan kanan (padEnds: true), jadi di layar lebar pun kartu tidak
-              // menempel ke tepi kiri seperti sebelumnya.
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignTokens.spaceLg,
-              ),
-              child: PageView.builder(
-                key: const ValueKey('validation-reading-carousel'),
-                controller: _controller,
-                itemCount: widget.detections.length,
-                padEnds: true,
-                onPageChanged: (index) {
-                  setState(() => _currentIndex = index);
-                  widget.onPageChanged(index);
-                },
-                physics: const PageScrollPhysics(),
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DesignTokens.spaceXs,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spacePage,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  vertical: DesignTokens.spaceSm,
+                ),
+                child: ConstrainedBox(
+                  // Kartu pendek duduk di tengah area antrean; kartu tinggi
+                  // (teks 1,3x) tetap bisa digulir.
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 16).clamp(
+                      0.0,
+                      double.infinity,
+                    ),
                   ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: DesignTokens.spaceMd,
-                      ),
-                      child: ConstrainedBox(
-                        // Kartu pendek duduk di tengah area antrean; kartu
-                        // tinggi (teks 1,3x) tetap bisa digulir.
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - 24).clamp(
-                            0.0,
-                            double.infinity,
-                          ),
-                        ),
-                        child: Center(
-                          child: _ValidationCard(
-                            key: ValueKey(
-                              'validation-card-${widget.detections[index].id}',
-                            ),
-                            detection: widget.detections[index],
-                          ),
+                  child: Center(
+                    child: Semantics(
+                      // Petunjuk navigasi antrean untuk screen reader.
+                      hint: l10n.validationBrowseHint,
+                      child: _ValidationCard(
+                        key: ValueKey('validation-card-${active.id}'),
+                        detection: active,
+                        photo: _ReadingPhoto(
+                          detection: active,
+                          canGoBack: canGoBack,
+                          canGoNext: canGoNext,
+                          onBack: () => _goTo(_currentIndex - 1),
+                          onNext: () => _goTo(_currentIndex + 1),
                         ),
                       ),
                     ),
@@ -381,8 +367,8 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
             ),
           ),
         ),
-        // Dock keputusan ringkas: dua pil 52 dp, bukan kartu besar yang
-        // memakan separuh layar. Catatan info pindah ke kaki kartu.
+        // Dock keputusan ringkas: dua pil 48 dp, bukan kartu besar yang
+        // memakan separuh layar. Catatan info tetap di kaki kartu.
         Container(
           decoration: BoxDecoration(
             color: scheme.surface,
@@ -390,9 +376,9 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
           ),
           padding: const EdgeInsets.fromLTRB(
             DesignTokens.spacePage,
+            DesignTokens.spaceSm,
+            DesignTokens.spacePage,
             DesignTokens.spaceMd,
-            DesignTokens.spacePage,
-            DesignTokens.spacePage,
           ),
           child: Row(
             children: [
@@ -423,10 +409,136 @@ class _ValidationCarouselState extends State<_ValidationCarousel> {
   }
 }
 
-class _ValidationCard extends ConsumerWidget {
-  const _ValidationCard({required this.detection, super.key});
+/// Foto aktif + navigasi antrean.
+///
+/// Navigasi memakai tombol panah eksplisit, bukan swipe horizontal: drag
+/// vertikal untuk membaca kartu penuh harus selalu menang, dan tombol panah
+/// tetap jelas bagi pengguna visual maupun pembaca layar. Perpindahan kartu
+/// memakai fade + skala tipis (Reduce Motion: tanpa transformasi).
+class _ReadingPhoto extends StatelessWidget {
+  const _ReadingPhoto({
+    required this.detection,
+    required this.canGoBack,
+    required this.canGoNext,
+    required this.onBack,
+    required this.onNext,
+  });
 
   final Detection detection;
+  final bool canGoBack;
+  final bool canGoNext;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final duration = MotionPolicy.duration(
+      context,
+      DesignTokens.animationMedium,
+    );
+    final curve = MotionPolicy.curve(context);
+    return Stack(
+      children: [
+        AnimatedSwitcher(
+          duration: duration,
+          switchInCurve: curve,
+          switchOutCurve: curve,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.985, end: 1).animate(animation),
+              child: child,
+            ),
+          ),
+          child: ValidationPhoto(
+            key: ValueKey('validation-photo-${detection.id}'),
+            deviceId: detection.deviceId,
+            thumbnailId: detection.thumbnailId,
+            detectionId: detection.id,
+            semanticsLabel: detection.displayLabel,
+            onOpenDetail: () => HistoryDetailPath(detection.id).push(context),
+          ),
+        ),
+        if (canGoBack)
+          Positioned(
+            left: DesignTokens.spaceSm,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: _QueueArrow(
+                key: const ValueKey('validation-previous-reading'),
+                icon: Icons.chevron_left_rounded,
+                tooltip: l10n.validationPreviousReading,
+                onPressed: onBack,
+              ),
+            ),
+          ),
+        if (canGoNext)
+          Positioned(
+            right: DesignTokens.spaceSm,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: _QueueArrow(
+                key: const ValueKey('validation-next-reading'),
+                icon: Icons.chevron_right_rounded,
+                tooltip: l10n.validationNextReading,
+                onPressed: onNext,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Tombol panah antrean di atas foto: 48 dp, latar putih, ikon indigo.
+class _QueueArrow extends StatelessWidget {
+  const _QueueArrow({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.white.withValues(alpha: 0.94),
+      shape: const CircleBorder(),
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.25),
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(icon),
+        iconSize: 22,
+        color: colorScheme.primary,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      ),
+    );
+  }
+}
+
+class _ValidationCard extends ConsumerWidget {
+  const _ValidationCard({
+    required this.detection,
+    required this.photo,
+    super.key,
+  });
+
+  final Detection detection;
+
+  /// Area foto yang bisa digeser horizontal (antrean). Badan kartu di
+  /// bawahnya tidak ikut menjadi permukaan swipe.
+  final Widget photo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -485,13 +597,7 @@ class _ValidationCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ValidationPhoto(
-              deviceId: detection.deviceId,
-              thumbnailId: detection.thumbnailId,
-              detectionId: detection.id,
-              semanticsLabel: detection.displayLabel,
-              onOpenDetail: () => HistoryDetailPath(detection.id).push(context),
-            ),
+            photo,
             Padding(
               padding: const EdgeInsets.all(DesignTokens.spaceLg),
               child: Column(
@@ -674,11 +780,11 @@ class _ReadingMetric extends StatelessWidget {
   }
 }
 
-/// Tombol keputusan ringkas: pil 52 dp, ikon + label sebaris.
+/// Tombol keputusan ringkas: pil 48 dp, ikon + label sebaris.
 ///
 /// Varian `filled` dipakai untuk "Cocok" (`ok.solid`), varian outlined untuk
-/// "Tidak cocok" (`bad.solid`). Tinggi sengaja dijaga 52 dp supaya dock aksi
-/// tidak mendominasi layar seperti kartu besar versi sebelumnya.
+/// "Tidak cocok" (`bad.solid`). Tinggi 48 dp adalah target sentuh minimum dan
+/// menjaga dock aksi tetap ramping agar kartu review punya ruang pandang.
 class _DecisionButton extends StatelessWidget {
   const _DecisionButton({
     required this.tone,
@@ -716,7 +822,7 @@ class _DecisionButton extends StatelessWidget {
           pressedScale: 0.97,
           onTap: onPressed,
           child: SizedBox(
-            height: 52,
+            height: 48,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

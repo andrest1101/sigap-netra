@@ -1,3 +1,4 @@
+import '../../../../core/entities/cached_snapshot.dart';
 import '../entities/detection.dart';
 
 /// Kontrak repository pembacaan pada domain.
@@ -7,7 +8,7 @@ import '../entities/detection.dart';
 /// `orderBy createdAt DESC` + `limit` sesuai skema bagian 7.3.
 abstract interface class DetectionRepository {
   /// Memantau pembacaan terbaru satu perangkat, terbaru dulu.
-  Stream<List<Detection>> watchLatestDetections({
+  Stream<CachedSnapshot<List<Detection>>> watchLatestDetections({
     required String deviceId,
     int limit = 10,
   });
@@ -15,7 +16,7 @@ abstract interface class DetectionRepository {
   /// Memantau satu pembacaan untuk layar detail (satu dokumen, bukan daftar).
   ///
   /// Null berarti dokumen tidak ada / sudah terhapus.
-  Stream<Detection?> watchDetection({
+  Stream<CachedSnapshot<Detection?>> watchDetection({
     required String deviceId,
     required String detectionId,
   });

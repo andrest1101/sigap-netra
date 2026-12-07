@@ -48,20 +48,27 @@ void main() {
 
   group('FakeValidationDataSource', () {
     test('antrean pending hanya berisi status pending', () async {
-      final pending = await source
-          .watchPendingDetections(
-            deviceId: kDemoDeviceId,
-            deviceName: kDemoDeviceName,
-          )
-          .first;
+      final pending =
+          (await source
+                  .watchPendingDetections(
+                    deviceId: kDemoDeviceId,
+                    deviceName: kDemoDeviceName,
+                  )
+                  .first)
+              .data;
 
       expect(pending.map((e) => e.id), ['det-pending']);
     });
 
     test('device lain tidak melihat antrean demo', () async {
-      final pending = await source
-          .watchPendingDetections(deviceId: 'dev-asing', deviceName: 'Asing')
-          .first;
+      final pending =
+          (await source
+                  .watchPendingDetections(
+                    deviceId: 'dev-asing',
+                    deviceName: 'Asing',
+                  )
+                  .first)
+              .data;
 
       expect(pending, isEmpty);
     });
