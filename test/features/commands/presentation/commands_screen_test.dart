@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigap_netra_app/core/constants/demo_ids.dart';
 import 'package:sigap_netra_app/core/entities/cached_snapshot.dart';
 import 'package:sigap_netra_app/core/widgets/action_tile.dart';
+import 'package:sigap_netra_app/core/widgets/gradient_pill_button.dart';
 import 'package:sigap_netra_app/features/auth/domain/entities/app_user.dart';
 import 'package:sigap_netra_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:sigap_netra_app/features/commands/domain/entities/device_command.dart';
@@ -85,10 +86,12 @@ void main() {
     await settle(tester);
     final before = graph.commands.itemsForTest.length;
 
-    // Aksi cepat sekarang berupa `ActionTile` (seluruh baris target sentuh),
-    // bukan `FilledButton`; ketuk labelnya langsung. Riwayat juga dapat memuat
-    // judul yang sama, jadi batasi finder ke tile aksi.
-    final syncAction = find.widgetWithText(ActionTile, 'Sinkronkan sekarang');
+    // Aksi utama sekarang CTA gradien, bukan `ActionTile`; riwayat juga dapat
+    // memuat judul yang sama, jadi batasi finder ke tombol utama.
+    final syncAction = find.widgetWithText(
+      GradientPillButton,
+      'Sinkronkan sekarang',
+    );
     await tester.ensureVisible(syncAction);
     await tester.tap(syncAction);
     await tester.pump();
@@ -166,8 +169,13 @@ void main() {
     expect(find.text('Buka Perangkat'), findsOneWidget);
 
     final actions = tester.widgetList<ActionTile>(find.byType(ActionTile));
-    expect(actions, hasLength(5));
+    expect(actions, hasLength(4));
     expect(actions.every((action) => action.onTap == null), isTrue);
+    // Aksi utama juga nonaktif, bukan hanya empat tile sekunder.
+    final primary = tester.widget<GradientPillButton>(
+      find.byType(GradientPillButton),
+    );
+    expect(primary.onPressed, isNull);
   });
 
   testWidgets('360x800 @1,3x: aksi dan riwayat muat tanpa overflow', (
