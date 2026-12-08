@@ -10,6 +10,7 @@ import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/number_format_id.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/animated_notice.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -119,7 +120,9 @@ class HistoryDetailScreen extends ConsumerWidget {
               DesignTokens.spaceSection,
             ),
             children: [
-              if (dataFromCache) const OfflineBanner(),
+              AnimatedNotice(
+                child: dataFromCache ? const OfflineBanner() : null,
+              ),
               _DetailImage(detection: detection),
               const SizedBox(height: DesignTokens.spaceLg),
               Row(

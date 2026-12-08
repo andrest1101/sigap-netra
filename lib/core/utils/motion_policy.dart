@@ -15,4 +15,10 @@ abstract final class MotionPolicy {
   /// Kurva gerak standar desain.
   static Curve curve(BuildContext context) =>
       reduceAnimations(context) ? Curves.linear : DesignTokens.motionCurve;
+
+  /// Kurva masuk yang lebih tegas untuk transisi halaman dan entrance kartu.
+  static Curve emphasizedCurve(BuildContext context) =>
+      reduceAnimations(context)
+      ? Curves.linear
+      : DesignTokens.motionCurveEmphasized;
 }

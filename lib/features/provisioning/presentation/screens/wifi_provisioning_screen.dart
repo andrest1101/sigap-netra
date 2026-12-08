@@ -10,6 +10,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/motion_policy.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/animated_notice.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/lens_ring.dart';
@@ -267,7 +268,9 @@ class _WifiProvisioningScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (dataFromCache) const OfflineBanner(),
+                AnimatedNotice(
+                  child: dataFromCache ? const OfflineBanner() : null,
+                ),
                 Expanded(
                   child: SingleChildScrollView(
                     controller: _scrollController,

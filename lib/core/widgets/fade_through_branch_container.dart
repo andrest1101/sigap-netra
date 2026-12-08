@@ -24,10 +24,15 @@ class FadeThroughBranchContainer extends StatefulWidget {
 class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final CurvedAnimation _incomingCurve;
+  late final CurvedAnimation _outgoingCurve;
   late final Animation<double> _incomingOpacity;
   late final Animation<double> _outgoingOpacity;
   late final Animation<double> _incomingScale;
   int? _outgoingIndex;
+
+  /// Arah perpindahan tab: +1 ke kanan, -1 ke kiri.
+  double _direction = 1;
   bool? _reduceMotion;
 
   @override
@@ -38,24 +43,19 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
       duration: DesignTokens.animationMedium,
       value: 1,
     )..addStatusListener(_handleStatus);
-    _incomingOpacity = CurvedAnimation(
+    _incomingCurve = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.2, 1, curve: DesignTokens.motionCurve),
+      curve: const Interval(0.2, 1, curve: DesignTokens.motionCurveEmphasized),
     );
-    _outgoingOpacity = ReverseAnimation(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0, 0.35, curve: Curves.easeInCubic),
-      ),
+    _outgoingCurve = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0, 0.35, curve: Curves.easeInCubic),
     );
-    // Skala masuk sangat tipis (1,5%) agar perpindahan tab terasa "menguat",
-    // bukan sekadar cross-fade. Tidak mengubah ukuran layout akhir.
-    _incomingScale = Tween<double>(begin: 0.985, end: 1).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.2, 1, curve: DesignTokens.motionCurve),
-      ),
-    );
+    _incomingOpacity = _incomingCurve;
+    _outgoingOpacity = ReverseAnimation(_outgoingCurve);
+    // Skala masuk tipis (2%) agar perpindahan tab terasa "menguat", bukan
+    // sekadar cross-fade. Tidak mengubah ukuran layout akhir.
+    _incomingScale = Tween<double>(begin: 0.98, end: 1).animate(_incomingCurve);
   }
 
   @override
@@ -88,6 +88,7 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
     }
     _controller.stop();
     _outgoingIndex = oldWidget.currentIndex;
+    _direction = widget.currentIndex > oldWidget.currentIndex ? 1 : -1;
     _controller
       ..duration = MotionPolicy.duration(context, DesignTokens.animationMedium)
       ..forward(from: 0);
@@ -104,6 +105,8 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
     _controller
       ..removeStatusListener(_handleStatus)
       ..dispose();
+    _incomingCurve.dispose();
+    _outgoingCurve.dispose();
     super.dispose();
   }
 
@@ -131,23 +134,41 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
     final scale = isActive && _outgoingIndex != null && _reduceMotion != true
         ? _incomingScale
         : const AlwaysStoppedAnimation<double>(1);
+    final slide = isOutgoing
+        ? Tween<Offset>(
+            begin: Offset.zero,
+            end: Offset(-0.015 * _direction, 0),
+          ).animate(_outgoingCurve)
+        : isActive && _outgoingIndex != null && _reduceMotion != true
+        ? Tween<Offset>(
+            begin: Offset(0.025 * _direction, 0),
+            end: Offset.zero,
+          ).animate(_incomingCurve)
+        : const AlwaysStoppedAnimation<Offset>(Offset.zero);
 
     return Positioned.fill(
       child: IgnorePointer(
         ignoring: !isActive,
-        child: FadeTransition(
-          opacity: isVisible
-              ? opacity
-              : const AlwaysStoppedAnimation<double>(0),
-          child: ScaleTransition(
-            scale: isVisible ? scale : const AlwaysStoppedAnimation<double>(1),
-            child: Offstage(
-              offstage: !isVisible,
-              child: TickerMode(
-                enabled: isActive,
-                child: ExcludeSemantics(
-                  excluding: !isActive,
-                  child: widget.children[index],
+        child: SlideTransition(
+          position: isVisible
+              ? slide
+              : const AlwaysStoppedAnimation<Offset>(Offset.zero),
+          child: FadeTransition(
+            opacity: isVisible
+                ? opacity
+                : const AlwaysStoppedAnimation<double>(0),
+            child: ScaleTransition(
+              scale: isVisible
+                  ? scale
+                  : const AlwaysStoppedAnimation<double>(1),
+              child: Offstage(
+                offstage: !isVisible,
+                child: TickerMode(
+                  enabled: isActive,
+                  child: ExcludeSemantics(
+                    excluding: !isActive,
+                    child: widget.children[index],
+                  ),
                 ),
               ),
             ),

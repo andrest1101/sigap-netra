@@ -14,7 +14,7 @@ class PressableSurface extends StatefulWidget {
     super.key,
     this.borderRadius,
     this.customBorder,
-    this.pressedScale = 0.985,
+    this.pressedScale = 0.97,
   }) : assert(
          borderRadius == null || customBorder == null,
          'Gunakan borderRadius atau customBorder, bukan keduanya.',
@@ -30,7 +30,7 @@ class PressableSurface extends StatefulWidget {
   /// salah satunya.
   final ShapeBorder? customBorder;
 
-  /// Skala saat ditekan. Default 1,5% lebih kecil agar terasa "turun" tanpa
+  /// Skala saat ditekan. Default 3% lebih kecil agar terasa "turun" tanpa
   /// menggeser layout atau mengubah target sentuh.
   final double pressedScale;
 
@@ -60,7 +60,7 @@ class _PressableSurfaceState extends State<PressableSurface> {
           : null,
       child: AnimatedScale(
         scale: scale,
-        duration: MotionPolicy.duration(context, DesignTokens.animationFast),
+        duration: MotionPolicy.duration(context, DesignTokens.animationPress),
         curve: MotionPolicy.curve(context),
         child: widget.child,
       ),

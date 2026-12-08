@@ -8,6 +8,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/action_tile.dart';
+import '../../../../core/widgets/animated_notice.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/failure_message.dart';
@@ -16,6 +17,7 @@ import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -82,7 +84,9 @@ class CommandsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (dataFromCache) const OfflineBanner(),
+              AnimatedNotice(
+                child: dataFromCache ? const OfflineBanner() : null,
+              ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: refresh,
@@ -96,96 +100,128 @@ class CommandsScreen extends ConsumerWidget {
                     ),
                     children: [
                       if (resolvedId == null)
-                        const _NoDeviceNotice()
+                        const StaggeredIn(index: 0, child: _NoDeviceNotice())
                       else if (device != null)
-                        _DeviceContextCard(device: device, now: now)
+                        StaggeredIn(
+                          index: 0,
+                          child: _DeviceContextCard(device: device, now: now),
+                        )
                       else if (deviceAsync?.isLoading ?? false)
-                        const _DeviceContextSkeleton()
+                        const StaggeredIn(
+                          index: 0,
+                          child: _DeviceContextSkeleton(),
+                        )
                       else if (deviceAsync?.hasError ?? false)
-                        _DeviceContextError(
-                          onRetry: () =>
-                              ref.invalidate(rawDeviceProvider(resolvedId)),
+                        StaggeredIn(
+                          index: 0,
+                          child: _DeviceContextError(
+                            onRetry: () =>
+                                ref.invalidate(rawDeviceProvider(resolvedId)),
+                          ),
                         ),
-                      SectionHeader.inset(
-                        title: l10n.commandsQuickActions,
-                        dense: true,
+                      StaggeredIn(
+                        index: 1,
+                        child: SectionHeader.inset(
+                          title: l10n.commandsQuickActions,
+                          dense: true,
+                        ),
                       ),
-                      GradientPillButton(
-                        label: commandTitle(CommandType.syncNow, l10n),
-                        icon: commandIcon(CommandType.syncNow),
-                        onPressed: resolvedId == null
-                            ? null
-                            : () => sendCommandAction(
-                                context,
-                                ref,
-                                deviceId: resolvedId,
-                                type: CommandType.syncNow,
-                              ),
+                      StaggeredIn(
+                        index: 2,
+                        child: GradientPillButton(
+                          label: commandTitle(CommandType.syncNow, l10n),
+                          icon: commandIcon(CommandType.syncNow),
+                          onPressed: resolvedId == null
+                              ? null
+                              : () => sendCommandAction(
+                                  context,
+                                  ref,
+                                  deviceId: resolvedId,
+                                  type: CommandType.syncNow,
+                                ),
+                        ),
                       ),
                       const SizedBox(height: DesignTokens.spaceMd),
-                      SectionCard(
-                        divide: true,
-                        dividerIndent: DesignTokens.spaceLg,
-                        children: [
-                          _actionTile(
-                            context,
-                            ref,
-                            l10n,
-                            resolvedId,
-                            CommandType.speakText,
-                            l10n.commandsSpeakTextBody,
-                          ),
-                          _actionTile(
-                            context,
-                            ref,
-                            l10n,
-                            resolvedId,
-                            CommandType.setVolume,
-                            l10n.commandsSetVolumeBody,
-                          ),
-                          _actionTile(
-                            context,
-                            ref,
-                            l10n,
-                            resolvedId,
-                            CommandType.restart,
-                            l10n.commandsRestartBody,
-                            iconColor: StatusColors.of(context).bad.solid,
-                          ),
-                          _actionTile(
-                            context,
-                            ref,
-                            l10n,
-                            resolvedId,
-                            CommandType.reprovision,
-                            l10n.commandsReprovisionBody,
-                            iconColor: StatusColors.of(context).warn.solid,
-                          ),
-                        ],
+                      StaggeredIn(
+                        index: 3,
+                        child: SectionCard(
+                          divide: true,
+                          dividerIndent: DesignTokens.spaceLg,
+                          children: [
+                            _actionTile(
+                              context,
+                              ref,
+                              l10n,
+                              resolvedId,
+                              CommandType.speakText,
+                              l10n.commandsSpeakTextBody,
+                            ),
+                            _actionTile(
+                              context,
+                              ref,
+                              l10n,
+                              resolvedId,
+                              CommandType.setVolume,
+                              l10n.commandsSetVolumeBody,
+                            ),
+                            _actionTile(
+                              context,
+                              ref,
+                              l10n,
+                              resolvedId,
+                              CommandType.restart,
+                              l10n.commandsRestartBody,
+                              iconColor: StatusColors.of(context).bad.solid,
+                            ),
+                            _actionTile(
+                              context,
+                              ref,
+                              l10n,
+                              resolvedId,
+                              CommandType.reprovision,
+                              l10n.commandsReprovisionBody,
+                              iconColor: StatusColors.of(context).warn.solid,
+                            ),
+                          ],
+                        ),
                       ),
                       if (pendingCount > 0) ...[
                         const SizedBox(height: DesignTokens.spaceMd),
-                        _PendingNotice(count: pendingCount),
+                        StaggeredIn(
+                          index: 4,
+                          child: _PendingNotice(count: pendingCount),
+                        ),
                       ],
-                      SectionHeader.inset(title: l10n.commandsHistoryTitle),
+                      StaggeredIn(
+                        index: 5,
+                        child: SectionHeader.inset(
+                          title: l10n.commandsHistoryTitle,
+                        ),
+                      ),
                       if (items.isNotEmpty) ...[
-                        _HistorySummary(items: items),
+                        StaggeredIn(
+                          index: 6,
+                          child: _HistorySummary(items: items),
+                        ),
                         const SizedBox(height: DesignTokens.spaceSm),
                       ],
-                      _CommandsHistory(
-                        async: commandsAsync,
-                        items: items,
-                        now: now,
-                        onRetry: () =>
-                            ref.invalidate(rawCommandsProvider(resolvedId)),
-                        onSendFirst: resolvedId == null
-                            ? null
-                            : () => sendCommandAction(
-                                context,
-                                ref,
-                                deviceId: resolvedId,
-                                type: CommandType.syncNow,
-                              ),
+                      StaggeredIn(
+                        index: 6,
+                        child: _CommandsHistory(
+                          async: commandsAsync,
+                          items: items,
+                          now: now,
+                          onRetry: () =>
+                              ref.invalidate(rawCommandsProvider(resolvedId)),
+                          onSendFirst: resolvedId == null
+                              ? null
+                              : () => sendCommandAction(
+                                  context,
+                                  ref,
+                                  deviceId: resolvedId,
+                                  type: CommandType.syncNow,
+                                ),
+                        ),
                       ),
                     ],
                   ),

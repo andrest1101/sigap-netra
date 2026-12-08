@@ -11,6 +11,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/day_groups.dart';
 import '../../../../core/widgets/back_app_bar.dart';
+import '../../../../core/widgets/animated_notice.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/day_group_header.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -170,7 +171,9 @@ class _ConnectionLogsScreenState extends ConsumerState<ConnectionLogsScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (dataFromCache) const OfflineBanner(),
+              AnimatedNotice(
+                child: dataFromCache ? const OfflineBanner() : null,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   DesignTokens.spacePage,
@@ -279,14 +282,20 @@ class _ConnectionLogsScreenState extends ConsumerState<ConnectionLogsScreen>
             DesignTokens.spacePage,
             0,
           ),
-          child: _severity != null
-              ? _HistoryModeStrip(
-                  severity: _severity!,
-                  onBackToRealtime: () => _onSeverityChanged(null),
-                )
-              : showLatestNote
-              ? _LiveNote(count: realtimeEvents.length)
-              : const SizedBox.shrink(),
+          child: MotionSwitcher(
+            child: _severity != null
+                ? _HistoryModeStrip(
+                    key: const ValueKey('history-mode'),
+                    severity: _severity!,
+                    onBackToRealtime: () => _onSeverityChanged(null),
+                  )
+                : showLatestNote
+                ? _LiveNote(
+                    key: const ValueKey('live-note'),
+                    count: realtimeEvents.length,
+                  )
+                : const SizedBox.shrink(key: ValueKey('no-note')),
+          ),
         ),
         Expanded(
           child: _severity == null
@@ -407,7 +416,7 @@ class _ConnectionLogsScreenState extends ConsumerState<ConnectionLogsScreen>
 
 /// Catatan mode realtime: jumlah kejadian yang sedang dipantau.
 class _LiveNote extends StatelessWidget {
-  const _LiveNote({required this.count});
+  const _LiveNote({required this.count, super.key});
 
   final int count;
 
@@ -443,6 +452,7 @@ class _HistoryModeStrip extends StatelessWidget {
   const _HistoryModeStrip({
     required this.severity,
     required this.onBackToRealtime,
+    super.key,
   });
 
   final EventSeverity severity;

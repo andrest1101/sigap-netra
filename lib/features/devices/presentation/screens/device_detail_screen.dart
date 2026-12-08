@@ -9,6 +9,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/time/now_provider.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/action_tile.dart';
+import '../../../../core/widgets/animated_notice.dart';
 import '../../../../core/widgets/back_app_bar.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -138,7 +139,7 @@ class _DeviceDetailBody extends StatelessWidget {
         DesignTokens.spaceSection,
       ),
       children: [
-        if (isFromCache) const OfflineBanner(),
+        AnimatedNotice(child: isFromCache ? const OfflineBanner() : null),
         Container(
           padding: const EdgeInsets.all(DesignTokens.spacePage),
           decoration: BoxDecoration(

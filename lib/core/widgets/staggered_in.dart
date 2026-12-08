@@ -30,12 +30,12 @@ class StaggeredIn extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: MotionPolicy.duration(context, DesignTokens.animationSlow),
-      curve: Interval(start, 1, curve: MotionPolicy.curve(context)),
+      curve: Interval(start, 1, curve: MotionPolicy.emphasizedCurve(context)),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(0, 14 * (1 - value)),
+            offset: Offset(0, 18 * (1 - value)),
             child: child,
           ),
         );

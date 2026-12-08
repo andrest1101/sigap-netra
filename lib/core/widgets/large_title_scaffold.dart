@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/design_tokens.dart';
+import '../utils/motion_policy.dart';
+import 'animated_notice.dart';
 import 'gradient_header.dart';
 import 'header_action_bar.dart';
 import 'state_entrance.dart';
@@ -152,14 +154,7 @@ class LargeTitleScaffold extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: headerProgress!.clamp(0.0, 1.0),
-                minHeight: _progressHeight,
-                backgroundColor: Colors.white.withValues(alpha: 0.24),
-                color: Colors.white,
-              ),
-            ),
+            child: _AnimatedProgressBar(value: headerProgress!),
           ),
       ],
     );
@@ -172,7 +167,7 @@ class LargeTitleScaffold extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            if (notice != null) notice!,
+            AnimatedNotice(child: notice),
             Expanded(
               child: fillRemaining
                   ? StateEntrance(child: body)
@@ -183,6 +178,34 @@ class LargeTitleScaffold extends StatelessWidget {
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Garis progres header yang bergerak saat nilai berubah.
+///
+/// Pada build pertama `begin == end`, jadi tidak ada animasi masuk yang
+/// mengubah golden test. Perubahan nilai berikutnya dianimasikan dari nilai
+/// yang sedang tampil menuju nilai baru.
+class _AnimatedProgressBar extends StatelessWidget {
+  const _AnimatedProgressBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: value, end: value),
+        duration: MotionPolicy.duration(context, DesignTokens.animationMedium),
+        curve: MotionPolicy.curve(context),
+        builder: (context, animated, _) => LinearProgressIndicator(
+          value: animated.clamp(0.0, 1.0),
+          minHeight: LargeTitleScaffold._progressHeight,
+          backgroundColor: Colors.white.withValues(alpha: 0.24),
+          color: Colors.white,
         ),
       ),
     );
