@@ -1,5 +1,41 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-08 — Motion v3: transisi dan entrance lebih terasa
+
+- **Fondasi bersama.** `DesignTokens` menambah `motionCurveEmphasized`
+  (Material emphasized decelerate) dan `animationPress` 160 ms;
+  `MotionPolicy.emphasizedCurve` menjadi jalur kurva untuk entrance/transisi.
+- **Transisi halaman** (`motionPage`): geser 2,5% → 4% + skala 0,985 → 1,
+  300 ms masuk / 250 ms balik.
+- **Pindah tab** (`FadeThroughBranchContainer`): fade + skala 2% + geser
+  horizontal 2,5% sesuai arah tab, bukan sekadar cross-fade.
+- **Pergantian state** (`MotionSwitcher`): geser 2,5% + skala 0,99.
+  `StateEntrance` 10 dp, `StaggeredIn` 18 dp dengan kurva emphasized.
+- **Umpan balik sentuh** (`PressableSurface`/`PressScale`): skala tekan
+  0,985 → 0,97 dengan durasi 160 ms.
+- **Notice beranimasi.** Widget baru `AnimatedNotice` (tinggi + fade) dipakai
+  slot `notice` `LargeTitleScaffold` dan banner cache di Log koneksi, Kontrol,
+  detail perangkat/riwayat, serta QR Wi-Fi supaya muncul/hilang tanpa
+  melompatkan konten.
+- **Progres & ring.** Garis progres header menganimasikan perubahan nilai.
+  Busur `LensRing` kini menganimasikan perubahan nilai (baterai/akurasi);
+  build pertama tidak dianimasikan agar golden dan keadaan awal identik.
+- **Stagger diterapkan** di kartu seksi Pengaturan, blok Kontrol jarak jauh,
+  hero/notice layar masuk, dan pergantian catatan realtime ↔ strip riwayat Log.
+- **Sengaja tidak ditambah:** animasi berulang di kartu data, hero baru dari
+  daftar Riwayat (tag `detection-{id}` bisa ganda antar cabang `IndexedStack`),
+  bounce/confetti/partikel, dan stagger pada daftar panjang atau pembaruan
+  realtime. Detail layar (detail perangkat/riwayat) tetap memakai
+  `StateEntrance`/`MotionSwitcher` yang sudah ada.
+- **Test (+2, total 455):** `animated_notice` (muncul/hilang, Reduce Motion);
+  test tekan diperbarui ke 0,97; durasi `motionPage` diperbarui; test
+  Pengaturan dan golden memakai `pumpAndSettle` agar pengukuran tidak terjadi
+  di tengah entrance.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **455 lulus**; `flutter build apk --debug` berhasil. Golden
+  commands dan Statistik Riwayat lulus tanpa regenerasi karena keadaan akhir
+  tidak berubah. Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
 ## 2026-12-08 — Perbaikan navigasi "Buka kontrol" dari Log koneksi
 
 - **Gejala:** mengetuk **Buka kontrol** di tab Kontrol jarak jauh (Log koneksi)

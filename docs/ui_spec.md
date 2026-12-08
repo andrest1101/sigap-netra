@@ -62,6 +62,13 @@ rentang yang sama tidak memutar ulang grafik. Ring akurasi dan angka KPI
 berhitung menuju nilai baru. Motion mengikuti `MotionPolicy`/Reduce Motion dan
 tidak mengubah data agregat, rumus, query, atau aksesibilitas label grafik.
 
+**Motion v3 (8 Des 2026):** gerak dipertegas tanpa mengubah karakter tenang:
+push 300 ms dengan geser 4% + skala 0,985 → 1, fade-through tab 2% + geser
+horizontal 2,5% sesuai arah, `MotionSwitcher` 2,5% + skala 0,99, `StaggeredIn`
+18 dp dengan kurva emphasized, dan tekan kartu 0,97/160 ms. Notice (banner
+cache) tumbuh-memudar; garis progres header dan busur Lens Ring menganimasikan
+perubahan nilai. Detail di §2.1.
+
 **Tujuan:** semua **fungsi dan fitur sama** dengan aplikasi Kotlin lama, tetapi tampilan, warna, tata letak, dan widget dirancang ulang agar jelas aplikasi milik tim SIGAP-NETRA — bukan salinan aplikasi lama.
 
 Pengguna: **pendamping / keluarga / peneliti** (bukan penyandang tunanetra). Platform: Android (prioritas uji), iOS (kode lintas platform). Material 3, **terang-saja** (keputusan produk 2026-10-18: mode gelap dihapus). Semua teks Bahasa Indonesia lewat `lib/l10n/app_id.arb`.
@@ -84,43 +91,48 @@ Elemen khas (signature):
 
 ### 2.1 Motion
 
-- Navigasi push: fade + slide 8 dp, 250 ms, `easeOutCubic`; balik memakai fade
-  dengan kurva masuk yang tenang. Route tab tidak memakai transisi ini karena
-  shell sudah mengelola fade-through.
-- Komponen: cepat 200 ms, standar 250 ms, penekanan maksimum 300 ms; kurva
-  standar `easeOutCubic`. Hindari bounce/overshoot dan gerakan berulang yang
-  tidak menyampaikan informasi.
+- Navigasi push: fade + slide 4% + skala 0,985 → 1, 300 ms masuk dan 250 ms
+  balik, kurva emphasized decelerate. Route tab tidak memakai transisi ini
+  karena shell sudah mengelola fade-through.
+- Komponen: cepat 200 ms, standar 250 ms, tekan 160 ms, penekanan maksimum
+  300 ms; kurva standar `easeOutCubic` untuk perubahan state kecil, kurva
+  emphasized untuk entrance dan transisi halaman.
 - Hormati `MediaQuery.disableAnimations`: durasi navigasi menjadi nol dan
   motion non-esensial harus disederhanakan. Informasi/status tetap disampaikan
   secara visual dan semantik tanpa bergantung pada animasi.
 - Entrance konten hanya saat masuk pertama, bukan pada setiap rebuild/snapshot.
   Perubahan realtime cukup menganimasi nilai/indikator yang benar-benar berubah.
 - Konten tab dengan `LargeTitleScaffold` memakai satu entrance fade + slide
-  8 dp/250 ms; `EmptyView`/`ErrorView` standalone mengikuti pola yang sama.
+  10 dp/250 ms; `EmptyView`/`ErrorView` standalone mengikuti pola yang sama.
   Layar anak dan layar auth (pengaturan, detail, log, QR, perintah, login,
   onboarding, lupa sandi) memakai entrance satu kali yang sama pada body.
   `StaggeredIn` menggunakan token motion standar. Hindari membungkus konten
   `LargeTitleScaffold` sekali lagi dengan entrance yang sama.
 - Pergantian state **di dalam** satu layar (loading → data, data → error,
   Daftar ↔ Statistik, tab log) memakai `MotionSwitcher`: cross-fade + geser
-  masuk 2% dengan token standar. Key anak mewakili **jenis state**, bukan isi
-  data, sehingga snapshot realtime pada state yang sama tidak memutar ulang
-  animasi. Transisi tab fade-through mendapat skala masuk tipis 1,5% (0,985 →
-  1) agar terasa menguat, tanpa mengubah layout akhir.
+  masuk 2,5% + skala 0,99. Key anak mewakili **jenis state**, bukan isi data,
+  sehingga snapshot realtime pada state yang sama tidak memutar ulang animasi.
+  Transisi tab fade-through memakai skala masuk 2% (0,98 → 1) dan geser
+  horizontal 2,5% sesuai arah tab, tanpa mengubah layout akhir.
 - Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
   tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 - Surface kartu yang memang interaktif memberi feedback tekan scale-in halus
-  (0,985; 0,97 untuk baris/stepper besar) dengan ripple/fokus InkWell tetap
-  aktif; hanya saat ditekan, tanpa perubahan layout. Berlaku untuk tile
-  beraksi, baris aksi aktif, kartu Riwayat/Validasi/Beranda/Perangkat, langkah
-  Wi-Fi, dan tombol keputusan Validasi (bentuk pil via `customBorder`). Bukan
-  kartu statis. Reduce Motion menghilangkan transformasi.
+  (0,97; 160 ms) dengan ripple/fokus InkWell tetap aktif; hanya saat ditekan,
+  tanpa perubahan layout. Berlaku untuk tile beraksi, baris aksi aktif, kartu
+  Riwayat/Validasi/Beranda/Perangkat, langkah Wi-Fi, dan tombol keputusan
+  Validasi (bentuk pil via `customBorder`). Bukan kartu statis. Reduce Motion
+  menghilangkan transformasi.
 - Micro-interaction v2: tombol utama bergradien dan CTA bulat onboarding
   mengecil ringan saat pointer ditekan, tetap mempertahankan ripple dan target
   sentuh. Chip status memudarkan label/ikon saat status berubah dan
   menganimasikan warna latar tanpa mengandalkan warna sebagai satu-satunya
   informasi. Pesan error/sukses auth masuk dengan tinggi yang tumbuh halus;
   catatan informasi statis tidak dianimasikan.
+- Notice (banner cache/offline) muncul dan hilang lewat `AnimatedNotice`:
+  tinggi dan opacity dianimasikan, konten di bawah tidak melompat. Garis
+  progres header dan busur Lens Ring menganimasikan **perubahan** nilai;
+  build pertama tidak dianimasikan sehingga keadaan awal identik dengan
+  sebelumnya.
 - Angka akurasi KPI Beranda berhitung saat agregat berubah. Batang Statistik
   tumbuh berurutan dari kiri ke kanan dalam satu durasi standar; snapshot pada
   rentang sama tidak mengulang animasi. Baris Riwayat yang baru dimuat memakai
@@ -191,9 +203,9 @@ Satu keluarga: **Plus Jakarta Sans** (di-_bundle_ sebagai asset di `assets/fonts
 
 ### Gerak
 
-Durasi 200–300 ms, `Curves.easeOutCubic`. Perpindahan tab: _fade-through_ 250 ms; hanya cabang asal dan tujuan tampil saat transisi, sementara navigator tab lain tetap tersimpan. Navigasi utama tetap langsung bila sistem meminta kurangi animasi. Skeleton berdenyut dan Lens Ring fokus juga menjadi statis; zoom dan petunjuk foto tetap berfungsi tanpa tween ketika gerak dikurangi. Thumbnail → detail: `Hero`. Haptic ringan saat Cocok/Tidak cocok; haptic sedang saat konfirmasi reset. Hormati "kurangi animasi" sistem.
+Durasi 200–300 ms, `Curves.easeOutCubic` untuk state kecil dan kurva emphasized untuk entrance/transisi. Perpindahan tab: _fade-through_ 250 ms + skala 2% + geser arah 2,5%; hanya cabang asal dan tujuan tampil saat transisi, sementara navigator tab lain tetap tersimpan. Navigasi utama tetap langsung bila sistem meminta kurangi animasi. Skeleton berdenyut dan Lens Ring fokus juga menjadi statis; zoom dan petunjuk foto tetap berfungsi tanpa tween ketika gerak dikurangi. Thumbnail → detail: `Hero`. Haptic ringan saat Cocok/Tidak cocok; haptic sedang saat konfirmasi reset. Hormati "kurangi animasi" sistem.
 
-v3.1 menambahkan gerak masuk yang tenang: `StaggeredIn` (fade + naik 14 dp, jeda 80 ms per item) untuk hero, KPI, tren, dan baris aktivitas; `AnimatedNumber` untuk KPI; `StatusAura` berdenyut pelan di avatar perangkat saat online. Semua langsung tampil tanpa transformasi/tween saat "kurangi animasi" aktif — status tidak boleh hilang hanya karena animasi dimatikan.
+v3.1 menambahkan gerak masuk yang tenang: `StaggeredIn` (fade + naik 18 dp, jeda bertahap per item, kurva emphasized) untuk hero, KPI, tren, baris aktivitas, kartu Pengaturan, dan Kontrol; `AnimatedNumber` untuk KPI; `StatusAura` berdenyut pelan di avatar perangkat saat online. Semua langsung tampil tanpa transformasi/tween saat "kurangi animasi" aktif — status tidak boleh hilang hanya karena animasi dimatikan.
 
 ### Mode data (kejujuran simulasi)
 
