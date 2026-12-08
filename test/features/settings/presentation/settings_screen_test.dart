@@ -139,6 +139,9 @@ void main() {
       expect(switchTileOf(tester, 'Notifikasi pembacaan').value, isFalse);
 
       await tester.scrollUntilVisible(find.text('Notifikasi pembacaan'), 300);
+      // Selesaikan entrance StaggeredIn dulu: ensureVisible saat transform
+      // masih berjalan menghitung offset dari posisi sementara.
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Notifikasi pembacaan'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Notifikasi pembacaan'));
@@ -159,6 +162,7 @@ void main() {
       );
 
       await tester.scrollUntilVisible(find.text('Notifikasi pembacaan'), 300);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Notifikasi pembacaan'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Notifikasi pembacaan'));
@@ -181,6 +185,9 @@ void main() {
       // Kartu Lanjutan kini berada di bawah lipatan karena ada seksi
       // Notifikasi di antaranya.
       await tester.scrollUntilVisible(find.text('Mode pengembang'), 300);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Mode pengembang'));
+      await tester.pumpAndSettle();
       expect(switchTileOf(tester, 'Mode pengembang').value, isFalse);
 
       await tester.tap(find.text('Mode pengembang'));

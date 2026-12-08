@@ -11,6 +11,7 @@ import '../../../../core/widgets/content_width.dart';
 import '../../../../core/widgets/logo_mark.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -58,27 +59,59 @@ class SettingsScreen extends ConsumerWidget {
                 DesignTokens.spaceSection,
               ),
               children: [
-                const _AccountHero(),
-                SectionHeader.inset(
-                  title: l10n.settingsPrivacyTitle,
-                  icon: Icons.shield_outlined,
+                const StaggeredIn(index: 0, child: _AccountHero()),
+                StaggeredIn(
+                  index: 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader.inset(
+                        title: l10n.settingsPrivacyTitle,
+                        icon: Icons.shield_outlined,
+                      ),
+                      const _PrivacySection(),
+                    ],
+                  ),
                 ),
-                const _PrivacySection(),
-                SectionHeader.inset(
-                  title: l10n.settingsNotificationsTitle,
-                  icon: Icons.notifications_none_rounded,
+                StaggeredIn(
+                  index: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader.inset(
+                        title: l10n.settingsNotificationsTitle,
+                        icon: Icons.notifications_none_rounded,
+                      ),
+                      const _NotificationsSection(),
+                    ],
+                  ),
                 ),
-                const _NotificationsSection(),
-                SectionHeader.inset(
-                  title: l10n.settingsAdvancedTitle,
-                  icon: Icons.tune_rounded,
+                StaggeredIn(
+                  index: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader.inset(
+                        title: l10n.settingsAdvancedTitle,
+                        icon: Icons.tune_rounded,
+                      ),
+                      const _AdvancedSection(),
+                    ],
+                  ),
                 ),
-                const _AdvancedSection(),
-                SectionHeader.inset(
-                  title: l10n.settingsAboutTitle,
-                  icon: Icons.info_outline_rounded,
+                StaggeredIn(
+                  index: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader.inset(
+                        title: l10n.settingsAboutTitle,
+                        icon: Icons.info_outline_rounded,
+                      ),
+                      const _AboutSection(),
+                    ],
+                  ),
                 ),
-                const _AboutSection(),
               ],
             ),
           ),

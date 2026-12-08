@@ -810,12 +810,48 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get commandsDeviceOnlineNote =>
+      'Alat terhubung. Perintah dikirim segera.';
+
+  @override
+  String get commandsDeviceOfflineNote =>
+      'Alat tidak terhubung. Perintah diantre sampai alat tersambung kembali.';
+
+  @override
+  String commandsPendingNotice(int count) {
+    return '$count perintah menunggu alat.';
+  }
+
+  @override
+  String commandsHistoryLoaded(int count) {
+    return '$count perintah terbaru dimuat.';
+  }
+
+  @override
+  String commandsSummaryWaiting(int count) {
+    return 'Menunggu · $count';
+  }
+
+  @override
+  String commandsSummaryDone(int count) {
+    return 'Selesai · $count';
+  }
+
+  @override
+  String commandsSummaryFailed(int count) {
+    return 'Gagal · $count';
+  }
+
+  @override
+  String get commandsEmptyAction => 'Kirim perintah pertama';
+
+  @override
   String commandsDetailSpeakText(String text) {
     return 'Teks: “$text”';
   }
 
   @override
-  String get eventsTitle => 'Koneksi dan sinkronisasi';
+  String get eventsTitle => 'Koneksi & kontrol';
 
   @override
   String get eventsTabLabel => 'Koneksi';
@@ -826,6 +862,21 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get eventsEmptyBody =>
       'Catatan koneksi dan sistem perangkat akan muncul di sini.';
+
+  @override
+  String get eventsNoDeviceBody =>
+      'Pilih perangkat di tab Perangkat untuk melihat log koneksi.';
+
+  @override
+  String get eventsBackToRealtime => 'Kembali ke realtime';
+
+  @override
+  String eventsBrowsingHistory(String severity) {
+    return 'Menjelajah riwayat · $severity';
+  }
+
+  @override
+  String get eventsOpenControl => 'Buka kontrol';
 
   @override
   String get eventsSeverityInfo => 'Info';

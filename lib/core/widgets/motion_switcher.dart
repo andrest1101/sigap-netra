@@ -16,7 +16,7 @@ import '../utils/motion_policy.dart';
 /// Saat sistem meminta Reduce Motion, anak langsung ditampilkan tanpa
 /// transisi. Tidak ada timer, sehingga aman untuk widget test.
 class MotionSwitcher extends StatelessWidget {
-  const MotionSwitcher({required this.child, super.key, this.distance = 0.02});
+  const MotionSwitcher({required this.child, super.key, this.distance = 0.025});
 
   /// Anak ber-key. Key yang berubah memicu transisi.
   final Widget child;
@@ -44,7 +44,10 @@ class MotionSwitcher extends StatelessWidget {
               begin: Offset(0, distance),
               end: Offset.zero,
             ).animate(animation),
-            child: child,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.99, end: 1).animate(animation),
+              child: child,
+            ),
           ),
         );
       },

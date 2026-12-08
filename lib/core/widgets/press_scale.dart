@@ -52,7 +52,7 @@ class _PressScaleState extends State<PressScale> {
       onPointerCancel: widget.enabled ? (_) => _setPressed(false) : null,
       child: AnimatedScale(
         scale: scale,
-        duration: MotionPolicy.duration(context, DesignTokens.animationFast),
+        duration: MotionPolicy.duration(context, DesignTokens.animationPress),
         curve: MotionPolicy.curve(context),
         child: widget.child,
       ),

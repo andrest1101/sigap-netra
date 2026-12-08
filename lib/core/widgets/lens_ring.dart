@@ -211,21 +211,29 @@ class _LensRingState extends State<LensRing>
     final isUnavailable =
         widget.value == null && widget.mode == LensRingMode.value;
 
-    Widget ring = CustomPaint(
-      size: Size.square(widget.diameter),
-      painter: _LensRingPainter(
-        value: widget.value,
-        trackColor: track,
-        progressColor: progress,
-        // State tak tersedia: 4 segmen mata angin, bukan cincin penuh.
-        segments: isUnavailable ? 4 : widget.segments,
-        unavailable: isUnavailable,
-        // Menunggu = segmen diafragma + denyut; nilai = busur kontinu.
-        segmented: widget.mode == LensRingMode.focusing,
-        focusPulse: widget.mode == LensRingMode.focusing && !reduceMotion
-            ? _controller.value
-            : null,
-        strokeWidth: DesignTokens.lensRingStroke,
+    Widget ring = TweenAnimationBuilder<double>(
+      // Build pertama: begin == end, jadi tidak ada animasi saat mount
+      // (golden test tetap identik). Perubahan nilai berikutnya dianimasikan
+      // dari nilai yang sedang tampil menuju nilai baru.
+      tween: Tween<double>(begin: widget.value ?? 0, end: widget.value ?? 0),
+      duration: MotionPolicy.duration(context, DesignTokens.animationSlow),
+      curve: MotionPolicy.curve(context),
+      builder: (context, animatedValue, _) => CustomPaint(
+        size: Size.square(widget.diameter),
+        painter: _LensRingPainter(
+          value: widget.value == null ? null : animatedValue,
+          trackColor: track,
+          progressColor: progress,
+          // State tak tersedia: 4 segmen mata angin, bukan cincin penuh.
+          segments: isUnavailable ? 4 : widget.segments,
+          unavailable: isUnavailable,
+          // Menunggu = segmen diafragma + denyut; nilai = busur kontinu.
+          segmented: widget.mode == LensRingMode.focusing,
+          focusPulse: widget.mode == LensRingMode.focusing && !reduceMotion
+              ? _controller.value
+              : null,
+          strokeWidth: DesignTokens.lensRingStroke,
+        ),
       ),
     );
 

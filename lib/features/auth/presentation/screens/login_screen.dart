@@ -8,6 +8,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -229,12 +230,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              LoginHero(compact: compact),
-                              const SimulationNotice(
-                                margin: EdgeInsets.only(
-                                  top: DesignTokens.spaceLg,
+                              StaggeredIn(
+                                index: 0,
+                                child: LoginHero(compact: compact),
+                              ),
+                              StaggeredIn(
+                                index: 1,
+                                child: const SimulationNotice(
+                                  margin: EdgeInsets.only(
+                                    top: DesignTokens.spaceLg,
+                                  ),
+                                  showLoginHint: true,
                                 ),
-                                showLoginHint: true,
                               ),
                               const SizedBox(height: DesignTokens.spaceLg),
                               AuthTextField(

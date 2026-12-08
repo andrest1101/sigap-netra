@@ -54,8 +54,19 @@ abstract final class DesignTokens {
   static const Duration animationMedium = Duration(milliseconds: 250);
   static const Duration animationSlow = Duration(milliseconds: 300);
 
+  /// Umpan balik tekan lebih singkat dari transisi state: jari harus
+  /// langsung melihat respons, bukan menunggu animasi selesai.
+  static const Duration animationPress = Duration(milliseconds: 160);
+
   /// Kurva gerak standar v3.
   static const Curve motionCurve = Curves.easeOutCubic;
+
+  /// Kurva masuk yang lebih tegas (Material 3 emphasized decelerate).
+  ///
+  /// Dipakai transisi halaman, perpindahan tab, dan entrance kartu supaya
+  /// gerak terasa "mendarat" alih-alih berhenti mendadak. Tidak dipakai untuk
+  /// perubahan state kecil yang harus tetap tenang.
+  static const Curve motionCurveEmphasized = Cubic(0.2, 0, 0, 1);
 
   // v3.1 — tekstur ringan agar kartu ringkasan tidak terasa datar.
   //

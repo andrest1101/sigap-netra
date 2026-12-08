@@ -1,5 +1,102 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-08 — Motion v3: transisi dan entrance lebih terasa
+
+- **Fondasi bersama.** `DesignTokens` menambah `motionCurveEmphasized`
+  (Material emphasized decelerate) dan `animationPress` 160 ms;
+  `MotionPolicy.emphasizedCurve` menjadi jalur kurva untuk entrance/transisi.
+- **Transisi halaman** (`motionPage`): geser 2,5% → 4% + skala 0,985 → 1,
+  300 ms masuk / 250 ms balik.
+- **Pindah tab** (`FadeThroughBranchContainer`): fade + skala 2% + geser
+  horizontal 2,5% sesuai arah tab, bukan sekadar cross-fade.
+- **Pergantian state** (`MotionSwitcher`): geser 2,5% + skala 0,99.
+  `StateEntrance` 10 dp, `StaggeredIn` 18 dp dengan kurva emphasized.
+- **Umpan balik sentuh** (`PressableSurface`/`PressScale`): skala tekan
+  0,985 → 0,97 dengan durasi 160 ms.
+- **Notice beranimasi.** Widget baru `AnimatedNotice` (tinggi + fade) dipakai
+  slot `notice` `LargeTitleScaffold` dan banner cache di Log koneksi, Kontrol,
+  detail perangkat/riwayat, serta QR Wi-Fi supaya muncul/hilang tanpa
+  melompatkan konten.
+- **Progres & ring.** Garis progres header menganimasikan perubahan nilai.
+  Busur `LensRing` kini menganimasikan perubahan nilai (baterai/akurasi);
+  build pertama tidak dianimasikan agar golden dan keadaan awal identik.
+- **Stagger diterapkan** di kartu seksi Pengaturan, blok Kontrol jarak jauh,
+  hero/notice layar masuk, dan pergantian catatan realtime ↔ strip riwayat Log.
+- **Sengaja tidak ditambah:** animasi berulang di kartu data, hero baru dari
+  daftar Riwayat (tag `detection-{id}` bisa ganda antar cabang `IndexedStack`),
+  bounce/confetti/partikel, dan stagger pada daftar panjang atau pembaruan
+  realtime. Detail layar (detail perangkat/riwayat) tetap memakai
+  `StateEntrance`/`MotionSwitcher` yang sudah ada.
+- **Test (+2, total 455):** `animated_notice` (muncul/hilang, Reduce Motion);
+  test tekan diperbarui ke 0,97; durasi `motionPage` diperbarui; test
+  Pengaturan dan golden memakai `pumpAndSettle` agar pengukuran tidak terjadi
+  di tengah entrance.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **455 lulus**; `flutter build apk --debug` berhasil. Golden
+  commands dan Statistik Riwayat lulus tanpa regenerasi karena keadaan akhir
+  tidak berubah. Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
+## 2026-12-08 — Perbaikan navigasi "Buka kontrol" dari Log koneksi
+
+- **Gejala:** mengetuk **Buka kontrol** di tab Kontrol jarak jauh (Log koneksi)
+  melempar assertion Flutter
+  `keyReservation.contains(key) is not true` (`navigator.dart`).
+- **Akar masalah:** Log koneksi adalah route top-level
+  (`/pengaturan/koneksi/:deviceId`), sedangkan target lama
+  `/perangkat/:deviceId/perintah` berada di dalam `StatefulShellRoute`.
+  Mem-`push` route cabang shell dari luar shell menumpuk instance shell kedua
+  di root Navigator; page key shell (`ValueKey(route.hashCode)`) sama dengan
+  shell yang sudah ada. Assertion hanya aktif di mode debug, tetapi navigasinya
+  memang salah di semua mode.
+- **Perbaikan:** route Kontrol dipindah menjadi anak top-level Log
+  (`/pengaturan/koneksi/:deviceId/kontrol`) lewat helper baru
+  `ConnectionControlPath`; `CommandsScreen` menerima `fallbackRoute` agar
+  tombol kembali saat deep-link kembali ke Log. `DeviceCommandsPath` tetap
+  dipakai dari Detail Perangkat (jalur di dalam shell).
+- **Test regresi:** `connection_control_navigation_test` memakai router asli,
+  mem-push Log di atas shell, mengetuk Buka kontrol, memastikan layar Kontrol
+  tampil tanpa exception, lalu kembali ke Log. Test sudah dibuktikan **gagal
+  dengan assertion yang sama** saat CTA dikembalikan sementara ke jalur lama.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **453 lulus**; `flutter build apk --debug` berhasil. Tanpa
+  perubahan skema, rules, protokol perangkat, atau package.
+
+## 2026-12-07 — Koneksi & Kontrol jarak jauh: refactor UI/UX
+
+- **Tab garis bawah diganti `SegmentedTrack`** dua segmen berikon di Log koneksi;
+  `TabBarView` tetap aktif sehingga geser antar tab masih bekerja. Judul app bar
+  menjadi **"Koneksi & kontrol"** karena halaman ini memuat dua modul.
+- **Saringan severity satu baris** yang bisa digeser (`FilterChipRow.scrollable`,
+  opsi baru; tab Perangkat tetap memakai Wrap). Saat severity dipilih, strip
+  **"Menjelajah riwayat · {severity}"** + tombol **Kembali ke realtime**
+  menjelaskan bahwa daftar bukan lagi streaming realtime.
+- **`EventTile` diekstrak** ke `features/events/presentation/widgets/`:
+  ikon severity di lingkaran tonal, pesan SemiBold, chip severity + waktu
+  relatif + kode mentah monospace, latar tonal tipis untuk peringatan/gangguan.
+  Semantik membacakan severity, pesan, dan waktu absolut.
+- **Pengelompokan harian bersama:** `core/utils/day_groups.dart` (fungsi murni
+  `groupByDay`) + `core/widgets/day_group_header.dart` ("Hari ini"/"Kemarin"/
+  tanggal) dipakai timeline event dan riwayat perintah.
+- **Log koneksi:** skeleton saat memuat, empty state kontekstual (tanpa
+  perangkat → **Buka Perangkat**), pull-to-refresh (realtime dan halaman
+  server), catatan realtime bertitik status, footer paginasi tonal dengan
+  retry inline, dan tab Kontrol baca-saja dengan tautan **Buka kontrol**.
+- **Kontrol jarak jauh:** kartu konteks perangkat (nama, chip konektivitas,
+  terakhir aktif, catatan online/offline), CTA gradien **Sinkronkan sekarang**
+  sebagai aksi utama, empat `ActionTile` sekunder (Restart bernada bahaya,
+  Pasang ulang Wi-Fi bernada peringatan), catatan perintah menunggu alat,
+  ringkasan status riwayat, empty state dengan aksi, dan pull-to-refresh.
+- **Test (+9, total 452):** 4 unit `groupByDay`, 2 widget `EventTile`, dan 3
+  widget Log koneksi (strip mode riwayat + kembali realtime, empty state tanpa
+  perangkat, 360×800 @1,3× tanpa overflow). Golden
+  `commands_phone_light.png` diregenerasi karena tata letak berubah.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **452 lulus**; `flutter build apk --debug` menghasilkan
+  `app-debug.apk`. Tanpa perubahan skema, rules, protokol perangkat, atau
+  package.
+- **Catatan:** inspeksi visual golden commands tetap perlu dilakukan owner
+  sebelum presentasi (agent tidak dapat memastikan tampilan gambar).
+
 ## 2026-12-07 — Batch 6: status cache Firestore tampil jujur (offline banner)
 
 - **Satu pembungkus lintas lapisan:** `core/entities/cached_snapshot.dart`

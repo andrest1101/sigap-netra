@@ -8,7 +8,7 @@ import '../utils/motion_policy.dart';
 /// This is intentionally a mount animation, not a recurring animation: realtime
 /// rebuilds keep the same StateEntrance element and do not replay the motion.
 class StateEntrance extends StatelessWidget {
-  const StateEntrance({required this.child, super.key, this.distance = 8});
+  const StateEntrance({required this.child, super.key, this.distance = 10});
 
   final Widget child;
   final double distance;
