@@ -47,16 +47,10 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await tester.pump(const Duration(seconds: 16));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Statistik'));
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await tester.pump(const Duration(seconds: 16));
+    await tester.pumpAndSettle();
   }
 
   group('Golden panel Statistik Riwayat', () {

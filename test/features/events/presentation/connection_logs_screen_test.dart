@@ -138,7 +138,8 @@ void main() {
 
     await tester.tap(find.text('Kembali ke realtime'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    // MotionSwitcher mempertahankan strip lama selama transisi keluar.
+    await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.textContaining('Menjelajah riwayat'), findsNothing);
     expect(find.text('Perangkat selesai booting.'), findsOneWidget);

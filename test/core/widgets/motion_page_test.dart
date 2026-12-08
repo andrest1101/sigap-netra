@@ -24,7 +24,7 @@ void main() {
       ),
     );
 
-    expect(page.transitionDuration, DesignTokens.animationMedium);
+    expect(page.transitionDuration, DesignTokens.animationSlow);
     expect(page.reverseTransitionDuration, DesignTokens.animationMedium);
   });
 
