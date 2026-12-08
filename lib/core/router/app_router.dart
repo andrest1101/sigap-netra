@@ -250,6 +250,23 @@ class ConnectionLogsPath {
   void push(BuildContext context) => GoRouter.of(context).push(location);
 }
 
+/// Navigasi ke layar Kontrol jarak jauh dari Log koneksi.
+///
+/// Sengaja route top-level anak Log, **bukan** [DeviceCommandsPath]:
+/// [ConnectionLogsScreen] berada di luar `StatefulShellRoute`. Mem-push route
+/// cabang shell dari luar akan menumpuk instance shell kedua di root
+/// Navigator dengan page key yang sama, dan Flutter gagal dengan assertion
+/// `keyReservation.contains(key)`.
+class ConnectionControlPath {
+  const ConnectionControlPath(this.deviceId);
+
+  final String deviceId;
+
+  String get location => '${AppRoutes.settingsConnection}/$deviceId/kontrol';
+
+  void push(BuildContext context) => GoRouter.of(context).push(location);
+}
+
 /// Shell empat tab dengan `NavigationBar` standar M3 (label selalu tampil).
 ///
 /// `StatefulShellRoute.indexedStack` dipakai agar posisi scroll dan filter tiap
@@ -494,6 +511,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             deviceId: state.pathParameters['deviceId'],
           ),
         ),
+        routes: [
+          // Anak top-level Log: Kontrol dibuka dari Log tanpa menumpuk
+          // StatefulShellRoute (lihat `ConnectionControlPath`).
+          GoRoute(
+            path: 'kontrol',
+            pageBuilder: (context, state) => motionPage<void>(
+              context: context,
+              key: state.pageKey,
+              child: CommandsScreen(
+                deviceId: state.pathParameters['deviceId'],
+                fallbackRoute: ConnectionLogsPath(
+                  state.pathParameters['deviceId'],
+                ).location,
+              ),
+            ),
+          ),
+        ],
       ),
     ],
   );

@@ -1582,6 +1582,54 @@ abstract class AppLocalizations {
   /// **'Volume {level}'**
   String commandsVolumeValue(int level);
 
+  /// No description provided for @commandsDeviceOnlineNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Alat terhubung. Perintah dikirim segera.'**
+  String get commandsDeviceOnlineNote;
+
+  /// No description provided for @commandsDeviceOfflineNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Alat tidak terhubung. Perintah diantre sampai alat tersambung kembali.'**
+  String get commandsDeviceOfflineNote;
+
+  /// No description provided for @commandsPendingNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perintah menunggu alat.'**
+  String commandsPendingNotice(int count);
+
+  /// No description provided for @commandsHistoryLoaded.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perintah terbaru dimuat.'**
+  String commandsHistoryLoaded(int count);
+
+  /// No description provided for @commandsSummaryWaiting.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu · {count}'**
+  String commandsSummaryWaiting(int count);
+
+  /// No description provided for @commandsSummaryDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai · {count}'**
+  String commandsSummaryDone(int count);
+
+  /// No description provided for @commandsSummaryFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal · {count}'**
+  String commandsSummaryFailed(int count);
+
+  /// No description provided for @commandsEmptyAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim perintah pertama'**
+  String get commandsEmptyAction;
+
   /// No description provided for @commandsDetailSpeakText.
   ///
   /// In id, this message translates to:
@@ -1591,7 +1639,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Koneksi dan sinkronisasi'**
+  /// **'Koneksi & kontrol'**
   String get eventsTitle;
 
   /// No description provided for @eventsTabLabel.
@@ -1611,6 +1659,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catatan koneksi dan sistem perangkat akan muncul di sini.'**
   String get eventsEmptyBody;
+
+  /// No description provided for @eventsNoDeviceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih perangkat di tab Perangkat untuk melihat log koneksi.'**
+  String get eventsNoDeviceBody;
+
+  /// No description provided for @eventsBackToRealtime.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke realtime'**
+  String get eventsBackToRealtime;
+
+  /// No description provided for @eventsBrowsingHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Menjelajah riwayat · {severity}'**
+  String eventsBrowsingHistory(String severity);
+
+  /// No description provided for @eventsOpenControl.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka kontrol'**
+  String get eventsOpenControl;
 
   /// No description provided for @eventsSeverityInfo.
   ///

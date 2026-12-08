@@ -290,6 +290,39 @@
   "commandsSendFailed": "Perintah gagal dikirim. Coba lagi.",
   "commandsWaitingForDevice": "Menunggu alat · {time}",
   "commandsVolumeValue": "Volume {level}",
+  "commandsDeviceOnlineNote": "Alat terhubung. Perintah dikirim segera.",
+  "commandsDeviceOfflineNote": "Alat tidak terhubung. Perintah diantre sampai alat tersambung kembali.",
+  "commandsPendingNotice": "{count} perintah menunggu alat.",
+  "commandsHistoryLoaded": "{count} perintah terbaru dimuat.",
+  "commandsSummaryWaiting": "Menunggu · {count}",
+  "commandsSummaryDone": "Selesai · {count}",
+  "commandsSummaryFailed": "Gagal · {count}",
+  "commandsEmptyAction": "Kirim perintah pertama",
+  "@commandsPendingNotice": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "@commandsHistoryLoaded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "@commandsSummaryWaiting": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "@commandsSummaryDone": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "@commandsSummaryFailed": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "commandsDetailSpeakText": "Teks: “{text}”",
   "@commandsWaitingForDevice": {
     "placeholders": {
@@ -307,10 +340,14 @@
     }
   },
 
-  "eventsTitle": "Koneksi dan sinkronisasi",
+  "eventsTitle": "Koneksi & kontrol",
   "eventsTabLabel": "Koneksi",
   "eventsEmptyTitle": "Belum ada catatan",
   "eventsEmptyBody": "Catatan koneksi dan sistem perangkat akan muncul di sini.",
+  "eventsNoDeviceBody": "Pilih perangkat di tab Perangkat untuk melihat log koneksi.",
+  "eventsBackToRealtime": "Kembali ke realtime",
+  "eventsBrowsingHistory": "Menjelajah riwayat · {severity}",
+  "eventsOpenControl": "Buka kontrol",
   "eventsSeverityInfo": "Info",
   "eventsSeverityWarning": "Peringatan",
   "eventsSeverityError": "Gangguan",
@@ -324,6 +361,11 @@
   "@eventsLatestNote": {
     "placeholders": {
       "count": { "type": "int" }
+    }
+  },
+  "@eventsBrowsingHistory": {
+    "placeholders": {
+      "severity": { "type": "String" }
     }
   },
 
