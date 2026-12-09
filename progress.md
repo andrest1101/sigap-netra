@@ -1,5 +1,23 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-09 — README profesional
+
+- **README ditulis ulang** mengikuti bahasa aplikasi sendiri, bukan menyalin
+  referensi: hero + badge + Purpose, placeholder cuplikan tiga halaman dan APK,
+  tabel platform, penjelasan untuk siapa dan cara kerja singkat (safety first,
+  cloud second), tabel fitur dan teknologi, pohon struktur + aturan layer,
+  prasyarat, mode simulasi/Firebase, konfigurasi Firebase, sisi perangkat
+  MaixCAM, testing (457 Flutter + 29 rules), build/distribusi, keamanan &
+  privasi, status/roadmap, dokumentasi, kontributor, dan lisensi.
+- **Klaim diverifikasi:** setiap path yang dirujuk ada, angka test dihitung
+  ulang, dan catatan lama yang keliru ("firebase_options.dart belum ada")
+  dihapus karena file itu sudah tersedia untuk Android.
+- **Placeholder jujur:** cuplikan aplikasi menyusul setelah terhubung alat
+  asli; APK menyusul setelah rilis. Tidak ada tautan unduhan palsu.
+- **Verifikasi:** tanpa perubahan kode; `flutter analyze` dan test suite tidak
+  tersentuh. README ditinjau ulang untuk konsistensi heading, tautan daftar isi,
+  dan ketiadaan em dash.
+
 ## 2026-12-09 — Poles akhir: copy, em dash, header hari, dan motion tambahan
 
 - **Copy diperbaiki.** `signUpSubtitle` tidak lagi memuat klausa
