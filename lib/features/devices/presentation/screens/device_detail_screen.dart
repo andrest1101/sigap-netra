@@ -21,6 +21,7 @@ import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -138,7 +139,7 @@ class _DeviceDetailBody extends StatelessWidget {
         DesignTokens.spacePage,
         DesignTokens.spaceSection,
       ),
-      children: [
+      children: staggeredChildren([
         AnimatedNotice(child: isFromCache ? const OfflineBanner() : null),
         Container(
           padding: const EdgeInsets.all(DesignTokens.spacePage),
@@ -252,7 +253,7 @@ class _DeviceDetailBody extends StatelessWidget {
             ),
           ],
         ),
-      ],
+      ]),
     );
   }
 }

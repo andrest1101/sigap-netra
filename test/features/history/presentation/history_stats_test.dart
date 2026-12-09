@@ -248,9 +248,13 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.descendant(of: todayHeader, matching: find.text('6 pembacaan')),
+        findsOneWidget,
+      );
+      expect(
         find.descendant(
           of: todayHeader,
-          matching: find.text('6 pembacaan · 4 uang · 2 teks'),
+          matching: find.text('4 uang · 2 teks'),
         ),
         findsOneWidget,
       );

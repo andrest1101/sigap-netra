@@ -147,7 +147,7 @@ List<Detection> _sample(DateTime now) {
       createdAt: now.subtract(const Duration(minutes: 2)),
       // Satu item menu utuh (bukan dua baris ambigu): label yang
       // dihadapkan ke kamera dari jarak baca normal.
-      ocrText: 'AYAM GORENG — Rp15.000',
+      ocrText: 'AYAM GORENG - Rp15.000',
       confidence: 0.9,
       distanceCm: 25,
       // Sengaja TANPA thumbnail: demo foto hanya tersedia untuk dua pecahan
@@ -245,9 +245,9 @@ const List<(int, int, int)> _pastDayPattern = [
 List<Detection> _pastDetections(DateTime today) {
   const amounts = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
   const labels = [
-    'NASI GORENG — Rp18.000',
-    'MIE AYAM — Rp12.000',
-    'ES TEH MANIS — Rp5.000',
+    'NASI GORENG - Rp18.000',
+    'MIE AYAM - Rp12.000',
+    'ES TEH MANIS - Rp5.000',
     'SUSU KOTAK 250 ML',
     'MADU 500 ML',
     'TISU 250 LEMBAR',

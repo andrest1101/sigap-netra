@@ -9,6 +9,7 @@ import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/logo_mark.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/auth_providers.dart';
@@ -182,7 +183,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
+                            children: staggeredChildren([
                               _SignUpTopBar(onBack: _backToLogin),
                               SizedBox(
                                 height: compact
@@ -221,7 +222,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                               const _PrivacyNote(),
                               const SizedBox(height: DesignTokens.spaceLg),
                               _buildFooter(context, l10n),
-                            ],
+                            ]),
                           ),
                         ),
                       ),

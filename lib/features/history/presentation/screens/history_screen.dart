@@ -737,6 +737,10 @@ class _DayHeader extends StatelessWidget {
     final stat = partial
         ? l10n.historyDayStatMore(count)
         : l10n.historyDayStat(count);
+    final statStyle = textTheme.labelSmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -748,6 +752,7 @@ class _DayHeader extends StatelessWidget {
       child: Semantics(
         header: true,
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           // Kedua sisi fleksibel & bisa dipotong dengan elipsis: di layar
           // sempit label hari menang, ringkasan angka menyusut — tidak ada
           // yang meluber keluar kartu.
@@ -765,15 +770,29 @@ class _DayHeader extends StatelessWidget {
             ),
             const SizedBox(width: DesignTokens.spaceSm),
             Flexible(
-              child: Text(
-                partial ? stat : '$stat · ${l10n.historyDayTypes(money, text)}',
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              // Total dan rincian jenis dipisah dua baris: satu baris
+              // "6 pembacaan · 5 uang · 1 teks" terpotong di 360 dp/1,3x
+              // sehingga angka "1" tampil tanpa jenisnya.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    stat,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: statStyle,
+                  ),
+                  if (!partial)
+                    Text(
+                      l10n.historyDayTypes(money, text),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: statStyle,
+                    ),
+                ],
               ),
             ),
           ],

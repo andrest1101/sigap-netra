@@ -129,6 +129,41 @@ void main() {
       expect(find.text('Belum ada pembacaan'), findsNothing);
     });
 
+    testWidgets('360x640 @1,3x: ringkasan hari tidak terpotong', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpHistory(tester);
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      // Total dan rincian jenis adalah dua teks utuh. Sebelumnya keduanya
+      // digabung satu baris dan "1 teks" terpotong menjadi "1...".
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.data != null &&
+              RegExp(r'^\d+ pembacaan$').hasMatch(widget.data!),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.data != null &&
+              RegExp(r'^\d+ uang · \d+ teks$').hasMatch(widget.data!),
+        ),
+        findsWidgets,
+      );
+    });
+
     testWidgets('360x640 @1,3x tanpa perangkat: CTA tetap dapat dicapai', (
       tester,
     ) async {
@@ -206,7 +241,7 @@ void main() {
       final card = find.byKey(const ValueKey('history-card-det-money-100k'));
       expect(card, findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        find.descendant(of: card, matching: find.text('Uang: Rp 100.000')),
         findsOneWidget,
       );
       expect(
@@ -268,7 +303,7 @@ void main() {
       await tester.ensureVisible(card);
       await tester.pump(const Duration(milliseconds: 100));
       expect(
-        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        find.descendant(of: card, matching: find.text('Uang: Rp 100.000')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -290,7 +325,7 @@ void main() {
       await tester.ensureVisible(card);
       await tester.pump(const Duration(milliseconds: 100));
       expect(
-        find.descendant(of: card, matching: find.text('Uang — Rp 100.000')),
+        find.descendant(of: card, matching: find.text('Uang: Rp 100.000')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

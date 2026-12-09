@@ -212,14 +212,14 @@ void main() {
       expect(switchTileOf(tester, 'Mode pengembang').value, isFalse);
       // … tetapi aplikasi tetap harus jujur bahwa datanya simulasi.
       await tester.scrollUntilVisible(
-        find.text('Simulasi — Firebase belum tersedia pada build ini.'),
+        find.text('Simulasi: Firebase belum tersedia pada build ini.'),
         300,
       );
       expect(
-        find.text('Simulasi — Firebase belum tersedia pada build ini.'),
+        find.text('Simulasi: Firebase belum tersedia pada build ini.'),
         findsOneWidget,
       );
-      expect(find.text('Firebase — data tersinkron ke cloud.'), findsNothing);
+      expect(find.text('Firebase: data tersinkron ke cloud.'), findsNothing);
     });
 
     testWidgets('data live menyebut Firebase sebagai sumber aktif', (
@@ -228,10 +228,10 @@ void main() {
       await pumpSettings(tester);
 
       await tester.scrollUntilVisible(
-        find.text('Firebase — data tersinkron ke cloud.'),
+        find.text('Firebase: data tersinkron ke cloud.'),
         300,
       );
-      expect(find.text('Firebase — data tersinkron ke cloud.'), findsOneWidget);
+      expect(find.text('Firebase: data tersinkron ke cloud.'), findsOneWidget);
     });
 
     testWidgets('versi tampil sinkron dengan konstanta bersama', (

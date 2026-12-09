@@ -162,6 +162,8 @@ void main() {
 
       await pumpSignUp(tester);
       expect(tester.takeException(), isNull);
+      // Entrance StaggeredIn harus selesai sebelum golden dipotret.
+      await tester.pumpAndSettle();
       await expectLater(
         find.byType(SignUpScreen),
         matchesGoldenFile('../goldens/sign_up_light.png'),
