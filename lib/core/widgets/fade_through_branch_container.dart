@@ -134,14 +134,18 @@ class _FadeThroughBranchContainerState extends State<FadeThroughBranchContainer>
     final scale = isActive && _outgoingIndex != null && _reduceMotion != true
         ? _incomingScale
         : const AlwaysStoppedAnimation<double>(1);
+    // Tab adalah tujuan sejajar, jadi tetap fade-through (bukan shared-axis Y
+    // penuh ala push). Arah horizontal tipis memberi urutan tab, sedangkan
+    // dorongan naik 1% memberi sensasi "kartu menguat" tanpa menyamar sebagai
+    // layar yang lebih dalam.
     final slide = isOutgoing
         ? Tween<Offset>(
             begin: Offset.zero,
-            end: Offset(-0.015 * _direction, 0),
+            end: Offset(-0.01 * _direction, -0.005),
           ).animate(_outgoingCurve)
         : isActive && _outgoingIndex != null && _reduceMotion != true
         ? Tween<Offset>(
-            begin: Offset(0.025 * _direction, 0),
+            begin: Offset(0.015 * _direction, 0.01),
             end: Offset.zero,
           ).animate(_incomingCurve)
         : const AlwaysStoppedAnimation<Offset>(Offset.zero);
