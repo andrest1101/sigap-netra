@@ -186,7 +186,7 @@ void main() {
     expect(find.byType(StatusDot), findsOneWidget);
     expect(
       find.text(
-        'Alat sedang tidak tersambung — perintah dijalankan otomatis begitu alat kembali.',
+        'Alat sedang tidak tersambung. Perintah dijalankan otomatis begitu alat kembali.',
       ),
       findsOneWidget,
     );
