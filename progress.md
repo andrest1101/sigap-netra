@@ -1,5 +1,22 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-09 — Package ID final + daftar kerja lanjutan
+
+- **Package ID diselaraskan** dengan aplikasi Firebase yang baru:
+  `android/app/build.gradle.kts` memakai `id.sigapnetra.companion`,
+  `MainActivity.kt` dipindah ke `kotlin/id/sigapnetra/companion/`, dan
+  `lib/firebase_options.dart` memakai `appId`
+  `1:409661614037:android:ebceb991cba856f4837f5c` (bukan app lama).
+- **README** menyebut package final (tanpa status "sementara") dan roadmap
+  build tidak lagi menunggu keputusan package ID.
+- **`todo.md` dibuat** berisi sisa pekerjaan: konfigurasi MaixCAM + membership
+  owner, release keystore/signing, cuplikan tiga halaman, tabel APK, verifikasi
+  QR, TalkBack, retensi, dan item iOS/opsional.
+- **Verifikasi:** `dart format` bersih; `flutter analyze` **No issues**;
+  `flutter test` **457 lulus**; `flutter build apk --debug` berhasil dengan
+  applicationId baru (google-services cocok). Tanpa perubahan skema, rules,
+  protokol perangkat, atau package.
+
 ## 2026-12-09 — README profesional
 
 - **README ditulis ulang** mengikuti bahasa aplikasi sendiri, bukan menyalin

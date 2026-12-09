@@ -27,8 +27,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.sigap_netra_app"
+        // Package final aplikasi. Harus sama dengan package yang terdaftar di
+        // Firebase (google-services.json) agar Google Sign-In dan konfigurasi
+        // Android bekerja.
+        applicationId = "id.sigapnetra.companion"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // 23 = minimum `firebase_auth`; Android target utama project ini.

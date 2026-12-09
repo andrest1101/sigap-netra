@@ -44,7 +44,7 @@
 | iOS | Kode kompatibel | `firebase_options.dart` iOS dan pengujian Google Sign-In masih memerlukan macOS/Xcode |
 | Web | Belum dikonfigurasi | `firebase_options.dart` web belum dibuat |
 
-Nama aplikasi yang tampil adalah **SIGAP-NETRA**. Package Android teknis saat ini `com.example.sigap_netra_app` dan akan ditinjau sebelum rilis publik.
+Nama aplikasi yang tampil adalah **SIGAP-NETRA**. Package Android final adalah `id.sigapnetra.companion`.
 
 ## Download APK (Menyusul)
 
@@ -58,7 +58,7 @@ Rencana isi bagian ini saat APK tersedia:
 | Format | APK Android |
 | Ukuran | Menyusul |
 | Minimum Android | Menyusul |
-| Package | `com.example.sigap_netra_app` (sementara) |
+| Package | `id.sigapnetra.companion` |
 | SHA-256 | Menyusul |
 
 Setelah APK dirilis, cara instalasi dan verifikasi integritas file akan ditambahkan di sini. Sampai saat itu, jalankan dari source dengan langkah di [Menjalankan Aplikasi](#menjalankan-aplikasi).
@@ -315,10 +315,7 @@ Build release:
 flutter build apk --release
 ```
 
-Sebelum rilis publik, dua hal masih harus diselesaikan pemilik proyek:
-
-1. **Package ID final** (saat ini `com.example.sigap_netra_app`) beserta pendaftaran ulang aplikasi Firebase dan SHA-1.
-2. **Release keystore**; konfigurasi build saat ini masih memakai debug signing.
+Sebelum rilis publik, release keystore masih harus disiapkan. Package ID final sudah ditetapkan (`id.sigapnetra.companion`) dan aplikasi Firebase-nya sudah terdaftar; konfigurasi build saat ini masih memakai debug signing.
 
 APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download APK](#download-apk-menyusul) setelah rilis.
 
@@ -343,7 +340,7 @@ APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download
 
 ### Berikutnya
 
-- Release signing dan package ID final.
+- Release signing dan distribusi APK.
 - Uji end-to-end dengan perangkat fisik (termasuk TalkBack).
 - Verifikasi payload QR Wi-Fi terhadap firmware lama.
 - Deploy rules batas thumbnail 200 KB ke project produksi.

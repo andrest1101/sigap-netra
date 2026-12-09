@@ -1,4 +1,4 @@
-package com.example.sigap_netra_app
+package id.sigapnetra.companion
 
 import io.flutter.embedding.android.FlutterActivity
 
