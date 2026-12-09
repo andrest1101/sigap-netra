@@ -7,6 +7,7 @@ import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/widgets/failure_message.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
 import '../../../../core/widgets/soft_aurora_backdrop.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/auth_providers.dart';
@@ -141,7 +142,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
+                          children: staggeredChildren([
                             Row(
                               children: [
                                 _RoundIconButton(
@@ -192,7 +193,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               onPressed: _busy ? null : _back,
                               child: Text(l10n.forgotPasswordBack),
                             ),
-                          ],
+                          ]),
                         ),
                       ),
                     ),

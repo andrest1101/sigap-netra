@@ -228,7 +228,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get signUpSubtitle =>
-      'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.';
+      'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja.';
 
   @override
   String get signUpBenefitMonitor => 'Pantau perangkat';
@@ -455,7 +455,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationTitle => 'Validasi';
 
   @override
-  String get validationHeaderSubtitle => 'Pastikan hasil deteksi sesuai';
+  String get validationHeaderSubtitle =>
+      'Periksa apakah hasil deteksi sudah sesuai.';
 
   @override
   String get validationReadingTitle => 'Hasil Pembacaan';
@@ -556,7 +557,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyNoDeviceBody =>
-      'Riwayat membaca dari kacamata SIGAP-NETRA. Hubungkan perangkat dulu untuk melihat pembacaan.';
+      'Riwayat bacaan dari kacamata SIGAP-NETRA. Hubungkan perangkat untuk melihat pembacaan.';
 
   @override
   String get historyNoDeviceAction => 'Buka Perangkat';
@@ -927,7 +928,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsUploadThumbnailsConsentBody =>
-      'Thumbnail berisi Potongan gambar pembacaan dan dapat memuat informasi pribadi. Video, audio, dan lokasi tidak pernah dikirim.';
+      'Thumbnail berisi potongan gambar pembacaan dan dapat memuat informasi pribadi. Video, audio, dan lokasi tidak pernah dikirim.';
 
   @override
   String get settingsUploadsManageOnDevice =>
@@ -1205,7 +1206,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String historyRowLabel(String type, String label) {
-    return '$type — $label';
+    return '$type: $label';
   }
 
   @override
@@ -1361,7 +1362,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deviceControlOfflineNote =>
-      'Alat sedang tidak tersambung — perintah dijalankan otomatis begitu alat kembali.';
+      'Alat sedang tidak tersambung. Perintah dijalankan otomatis begitu alat kembali.';
 
   @override
   String get deviceEventsTitle => 'Kejadian terakhir';
@@ -1487,15 +1488,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSourceTitle => 'Sumber data';
 
   @override
-  String get settingsSourceLive => 'Firebase — data tersinkron ke cloud.';
+  String get settingsSourceLive => 'Firebase: data tersinkron ke cloud.';
 
   @override
   String get settingsSourceSimulationDeveloperMode =>
-      'Simulasi — mode pengembang aktif.';
+      'Simulasi: mode pengembang aktif.';
 
   @override
   String get settingsSourceSimulationFirebaseUnavailable =>
-      'Simulasi — Firebase belum tersedia pada build ini.';
+      'Simulasi: Firebase belum tersedia pada build ini.';
 
   @override
   String get simulationBadgeLabel => 'SIMULASI';

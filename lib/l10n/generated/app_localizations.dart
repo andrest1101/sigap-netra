@@ -517,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja, tanpa mengubah cara kerja perangkat.'**
+  /// **'Kelola perangkat dan validasi bacaan SIGAP-NETRA dari mana saja.'**
   String get signUpSubtitle;
 
   /// No description provided for @signUpBenefitMonitor.
@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationHeaderSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Pastikan hasil deteksi sesuai'**
+  /// **'Periksa apakah hasil deteksi sudah sesuai.'**
   String get validationHeaderSubtitle;
 
   /// No description provided for @validationReadingTitle.
@@ -1117,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyNoDeviceBody.
   ///
   /// In id, this message translates to:
-  /// **'Riwayat membaca dari kacamata SIGAP-NETRA. Hubungkan perangkat dulu untuk melihat pembacaan.'**
+  /// **'Riwayat bacaan dari kacamata SIGAP-NETRA. Hubungkan perangkat untuk melihat pembacaan.'**
   String get historyNoDeviceBody;
 
   /// No description provided for @historyNoDeviceAction.
@@ -1771,7 +1771,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUploadThumbnailsConsentBody.
   ///
   /// In id, this message translates to:
-  /// **'Thumbnail berisi Potongan gambar pembacaan dan dapat memuat informasi pribadi. Video, audio, dan lokasi tidak pernah dikirim.'**
+  /// **'Thumbnail berisi potongan gambar pembacaan dan dapat memuat informasi pribadi. Video, audio, dan lokasi tidak pernah dikirim.'**
   String get settingsUploadThumbnailsConsentBody;
 
   /// No description provided for @settingsUploadsManageOnDevice.
@@ -2251,7 +2251,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyRowLabel.
   ///
   /// In id, this message translates to:
-  /// **'{type} — {label}'**
+  /// **'{type}: {label}'**
   String historyRowLabel(String type, String label);
 
   /// No description provided for @historyConfidenceValue.
@@ -2501,7 +2501,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceControlOfflineNote.
   ///
   /// In id, this message translates to:
-  /// **'Alat sedang tidak tersambung — perintah dijalankan otomatis begitu alat kembali.'**
+  /// **'Alat sedang tidak tersambung. Perintah dijalankan otomatis begitu alat kembali.'**
   String get deviceControlOfflineNote;
 
   /// No description provided for @deviceEventsTitle.
@@ -2711,19 +2711,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSourceLive.
   ///
   /// In id, this message translates to:
-  /// **'Firebase — data tersinkron ke cloud.'**
+  /// **'Firebase: data tersinkron ke cloud.'**
   String get settingsSourceLive;
 
   /// No description provided for @settingsSourceSimulationDeveloperMode.
   ///
   /// In id, this message translates to:
-  /// **'Simulasi — mode pengembang aktif.'**
+  /// **'Simulasi: mode pengembang aktif.'**
   String get settingsSourceSimulationDeveloperMode;
 
   /// No description provided for @settingsSourceSimulationFirebaseUnavailable.
   ///
   /// In id, this message translates to:
-  /// **'Simulasi — Firebase belum tersedia pada build ini.'**
+  /// **'Simulasi: Firebase belum tersedia pada build ini.'**
   String get settingsSourceSimulationFirebaseUnavailable;
 
   /// No description provided for @simulationBadgeLabel.

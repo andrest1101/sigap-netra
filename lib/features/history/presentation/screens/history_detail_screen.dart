@@ -20,6 +20,7 @@ import '../../../../core/widgets/offline_banner.dart';
 import '../../../../core/widgets/photo_viewer.dart';
 import '../../../../core/widgets/pressable_surface.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/staggered_in.dart';
 import '../../../../core/widgets/state_entrance.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -119,7 +120,7 @@ class HistoryDetailScreen extends ConsumerWidget {
               DesignTokens.spacePage,
               DesignTokens.spaceSection,
             ),
-            children: [
+            children: staggeredChildren([
               AnimatedNotice(
                 child: dataFromCache ? const OfflineBanner() : null,
               ),
@@ -209,7 +210,7 @@ class HistoryDetailScreen extends ConsumerWidget {
               ],
               const SizedBox(height: DesignTokens.spaceSection),
               _ValidationActions(detection: detection),
-            ],
+            ]),
           ),
         ),
       ),

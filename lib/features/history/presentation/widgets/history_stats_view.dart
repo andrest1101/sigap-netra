@@ -491,21 +491,38 @@ class _SplitCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(DesignTokens.spaceSm),
-              child: SizedBox(
-                height: 12,
-                child: Row(
-                  // `stretch`: tanpa ini `ColoredBox` tanpa anak runtuh jadi
-                  // tinggi nol (segmen berwarna tak terlihat).
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final segment in visible)
-                      Expanded(
-                        flex: segment.count,
-                        child: ColoredBox(color: segment.color),
-                      ),
-                  ],
+            // Batang komposisi tumbuh sekali dari kiri saat data muncul.
+            // Transform.scale hanya mengubah lukisan (layout tetap), jadi
+            // lebar segmen akhir tidak berubah dan teks legenda tidak ikut
+            // terdistorsi.
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 1),
+              duration: MotionPolicy.duration(
+                context,
+                DesignTokens.animationSlow,
+              ),
+              curve: MotionPolicy.emphasizedCurve(context),
+              builder: (context, value, child) => Transform.scale(
+                scaleX: value,
+                alignment: Alignment.centerLeft,
+                child: child,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DesignTokens.spaceSm),
+                child: SizedBox(
+                  height: 12,
+                  child: Row(
+                    // `stretch`: tanpa ini `ColoredBox` tanpa anak runtuh jadi
+                    // tinggi nol (segmen berwarna tak terlihat).
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final segment in visible)
+                        Expanded(
+                          flex: segment.count,
+                          child: ColoredBox(color: segment.color),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

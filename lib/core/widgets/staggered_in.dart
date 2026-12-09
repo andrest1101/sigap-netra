@@ -3,6 +3,27 @@ import 'package:flutter/material.dart';
 import '../theme/design_tokens.dart';
 import '../utils/motion_policy.dart';
 
+/// Membungkus setiap anak dengan [StaggeredIn] berurutan.
+///
+/// Dipakai layar yang punya banyak blok mandiri (kartu seksi, catatan, metrik)
+/// tetapi sebelumnya hanya memakai satu entrance untuk seluruh body. [start]
+/// memungkinkan lanjutan dari grup lain; [maxIndex] membatasi total jeda agar
+/// daftar panjang tidak terasa lambat.
+List<Widget> staggeredChildren(
+  List<Widget> children, {
+  int start = 0,
+  int maxIndex = 6,
+}) {
+  return [
+    for (var index = 0; index < children.length; index++)
+      StaggeredIn(
+        index: start + index,
+        maxIndex: maxIndex,
+        child: children[index],
+      ),
+  ];
+}
+
 /// Masuk bertahap (fade + naik sedikit) untuk kartu dalam satu kelompok.
 ///
 /// [index] menentukan jeda relatif: item ke-0 langsung, item berikutnya
