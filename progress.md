@@ -1,5 +1,22 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-08 — Transisi tab: fade-through dengan dorongan naik 1%
+
+- **Keputusan gerak.** Tab bottom navigation adalah tujuan sejajar, jadi tetap
+  memakai fade-through (bukan shared-axis Y penuh seperti push hierarkis).
+  Cabang masuk kini mulai dari **kanan-bawah**: geser horizontal 1,5% sesuai
+  arah tab + dorongan naik 1%; cabang keluar memudar sambil bergeser sedikit ke
+  kiri-atas. Skala masuk tetap 2%.
+- **Alasan.** Naik penuh dari bawah untuk semua perpindahan tab akan terasa
+  seperti menumpuk halaman baru, dan kembali ke tab sebelumnya tetap bergerak
+  naik. Kombinasi horizontal-arah + naik tipis memberi sensasi kartu "menguat"
+  tanpa menyalahi makna navigasi.
+- **Test (+1, total 456):** cabang masuk harus punya `dx > 0` dan `dy > 0`
+  (dari kanan-bawah) saat transisi berjalan. Reduce Motion tetap tanpa fade.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **456 lulus**; `flutter build apk --debug` berhasil. Tanpa
+  perubahan skema, rules, protokol perangkat, atau package.
+
 ## 2026-12-08 — Motion v3: transisi dan entrance lebih terasa
 
 - **Fondasi bersama.** `DesignTokens` menambah `motionCurveEmphasized`

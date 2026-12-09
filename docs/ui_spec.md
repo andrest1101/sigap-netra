@@ -64,7 +64,8 @@ tidak mengubah data agregat, rumus, query, atau aksesibilitas label grafik.
 
 **Motion v3 (8 Des 2026):** gerak dipertegas tanpa mengubah karakter tenang:
 push 300 ms dengan geser 4% + skala 0,985 → 1, fade-through tab 2% + geser
-horizontal 2,5% sesuai arah, `MotionSwitcher` 2,5% + skala 0,99, `StaggeredIn`
+horizontal 1,5% sesuai arah + dorongan naik 1%, `MotionSwitcher` 2,5% + skala
+0,99, `StaggeredIn`
 18 dp dengan kurva emphasized, dan tekan kartu 0,97/160 ms. Notice (banner
 cache) tumbuh-memudar; garis progres header dan busur Lens Ring menganimasikan
 perubahan nilai. Detail di §2.1.
@@ -112,8 +113,9 @@ Elemen khas (signature):
   Daftar ↔ Statistik, tab log) memakai `MotionSwitcher`: cross-fade + geser
   masuk 2,5% + skala 0,99. Key anak mewakili **jenis state**, bukan isi data,
   sehingga snapshot realtime pada state yang sama tidak memutar ulang animasi.
-  Transisi tab fade-through memakai skala masuk 2% (0,98 → 1) dan geser
-  horizontal 2,5% sesuai arah tab, tanpa mengubah layout akhir.
+  Transisi tab fade-through memakai skala masuk 2% (0,98 → 1), geser
+  horizontal 1,5% sesuai arah tab, dan dorongan naik 1% agar terasa menguat
+  tanpa menyamar sebagai push hierarkis, tanpa mengubah layout akhir.
 - Aksi utama (validasi, QR, command) tidak boleh tertunda oleh animasi; feedback
   tidak boleh menutupi konfirmasi atau membuat target sentuh berubah posisi.
 - Surface kartu yang memang interaktif memberi feedback tekan scale-in halus
@@ -203,7 +205,7 @@ Satu keluarga: **Plus Jakarta Sans** (di-_bundle_ sebagai asset di `assets/fonts
 
 ### Gerak
 
-Durasi 200–300 ms, `Curves.easeOutCubic` untuk state kecil dan kurva emphasized untuk entrance/transisi. Perpindahan tab: _fade-through_ 250 ms + skala 2% + geser arah 2,5%; hanya cabang asal dan tujuan tampil saat transisi, sementara navigator tab lain tetap tersimpan. Navigasi utama tetap langsung bila sistem meminta kurangi animasi. Skeleton berdenyut dan Lens Ring fokus juga menjadi statis; zoom dan petunjuk foto tetap berfungsi tanpa tween ketika gerak dikurangi. Thumbnail → detail: `Hero`. Haptic ringan saat Cocok/Tidak cocok; haptic sedang saat konfirmasi reset. Hormati "kurangi animasi" sistem.
+Durasi 200–300 ms, `Curves.easeOutCubic` untuk state kecil dan kurva emphasized untuk entrance/transisi. Perpindahan tab: _fade-through_ 250 ms + skala 2% + geser arah horizontal 1,5% + dorongan naik 1%; hanya cabang asal dan tujuan tampil saat transisi, sementara navigator tab lain tetap tersimpan. Navigasi utama tetap langsung bila sistem meminta kurangi animasi. Skeleton berdenyut dan Lens Ring fokus juga menjadi statis; zoom dan petunjuk foto tetap berfungsi tanpa tween ketika gerak dikurangi. Thumbnail → detail: `Hero`. Haptic ringan saat Cocok/Tidak cocok; haptic sedang saat konfirmasi reset. Hormati "kurangi animasi" sistem.
 
 v3.1 menambahkan gerak masuk yang tenang: `StaggeredIn` (fade + naik 18 dp, jeda bertahap per item, kurva emphasized) untuk hero, KPI, tren, baris aktivitas, kartu Pengaturan, dan Kontrol; `AnimatedNumber` untuk KPI; `StatusAura` berdenyut pelan di avatar perangkat saat online. Semua langsung tampil tanpa transformasi/tween saat "kurangi animasi" aktif — status tidak boleh hilang hanya karena animasi dimatikan.
 
