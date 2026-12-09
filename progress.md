@@ -1,5 +1,33 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-09 — Poles akhir: copy, em dash, header hari, dan motion tambahan
+
+- **Copy diperbaiki.** `signUpSubtitle` tidak lagi memuat klausa
+  "tanpa mengubah cara kerja perangkat"; `historyNoDeviceBody` memakai
+  "Riwayat bacaan" (bukan "Riwayat membaca"); `validationHeaderSubtitle`
+  menjadi kalimat lengkap; kapitalisasi "Potongan" pada consent thumbnail
+  diperbaiki.
+- **Em dash dihapus dari seluruh copy UI:** `historyRowLabel` memakai titik dua,
+  catatan offline dan tiga baris sumber data memakai titik/titik dua, dan empat
+  teks OCR demo memakai tanda hubung. Aturan baru di `ui_spec.md`: copy UI tidak
+  memakai em dash. Komentar kode tidak disentuh karena tidak tampil ke pengguna.
+- **Header hari Riwayat dua baris.** `{N} pembacaan` dan `{uang} uang ·
+  {teks} teks` dipisah, sehingga rincian jenis tidak lagi terpotong menjadi
+  "1..." di 360 dp/1,3x. Test baru memastikan kedua teks utuh.
+- **Motion tambahan.** Helper `staggeredChildren` membungkus tiap blok dengan
+  `StaggeredIn`; diterapkan di Detail Perangkat, Detail Riwayat, Daftar Akun,
+  dan Lupa Sandi. Batang komposisi Statistik Riwayat kini tumbuh sekali dari
+  kiri (Transform.scale, layout akhir tidak berubah).
+- **Tidak diubah (keputusan):** tiga kartu KPI Beranda tetap rata kiri; caption
+  antrean Validasi tetap statis karena animasi konten header butuh perubahan
+  API `LargeTitleScaffold` yang risikonya tidak sebanding.
+- **Golden diregenerasi (perlu inspeksi owner):** Beranda ponsel/tablet,
+  Pengaturan, Daftar Akun, dan tab Riwayat. Penyebabnya entrance StaggeredIn
+  yang baru dan header hari dua baris; keadaan akhir fitur tidak berubah.
+- **Verifikasi:** `dart format .` bersih; `flutter analyze` **No issues**;
+  `flutter test` **457 lulus** (+1); `flutter build apk --debug` berhasil.
+  Tanpa perubahan skema, rules, protokol perangkat, atau package.
+
 ## 2026-12-08 — Transisi tab: fade-through dengan dorongan naik 1%
 
 - **Keputusan gerak.** Tab bottom navigation adalah tujuan sejajar, jadi tetap
