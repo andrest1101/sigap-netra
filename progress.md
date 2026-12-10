@@ -1,5 +1,18 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — Cuplikan README diperbarui ke render HD yang lebih tajam
+
+- **Sumber baru** `sigap-netra_presentation.jpg` (6000×3375) dirender ulang
+  menjadi **3200×1800, kualitas JPEG 95 (680 KB)** menimpa file yang sudah
+  di-track `assets/images/sigap_netra_presentation.jpg`. Di lebar tampil
+  900px, hasil ini praktis setara ketajamannya dengan file mentah 3,6 MB
+  karena browser tetap menurunkannya sekali tampil, tetapi repo tidak
+  menanggung blob 3,6 MB. File mentah diamankan sebagai master di luar repo.
+- **Alt-text dibetulkan.** Tiga ponsel pada gambar adalah Beranda, Riwayat,
+  dan Perangkat; alt-text sebelumnya keliru menyebut Validasi.
+- **Verifikasi:** dimensi dan ukuran file akhir dicek (3200×1800, 680.136
+  byte) dan hasil render diinspeksi visual. Tanpa perubahan kode.
+
 ## 2026-12-10 — Pembersihan folder: hapus aset dan platform tak terpakai
 
 - **Mockup `assets/ui_refactor/` dihapus dari disk** (7 file, ±11,9 MB,
