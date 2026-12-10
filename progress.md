@@ -1,5 +1,22 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — README: sederhanakan dua kalimat, hapus Roadmap, jelaskan MaixCAM
+
+- **Paragraf package ID dihapus** dari Platform dan Kompatibilitas. Nama aplikasi
+  sudah jelas dari judul, dan package final tetap tercatat di bagian Build.
+- **Kalimat Spark dipersingkat** menjadi satu kalimat (“Backend memakai
+  Firebase Spark agar tetap dapat berjalan tanpa biaya.”). Istilah Blaze,
+  Cloud Functions, dan FCM tidak lagi tampil di README publik.
+- **Section Roadmap dihapus total** beserta entri Daftar Isinya. Item
+  Berikutnya tetap tercatat di `todo.md` dan “Nanti (P2)” tetap di `PRD.md`,
+  jadi tidak ada informasi yang hilang.
+- **Section MaixCAM ditulis ulang dengan bahasa awam:** apa itu MaixCAM,
+  cara membaca uang (nominal + jarak), cara membaca teks dengan OCR, dan
+  prinsip tetap bekerja tanpa internet. Blok kode `device/` tidak disertakan
+  karena firmware berada di repo terpisah.
+- **Verifikasi:** pencarian string lama bersih, anchor Daftar Isi cocok dengan
+  heading yang ada, dan perubahan hanya dokumen (tanpa perubahan kode).
+
 ## 2026-12-10 — README: perbaiki cuplikan, Purpose, dan Roadmap
 
 - **Gambar patah diperbaiki pada akarnya.** README menunjuk

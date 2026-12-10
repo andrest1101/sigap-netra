@@ -34,7 +34,6 @@
 - [Testing dan Quality Check](#testing-dan-quality-check)
 - [Build dan Distribusi](#build-dan-distribusi)
 - [Keamanan dan Privasi Data](#keamanan-dan-privasi-data)
-- [Roadmap](#roadmap)
 - [Dokumentasi](#dokumentasi)
 - [Kontributor](#kontributor)
 - [Lisensi](#lisensi)
@@ -47,8 +46,6 @@
 | Windows | Pengembangan | Dipakai untuk memeriksa layout desktop saat pengembangan |
 | iOS | Kode kompatibel | `firebase_options.dart` iOS dan pengujian Google Sign-In masih memerlukan macOS/Xcode |
 | Web | Belum dikonfigurasi | `firebase_options.dart` web belum dibuat |
-
-Nama aplikasi yang tampil adalah **SIGAP-NETRA**. Package Android final adalah `id.sigapnetra.companion`.
 
 ## Download APK (Menyusul)
 
@@ -120,7 +117,7 @@ Prinsip utama: **safety first, cloud second**. Fungsi inti perangkat (mendeteksi
 | File | path_provider | Berkas sementara untuk ekspor sebelum dibagikan |
 | Nilai & model | equatable | Kesetaraan entity dan state |
 
-Backend sengaja ditargetkan ke **Firebase Spark (gratis)**. Fitur yang membutuhkan Blaze (Cloud Functions, pengiriman FCM dari server) tidak dipakai.
+Backend memakai Firebase Spark agar tetap dapat berjalan tanpa biaya.
 
 ## Arsitektur dan Struktur Proyek
 
@@ -249,12 +246,13 @@ Detail lengkap ada di [`docs/firestore_schema.md`](docs/firestore_schema.md).
 
 ## Sisi Perangkat (MaixCAM)
 
-Klien cloud perangkat ada di `device/`:
+MaixCAM adalah modul kamera kecil yang menjadi otak kacamata SIGAP-NETRA. Modul ini dipasang menghadap ke depan, sehingga kamera melihat apa yang ada tepat di hadapan pengguna. Model AI di dalamnya berjalan langsung pada alat, tanpa menunggu internet.
 
-- `sigap_cloud.py`: login perangkat, heartbeat, unggah pembacaan, polling perintah.
-- `config.example.py`: template `project_id` dan akun perangkat.
+**Cara membaca uang:** kamera mengarah ke uang yang dipegang atau diletakkan di depan pengguna. Model AI mengenali bentuk uang Rupiah dan nominalnya, sensor jarak kecil memperkirakan seberapa jauh uang berada, lalu hasilnya dibacakan lewat headset.
 
-Salin template menjadi `config.py` secara lokal dan isi kredensial sendiri. **`config.py` tidak pernah di-commit.** Firmware penuh (deteksi, OCR, audio, simulator) belum ada di repo ini; aturan di `AGENTS.md` berlaku untuk `device/` sampai ada `device/AGENTS.md`.
+**Cara membaca teks:** untuk menu, kemasan, atau tanda, alat memakai OCR (pengenal teks). Huruf pada gambar diubah menjadi teks digital yang kemudian dapat dibacakan lewat headset.
+
+Tanpa internet, kacamata tetap membaca dan membacakan hasil. Internet hanya dipakai untuk mengirim catatan bacaan ke aplikasi pendamping.
 
 ## Testing dan Quality Check
 
@@ -318,23 +316,6 @@ APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download
 - Kata sandi diproses Firebase Authentication dan tidak pernah disimpan di Firestore.
 - Kredensial alat, token, dan service account tidak pernah masuk repository.
 - Data dari cache Firestore ditandai banner "Mode luring" agar tidak disangka terbaru.
-
-## Roadmap
-
-### Berikutnya
-
-- Release keystore, wiring release signing, dan distribusi APK. SHA-1/SHA-256 debug sudah terdaftar di Firebase; SHA release menyusul setelah keystore dibuat.
-- Uji end-to-end perintah dan log dengan perangkat fisik (termasuk TalkBack).
-- Verifikasi payload QR Wi-Fi terhadap firmware lama.
-- Mekanisme retensi otomatis 30 hari.
-
-### Nanti (P2)
-
-- Multi-perangkat penuh di UI.
-- TTS di aplikasi.
-- Ekspor PDF.
-- Push notification (butuh Blaze).
-- Mode Lokal dan versi web.
 
 ## Dokumentasi
 
