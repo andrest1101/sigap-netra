@@ -1,5 +1,26 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — README: perbaiki cuplikan, Purpose, dan Roadmap
+
+- **Gambar patah diperbaiki pada akarnya.** README menunjuk
+  `assets/images/sigap_netra_presentation.jpg` (versi teroptimasi), tetapi yang
+  ter-commit hanya `assets/images/SIGAP-NETRA_presentation.jpg` (asli 3,6 MB),
+  sehingga di GitHub gambar tidak ditemukan. File asli dikeluarkan dari repo;
+  yang dipakai adalah versi teroptimasi 207 KB.
+- **Hero ditulis ulang.** Subtitle dan Purpose kini membuka dengan manfaat
+  proyek bagi penyandang tunanetra (mengenali uang dan membaca teks/menu,
+  dibacakan lewat headset), baru menjelaskan aplikasi pendampingnya. Badge
+  "Status: Dalam Pengembangan" dihapus.
+- **Roadmap dirampingkan.** Subbagian "Sudah tersedia di aplikasi" (duplikat
+  Fitur Utama) dan item usang "Deploy rules 200 KB" dihapus; section menjadi
+  dua daftar: Berikutnya dan Nanti (P2).
+- **Status SHA diverifikasi.** Fingerprint yang diberikan pemilik cocok persis
+  dengan debug keystore lokal, jadi README/`todo.md` kini menyatakan SHA
+  debug terdaftar dan SHA release menyusul setelah release keystore dibuat.
+  Placeholder Download APK dipersingkat.
+- **Verifikasi:** path gambar cocok dengan file yang akan di-track, anchor
+  Daftar Isi diperbarui ke `#roadmap`, dan tidak ada perubahan kode.
+
 ## 2026-12-10 — Cuplikan README + todo.md disinkronkan
 
 - **Cuplikan dipasang di README.** `assets/images/SIGAP-NETRA_presentation.jpg`

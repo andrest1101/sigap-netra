@@ -14,7 +14,8 @@ konteks agar tidak dikerjakan ulang.
 - [x] Akun perangkat dan akun owner dibuat.
   - Perangkat: `vDjFWdzyodYwD2EVuyRMBL8Wdzu2`
   - Owner: `mwDRE0PeDgd5wWDsqs57KYjgfge2`
-- [x] SHA debug ditambahkan di Firebase Console.
+- [x] SHA debug ditambahkan di Firebase Console (terverifikasi 10 Des 2026:
+      fingerprint cocok dengan debug keystore lokal).
 - [x] Firestore rules dan indexes di-deploy.
 - [x] Package ID Android final: `id.sigapnetra.companion`
       (`applicationId`, `MainActivity`, `firebase_options.dart`).
@@ -24,6 +25,9 @@ konteks agar tidak dikerjakan ulang.
 - [x] `device_id` final: `sigap-maixcam-01`.
 - [x] Login owner di aplikasi berhasil; perangkat muncul dan bacaan masuk.
 - [x] Cuplikan tiga halaman tersedia dan dipasang di `README.md`.
+- [x] Cuplikan memakai versi teroptimasi
+      `assets/images/sigap_netra_presentation.jpg` (207 KB); file asli 3,6 MB
+      dikeluarkan dari tracking repo.
 
 ## Berikutnya: bukti perintah dan log (app)
 
@@ -65,7 +69,3 @@ konteks agar tidak dikerjakan ulang.
 - [ ] Hapus aplikasi Android lama yang masih menunggu penghapusan di Firebase.
 - [ ] Bersihkan komentar lama di `firebase.json` yang menyebut project belum
       terhubung.
-- [ ] Putuskan nasib sumber presentasi asli
-      `assets/images/SIGAP-NETRA_presentation.jpg` (3,6 MB). Yang dipakai
-      README adalah versi teroptimasi
-      `assets/images/sigap_netra_presentation.jpg` (207 KB).

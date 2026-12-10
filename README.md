@@ -2,16 +2,17 @@
 
 # SIGAP-NETRA App
 
-**Aplikasi pendamping untuk kacamata pintar SIGAP-NETRA.**
+**Proyek kacamata pintar untuk membantu penyandang tunanetra mengenali uang dan membaca teks di sekitar mereka.**
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](#platform-dan-kompatibilitas)
 [![Flutter](https://img.shields.io/badge/Flutter-3.32+-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Spark-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![Status](https://img.shields.io/badge/Status-Dalam_Pengembangan-F5A524)](#status-dan-roadmap)
-
-<p><strong>Purpose:</strong> membantu pendamping, keluarga, peneliti, dan pengembang memantau, memvalidasi, serta mengelola kacamata pintar SIGAP-NETRA dari jaringan mana pun, tanpa mengorbankan fungsi utama perangkat yang tetap bekerja luring.</p>
 
 </div>
+
+> **SIGAP-NETRA adalah proyek kacamata pintar yang membantu penyandang tunanetra mengenali uang dan membaca teks/menu di sekitar mereka.** Kamera pada kacamata membaca denominasi uang dan teks, lalu hasilnya dibacakan lewat headset.
+>
+> **Purpose:** aplikasi ini adalah pendampingnya. Keluarga, pendamping, dan peneliti dapat memantau bacaan baru, memvalidasi hasil deteksi, serta mengontrol perangkat dari jarak jauh, sementara kacamata tetap berfungsi tanpa internet.
 
 <p align="center">
   <img src="assets/images/sigap_netra_presentation.jpg" alt="Cuplikan aplikasi SIGAP-NETRA: Beranda, Validasi, dan Riwayat" width="900">
@@ -33,7 +34,7 @@
 - [Testing dan Quality Check](#testing-dan-quality-check)
 - [Build dan Distribusi](#build-dan-distribusi)
 - [Keamanan dan Privasi Data](#keamanan-dan-privasi-data)
-- [Status dan Roadmap](#status-dan-roadmap)
+- [Roadmap](#roadmap)
 - [Dokumentasi](#dokumentasi)
 - [Kontributor](#kontributor)
 - [Lisensi](#lisensi)
@@ -51,20 +52,7 @@ Nama aplikasi yang tampil adalah **SIGAP-NETRA**. Package Android final adalah `
 
 ## Download APK (Menyusul)
 
-APK belum dipublikasikan. Unduhan akan tersedia setelah aplikasi dinyatakan siap rilis.
-
-Rencana isi bagian ini saat APK tersedia:
-
-| Detail rilis | Nilai |
-| --- | --- |
-| Versi | Menyusul |
-| Format | APK Android |
-| Ukuran | Menyusul |
-| Minimum Android | Menyusul |
-| Package | `id.sigapnetra.companion` |
-| SHA-256 | Menyusul |
-
-Setelah APK dirilis, cara instalasi dan verifikasi integritas file akan ditambahkan di sini. Sampai saat itu, jalankan dari source dengan langkah di [Menjalankan Aplikasi](#menjalankan-aplikasi).
+APK belum dipublikasikan. Tautan unduhan, versi, ukuran, dan checksum akan ditambahkan di sini setelah rilis. Sampai saat itu, jalankan dari source dengan langkah di [Menjalankan Aplikasi](#menjalankan-aplikasi).
 
 ## Tentang SIGAP-NETRA
 
@@ -237,7 +225,7 @@ Project Firebase yang dipakai: **`sigap-netra`**.
 - `lib/firebase_options.dart` sudah tersedia untuk Android.
 - `android/app/google-services.json` sudah tersedia.
 - Aktifkan provider yang dipakai: **Email/Password**, **Google**, dan **Anonymous** (tamu) di Firebase Console.
-- Daftarkan SHA-1/SHA-256 untuk Google Sign-In sesuai keystore yang dipakai.
+- SHA-1/SHA-256 debug sudah terdaftar untuk Google Sign-In pengembangan. Daftarkan juga SHA dari release keystore setelah dibuat.
 
 Deploy Security Rules dan indeks:
 
@@ -318,7 +306,7 @@ Build release:
 flutter build apk --release
 ```
 
-Sebelum rilis publik, release keystore masih harus disiapkan. Package ID final sudah ditetapkan (`id.sigapnetra.companion`) dan aplikasi Firebase-nya sudah terdaftar; konfigurasi build saat ini masih memakai debug signing.
+SHA-1/SHA-256 debug sudah terdaftar di Firebase. Package ID final sudah ditetapkan (`id.sigapnetra.companion`) dan aplikasi Firebase-nya sudah terdaftar; sebelum rilis publik, release keystore masih harus dibuat, SHA release didaftarkan, dan signing build diganti dari debug ke release.
 
 APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download APK](#download-apk-menyusul) setelah rilis.
 
@@ -331,22 +319,13 @@ APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download
 - Kredensial alat, token, dan service account tidak pernah masuk repository.
 - Data dari cache Firestore ditandai banner "Mode luring" agar tidak disangka terbaru.
 
-## Status dan Roadmap
-
-### Sudah tersedia di aplikasi
-
-- Autentikasi, onboarding, shell empat tab, dan pengaturan.
-- Pemantauan perangkat dan pembacaan realtime, notifikasi lokal.
-- Validasi, riwayat, statistik, ekspor CSV, dan log koneksi.
-- Kontrol jarak jauh, QR Wi-Fi, berbagi hasil, dan banner cache/offline.
-- Security Rules + indeks Firestore, dokumentasi produk, serta test suite Flutter dan emulator.
+## Roadmap
 
 ### Berikutnya
 
-- Release signing dan distribusi APK.
-- Uji end-to-end dengan perangkat fisik (termasuk TalkBack).
+- Release keystore, wiring release signing, dan distribusi APK. SHA-1/SHA-256 debug sudah terdaftar di Firebase; SHA release menyusul setelah keystore dibuat.
+- Uji end-to-end perintah dan log dengan perangkat fisik (termasuk TalkBack).
 - Verifikasi payload QR Wi-Fi terhadap firmware lama.
-- Deploy rules batas thumbnail 200 KB ke project produksi.
 - Mekanisme retensi otomatis 30 hari.
 
 ### Nanti (P2)
