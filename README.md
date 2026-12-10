@@ -13,7 +13,10 @@
 
 </div>
 
-> **Cuplikan aplikasi menyusul.** Tiga halaman (Beranda, Validasi, dan Riwayat) akan didokumentasikan setelah aplikasi terhubung dengan alat asli.
+<p align="center">
+  <img src="assets/images/sigap_netra_presentation.jpg" alt="Cuplikan aplikasi SIGAP-NETRA: Beranda, Validasi, dan Riwayat" width="900">
+</p>
+<p align="center"><sub>Cuplikan aplikasi: Beranda, Validasi, dan Riwayat.</sub></p>
 
 ## Daftar Isi
 
