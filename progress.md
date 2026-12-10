@@ -1,5 +1,43 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — README: perbaiki cuplikan, Purpose, dan Roadmap
+
+- **Gambar patah diperbaiki pada akarnya.** README menunjuk
+  `assets/images/sigap_netra_presentation.jpg` (versi teroptimasi), tetapi yang
+  ter-commit hanya `assets/images/SIGAP-NETRA_presentation.jpg` (asli 3,6 MB),
+  sehingga di GitHub gambar tidak ditemukan. File asli dikeluarkan dari repo;
+  yang dipakai adalah versi teroptimasi 207 KB.
+- **Hero ditulis ulang.** Subtitle dan Purpose kini membuka dengan manfaat
+  proyek bagi penyandang tunanetra (mengenali uang dan membaca teks/menu,
+  dibacakan lewat headset), baru menjelaskan aplikasi pendampingnya. Badge
+  "Status: Dalam Pengembangan" dihapus.
+- **Roadmap dirampingkan.** Subbagian "Sudah tersedia di aplikasi" (duplikat
+  Fitur Utama) dan item usang "Deploy rules 200 KB" dihapus; section menjadi
+  dua daftar: Berikutnya dan Nanti (P2).
+- **Status SHA diverifikasi.** Fingerprint yang diberikan pemilik cocok persis
+  dengan debug keystore lokal, jadi README/`todo.md` kini menyatakan SHA
+  debug terdaftar dan SHA release menyusul setelah release keystore dibuat.
+  Placeholder Download APK dipersingkat.
+- **Verifikasi:** path gambar cocok dengan file yang akan di-track, anchor
+  Daftar Isi diperbarui ke `#roadmap`, dan tidak ada perubahan kode.
+
+## 2026-12-10 — Cuplikan README + todo.md disinkronkan
+
+- **Cuplikan dipasang di README.** `assets/images/SIGAP-NETRA_presentation.jpg`
+  (6000×3375, 3,6 MB) dioptimasi menjadi
+  `assets/images/sigap_netra_presentation.jpg` (1800×1013, **207 KB**, kualitas
+  85) lalu ditampilkan terpusat dengan caption Beranda · Validasi · Riwayat.
+  File asli dibiarkan tidak di-track sampai pemilik memutuskan nasibnya.
+- **`todo.md` ditulis ulang.** Versi lama ter-indent 6 spasi sehingga dirender
+  sebagai satu blok kode. Sekarang memakai Markdown normal dan menandai selesai:
+  config MaixCAM, dokumen `devices/sigap-maixcam-01`, membership/`authUid`/
+  `settings`, `device_id` final, login owner, dan cuplikan README. Yang tersisa:
+  bukti perintah & log di app, release signing, tabel APK, verifikasi QR,
+  TalkBack, retensi, dan peningkatan pembacaan perangkat.
+- **Verifikasi:** tanpa perubahan kode. Ukuran/dimensi gambar dicek ulang
+  (`1800×1013`, 207 KB), path README cocok dengan file yang ada, dan tidak ada
+  em dash di README.
+
 ## 2026-12-09 — Package ID final + daftar kerja lanjutan
 
 - **Package ID diselaraskan** dengan aplikasi Firebase yang baru:
