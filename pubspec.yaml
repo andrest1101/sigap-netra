@@ -80,7 +80,7 @@ flutter:
   generate: true
 
   # Logo merek SIGAP-NETRA (mark mata + gelombang sinyal) sudah dipangkas dan
-  # dioptimalkan dari sumber logo.jpeg; lihat lib/core/widgets/logo_mark.dart.
+  # dioptimalkan; lihat lib/core/widgets/logo_mark.dart.
   # Logo merek pihak ketiga (Google "G") tidak tersedia sebagai ikon
   # Material, jadi di-bundle sebagai PNG transparan 1x.
   # Foto dummy demonstrasi (bukan hasil bacaan alat): JPEG kecil, jauh di
@@ -92,7 +92,6 @@ flutter:
     - assets/images/demo_money_100k.jpg
     - assets/images/demo_money_50k.jpg
     # Ilustrasi produk resmi di hero Beranda.
-    - assets/images/hero_glasses.png
     - assets/images/design_kacamata_beranda_trim.png
     # Foto device pada hero layar masuk (v5, dioptimalkan dari mockup owner).
     - assets/images/auth/auth_device_hero.jpg
