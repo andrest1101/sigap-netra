@@ -1,5 +1,16 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — Cuplikan README memakai file mentah 6000px
+
+- **Keputusan pemilik:** gambar presentasi memakai berkas asli 6000×3375
+  (3.632.023 byte) tanpa penurunan resolusi, menggantikan render 3200px
+  kualitas 95 pada file yang sama (`assets/images/sigap_netra_presentation.jpg`).
+  Gambar ini hanya untuk README dan tidak terbundel ke APK, jadi aplikasi
+  tidak terpengaruh; biayanya hanya ukuran repo dan muat halaman README.
+- **Verifikasi:** dimensi dan ukuran akhir dicek (6000×3375, 3.632.023 byte).
+  Path dan teks README tidak berubah karena sudah menunjuk file ini dengan
+  benar. Tanpa perubahan kode.
+
 ## 2026-12-10 — Cuplikan README diperbarui ke render HD yang lebih tajam
 
 - **Sumber baru** `sigap-netra_presentation.jpg` (6000×3375) dirender ulang
