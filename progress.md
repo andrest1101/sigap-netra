@@ -1,5 +1,27 @@
 # Progress — SIGAP-NETRA App
 
+## 2026-12-10 — Pembersihan folder: hapus aset dan platform tak terpakai
+
+- **Mockup `assets/ui_refactor/` dihapus dari disk** (7 file, ±11,9 MB,
+  untracked). Gambar finalnya sudah berada di aset aplikasi, jadi tidak ada
+  yang hilang dari produk. Komentar asal-usul aset yang menyebut folder itu
+  ditulis ulang menjadi “mockup owner”.
+- **Aset tidak terpakai dihapus dari repo:** `design_kacamata_beranda.png`
+  versi tanpa trim (2,7 MB; aplikasi memakai versi trim), `hero_glasses.png`
+  (terbundel di APK padahal tidak dirujuk kode; dikeluarkan juga dari
+  `pubspec.yaml`), dan `logo.jpeg` sumber (yang dipakai `logo_mark.png`;
+  komentar rujukannya disesuaikan).
+- **Dokumen backlog usang dihapus:** `docs/ui_refinement_backlog.md` (batch
+  UI sudah selesai; isinya hidup di `docs/ui_spec.md` + `progress.md`).
+- **Platform yang tidak ditargetkan dihapus:** folder `web/` dan `linux/`
+  (template Flutter). Android, iOS, dan Windows tidak berubah.
+- **Sampah lokal dibersihkan:** `firestore-debug.log`. Penghapusan
+  `todo.md` dan `planning_execution.md` yang sudah dilakukan pemilik ikut
+  dicatat dalam commit pembersihan ini.
+- **Verifikasi:** `flutter analyze` bersih, `flutter test` lulus penuh,
+  `flutter build apk --debug` berhasil tanpa aset yang hilang. Tanpa perubahan
+  perilaku aplikasi.
+
 ## 2026-12-10 — README: sederhanakan dua kalimat, hapus Roadmap, jelaskan MaixCAM
 
 - **Paragraf package ID dihapus** dari Platform dan Kompatibilitas. Nama aplikasi

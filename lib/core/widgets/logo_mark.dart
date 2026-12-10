@@ -8,9 +8,9 @@ import '../constants/app_constants.dart';
 /// "kacamata cerdas" (Hero Beranda, kepala tab Perangkat, detail perangkat) —
 /// satu sumber, jangan menyalin `Image.asset` di layar.
 ///
-/// Aset `logo_mark.png` sudah dipangkas dari sumber (`assets/images/logo.jpeg`)
-/// dan memuat latar putih sebagai bagian desain: mark tampil sebagai cakram
-/// putih di tema terang maupun gelap (pola ikon aplikasi).
+/// Aset `logo_mark.png` memuat latar putih sebagai bagian desain: mark
+/// tampil sebagai cakram putih di tema terang maupun gelap (pola ikon
+/// aplikasi).
 ///
 /// `cacheWidth` sengaja TIDAK dipakai: satu dekode 512×512 (±1 MB) dipakai
 /// bersama semua pemanggil karena kunci image-cache-nya `AssetImage` polos —

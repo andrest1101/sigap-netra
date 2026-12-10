@@ -91,9 +91,8 @@ const String kAppVersionDisplay = '1.0.0+1';
 /// kecil (20-24 dp), tanpa batas dekode.
 const String kGoogleLogoAsset = 'assets/images/google_g_logo.png';
 
-/// Mark merek SIGAP-NETRA (mata + gelombang sinyal), sudah dipangkas dari
-/// `assets/images/logo.jpeg`. Dipakai lewat `LogoMark` — jangan `Image.asset`
-/// langsung di layar.
+/// Mark merek SIGAP-NETRA (mata + gelombang sinyal). Dipakai lewat
+/// `LogoMark`; jangan `Image.asset` langsung di layar.
 const String kLogoMarkAsset = 'assets/images/logo_mark.png';
 
 /// Ilustrasi kacamata pada hero Beranda v4 (crop dari mockup yang disetujui).
@@ -105,9 +104,9 @@ const String kHeroGlassesAsset =
 
 /// Foto device pada hero layar masuk (v5).
 ///
-/// Dioptimalkan dari `assets/ui_refactor/device_auth (1).png` (1280 px, JPEG)
-/// agar menyatu dengan latar lavender tema tanpa membebani APK. Dekoratif —
-/// bukan bukti kamera aktif atau perangkat terhubung.
+/// Dioptimalkan dari mockup owner (1280 px, JPEG) agar menyatu dengan
+/// latar lavender tema tanpa membebani APK. Dekoratif, bukan bukti kamera
+/// aktif atau perangkat terhubung.
 const String kAuthDeviceHeroAsset = 'assets/images/auth/auth_device_hero.jpg';
 
 /// Tiga ilustrasi halaman onboarding (v5), dioptimalkan dari mockup owner.

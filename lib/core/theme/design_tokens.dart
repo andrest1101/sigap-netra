@@ -122,7 +122,7 @@ abstract final class BrandColors {
   /// Ungu header v4 — diambil dari mockup yang disetujui owner.
   ///
   /// Mockup memakai indigo kebiruan (`#4E52E6`), bukan violet murni; nilai
-  /// ini disampel langsung dari `assets/ui_refactor/refactor_modern_UIUX.png`.
+  /// ini disampel langsung dari mockup owner.
   static const Color headerViolet = Color(0xFF3337D6);
   static const Color headerVioletLight = Color(0xFF5558E8);
 

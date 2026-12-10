@@ -412,7 +412,7 @@ Tampil **sekali per instalasi**, hanya untuk pengguna yang belum onboarding dan 
 - Halaman 2 — **Pantau Status secara Real-Time** (`onboarding_status.jpg`).
 - Halaman 3 — **Validasi & Kelola Lebih Lengkap** (`onboarding_validation.jpg`).
 
-Halaman dapat digeser; tombol Android kembali di halaman 2/3 mundur satu halaman (`PopScope`), bukan keluar aplikasi. "Lewati" dan "Mulai sekarang" sama-sama menulis `onboarding_completed=true`; router (bukan layar) yang mengalihkan ke Login. Titik indikator dibacakan screen reader sebagai "Halaman N dari 3"; ilustrasi `ExcludeSemantics`; animasi menghormati `MotionPolicy`. Ilustrasi dioptimalkan ke 1280 px JPEG (total < 1 MB, bukan ±6,6 MB aset mentah); aset mockup di `assets/ui_refactor/` tidak pernah dibundel.
+Halaman dapat digeser; tombol Android kembali di halaman 2/3 mundur satu halaman (`PopScope`), bukan keluar aplikasi. "Lewati" dan "Mulai sekarang" sama-sama menulis `onboarding_completed=true`; router (bukan layar) yang mengalihkan ke Login. Titik indikator dibacakan screen reader sebagai "Halaman N dari 3"; ilustrasi `ExcludeSemantics`; animasi menghormati `MotionPolicy`. Ilustrasi dioptimalkan ke 1280 px JPEG (total < 1 MB, bukan ±6,6 MB aset mentah); aset mockup owner tidak pernah dibundel.
 
 ## 6. Inventaris Widget Bersama (`lib/core/widgets/`)
 
