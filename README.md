@@ -1,6 +1,6 @@
 <div align="center">
 
-# SIGAP-NETRA App
+# SIGAP-NETRA 
 
 **Proyek kacamata pintar untuk membantu penyandang tunanetra mengenali uang dan membaca teks di sekitar mereka.**
 
@@ -17,7 +17,7 @@
 <p align="center">
   <img src="assets/images/sigap_netra_presentation.jpg" alt="Cuplikan aplikasi SIGAP-NETRA: Beranda, Validasi, dan Riwayat" width="900">
 </p>
-<p align="center"><sub>Cuplikan aplikasi: Beranda, Validasi, dan Riwayat.</sub></p>
+<p align="center"><sub>Cuplikan aplikasi: Beranda, Riwayat, dan Perangkat.</sub></p>
 
 ## Daftar Isi
 
